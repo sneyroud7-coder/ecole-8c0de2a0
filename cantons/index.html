@@ -347,7 +347,7 @@ function panneau(){const p=verif();
   <h3>Durée d'une séance</h3><div class="rc-row" id="rc-durees">${[10,15,20,30].map(m=>`<button class="rc-btn" data-m="${m}" aria-pressed="${m===D.obj}">${m} min</button>`).join('')}</div>
   ${C.jeuOptionnel?`<h3>Mini-jeu de récompense</h3><div class="rc-row"><button class="rc-btn" id="rc-off" aria-pressed="${!p.off}">${p.off?'Désactivé : l\'activer':'Activé : le désactiver'}</button></div>`:''}
   ${CP?`<h3>Parent</h3><div class="rc-row"><button class="rc-btn" id="rc-par">Espace parent</button></div>`:''}
-  ${C.profils?`<h3>Profil</h3><div class="rc-row"><button class="rc-btn" id="rc-chg">Changer de profil</button></div>`:''}`);
+  ${C.profils?`<h3>Profil</h3><div class="rc-row"><button class="rc-btn" id="rc-chg">Changer de profil</button></div>`:''}${CP?'':svHtml()}`);
  const bj=o.querySelector('#rc-jouer');if(bj)bj.onclick=jouer;
  const bo=o.querySelector('#rc-off');if(bo)bo.onclick=()=>{p.off=!p.off;save();panneau()};
  o.querySelector('#rc-x').onclick=fermer;
@@ -355,6 +355,7 @@ function panneau(){const p=verif();
  o.querySelector('#rc-durees').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;D.obj=+b.dataset.m;save();panneau()};
  const c=o.querySelector('#rc-chg');if(c)c.onclick=choisirProfil;
  const pa=o.querySelector('#rc-par');if(pa)pa.onclick=()=>espaceParent();
+ if(!CP)svBind(o);
 }
 
 function choisirProfil(){let coul=COULS[(D.p.length*3)%COULS.length];
@@ -622,6 +623,12 @@ const comprendreHtml=()=>`<p class="rp-avert">À relire (pas encore validé). Le
  <div class="rp-idees">${IDEES.map(i=>`<div class="rp-idee">${SCH[i.s]}<h3>${i.t}</h3><p>${i.x}</p><p class="rc-note">Sources : ${i.src}</p></div>`).join('')}</div>`;
 
 let ongletP='suivi',ficheOuverte=null;
+function svHtml(){return window.RC_CLES?`<details class="rp-f"><summary><b>Sauvegarder ou reprendre la progression</b></summary><p class="rc-note">La progression reste dans cet appareil. Pour changer d'appareil ou garder une copie : enregistrez un fichier, puis ouvrez-le sur l'autre appareil.</p><div class="rc-row"><button class="rc-btn" id="rp-exp">Enregistrer un fichier</button><label class="rc-btn" style="cursor:pointer">Reprendre un fichier<input type="file" id="rp-imp" accept=".json,application/json" hidden></label></div><p class="rc-note" id="rp-sv"></p></details>`:''}
+function svBind(o){if(!window.RC_CLES||!o.querySelector('#rp-exp'))return;const cles=()=>[K,KP].concat(window.RC_CLES);
+  o.querySelector('#rp-exp').onclick=()=>{const d={appli:C.app,date:new Date().toISOString(),cles:{}};cles().forEach(k=>{const v=localStorage.getItem(k);if(v!==null)d.cles[k]=v});
+   const u=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='progression-'+C.app+'-'+d.date.slice(0,10)+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);o.querySelector('#rp-sv').textContent='Fichier enregistré (dossier Téléchargements).'};
+  o.querySelector('#rp-imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const sv=o.querySelector('#rp-sv');try{const d=JSON.parse(r.result);if(!d||d.appli!==C.app||typeof d.cles!=='object')throw 0;
+    if(!confirm('Remplacer la progression de cet appareil par celle du fichier du '+String(d.date).slice(0,10)+' ?'))return;const ok=cles();Object.keys(d.cles).forEach(k=>{if(ok.includes(k)&&typeof d.cles[k]==='string')localStorage.setItem(k,d.cles[k])});location.reload()}catch(_){sv.textContent="Ce fichier n'est pas une sauvegarde de cette appli."}};r.readAsText(f)}}
 function espaceParent(){if(!CP)return;const p=PP();p.vu=auj();saveP();majTab();
  const L=Object.entries(p.e).map(([t,e])=>[t,n30(e),e]).filter(x=>TYP[x[0]]&&x[1]>0).sort((a,b)=>b[1]-a[1]);
  const autres=Object.keys(TYP).filter(t=>!L.some(x=>x[0]===t));
@@ -638,15 +645,11 @@ function espaceParent(){if(!CP)return;const p=PP();p.vu=auj();saveP();majTab();
   :`<p class="rp-avert">Fiches courtes à relire (pas encore validées). Les sources sont citées pour pouvoir vérifier.</p>${VEILLE.map(v=>`<details class="rp-f"><summary><b>${v.t}</b></summary><p>${v.idee}</p><p><b>En pratique :</b> ${v.faire}</p><p class="rc-note">Sources : ${v.src}</p></details>`).join('')}`;
  const o=fenetre(`<h2>Espace parent</h2><p class="rc-note">Profil : <b>${esc((prof()||{n:'invité'}).n)}</b>. Les explications données à l'enfant après chaque erreur sont regroupées ici.</p>
   <div class="rc-row" id="rp-tabs">${[['suivi','Suivi'],['err','Erreurs et comment aider'],['ens','Moments ensemble'],['comp','Apprendre en 1 minute'],['veille','Veille éducation']].map(([k,n])=>`<button class="rc-btn" data-o="${k}" aria-pressed="${k===ongletP}">${n}</button>`).join('')}</div>
-  <div class="rp-corps">${corps}</div>${window.RC_CLES?`<details class="rp-f"><summary><b>Sauvegarder ou reprendre la progression</b></summary><p class="rc-note">La progression reste dans cet appareil. Pour changer d'appareil ou garder une copie : enregistrez un fichier, puis ouvrez-le sur l'autre appareil.</p><div class="rc-row"><button class="rc-btn" id="rp-exp">Enregistrer un fichier</button><label class="rc-btn" style="cursor:pointer">Reprendre un fichier<input type="file" id="rp-imp" accept=".json,application/json" hidden></label></div><p class="rc-note" id="rp-sv"></p></details>`:''}<div class="rc-row"><button class="rc-btn go" id="rp-x">Fermer</button></div>`);
+  <div class="rp-corps">${corps}</div>${svHtml()}<div class="rc-row"><button class="rc-btn go" id="rp-x">Fermer</button></div>`);
  o.querySelector('.rc-box').classList.add('rp-box');
  o.querySelector('#rp-tabs').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;ongletP=b.dataset.o;espaceParent()};
  o.querySelector('#rp-x').onclick=fermer;
- if(window.RC_CLES){const cles=()=>[K,KP].concat(window.RC_CLES);
-  o.querySelector('#rp-exp').onclick=()=>{const d={appli:C.app,date:new Date().toISOString(),cles:{}};cles().forEach(k=>{const v=localStorage.getItem(k);if(v!==null)d.cles[k]=v});
-   const u=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='progression-'+C.app+'-'+d.date.slice(0,10)+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);o.querySelector('#rp-sv').textContent='Fichier enregistré (dossier Téléchargements).'};
-  o.querySelector('#rp-imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const sv=o.querySelector('#rp-sv');try{const d=JSON.parse(r.result);if(!d||d.appli!==C.app||typeof d.cles!=='object')throw 0;
-    if(!confirm('Remplacer la progression de cet appareil par celle du fichier du '+String(d.date).slice(0,10)+' ?'))return;const ok=cles();Object.keys(d.cles).forEach(k=>{if(ok.includes(k)&&typeof d.cles[k]==='string')localStorage.setItem(k,d.cles[k])});location.reload()}catch(_){sv.textContent="Ce fichier n'est pas une sauvegarde de cette appli."}};r.readAsText(f)}}
+ svBind(o);
  o.querySelectorAll('[data-fiche]').forEach(b=>b.onclick=()=>{ongletP='err';ficheOuverte=b.dataset.fiche;espaceParent();const f=document.getElementById('rp-fi-'+ficheOuverte);ficheOuverte=null;if(f)try{f.scrollIntoView({block:'center'})}catch(e){}});
  if(ongletP==='err'&&ficheOuverte===null){}}
 let tabP=null;
