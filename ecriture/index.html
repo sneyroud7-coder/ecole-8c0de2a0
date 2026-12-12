@@ -108,7 +108,15 @@ const $=s=>document.querySelector(s);
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.al)S={mode:'rep',style:'att',et:'rondes',i:0,al:{},best:{}};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const et=()=>ETAPES.find(e=>e.id===S.et)||ETAPES[0];
+const EU={
+ chevaux:[['Mots des chevaux','cheval, poney…',['cheval','poney','selle','galop','sabot','foin','crinière','écurie','trot','jument']],['Phrases des chevaux','Le poney trotte.',['Le poney trotte.','Je brosse la jument.','Le cheval saute.','Il mange du foin.','La selle est en cuir.']]],
+ tracteurs:[['Mots de la ferme','tracteur, brique…',['tracteur','ferme','roue','brique','champ','moteur','remorque','paille','grange','tour']],['Phrases de la ferme','Le tracteur roule.',['Le tracteur roule.','Je pose une brique.','La grange est rouge.','Le champ est labouré.','Ma tour est haute.']]],
+ espace:[['Mots de l\'espace','fusée, lune…',['fusée','lune','étoile','planète','comète','robot','orbite','soleil','ciel','Mars']],['Phrases de l\'espace','La fusée décolle.',['La fusée décolle.','Le robot flotte.','Mars est rouge.','La Lune brille.','Je vole vers les étoiles.']]],
+ manga:[['Mots du manga','dojo, encre…',['dojo','encre','page','héros','dessin','case','bulle','pinceau','chapitre','élève']],['Phrases du manga','Le héros sourit.',['Le héros sourit.','Je dessine une case.','La bulle parle.','Le dojo est calme.','Il lit un chapitre.']]],
+ rap:[['Mots du rap','rime, rythme…',['rime','rythme','micro','flow','couplet','refrain','scène','voix','mot','beat']],['Phrases du rap','Je cherche une rime.',['Je cherche une rime.','Le micro est prêt.','Mon flow est calme.','Le refrain revient.','Je tape le rythme.']]]
+};
+const etapes=()=>{const L=EU[(window.RC_UNIV?window.RC_UNIV():'neutre')];return L?ETAPES.concat([{id:'u-mots',nom:L[0][0],sous:L[0][1],it:L[0][2]},{id:'u-phr',nom:L[1][0],sous:L[1][1],it:L[1][2]}]):ETAPES};
+const et=()=>etapes().find(e=>e.id===S.et)||ETAPES[0];
 const item=()=>{const e=et();return e.it[S.i%e.it.length]};
 const allure=()=>S.al[S.mode]||0; // 0 a 5
 const objectif=t=>{const n=t.replace(/[^\p{L}]/gu,'').length||1;return Math.max(3,Math.round(n*3.2*Math.pow(.82,allure())+2))};
@@ -171,7 +179,8 @@ function consigne(){const t=item();
  const a=allure();$('#allure').innerHTML=`Allure ${a+1}/6 ${[0,1,2,3,4,5].map(k=>`<i class="${k<=a?'on':''}"></i>`).join('')} · objectif ${objectif(t)} s`;
  $('#voir').hidden=S.mode!=='rep';$('#sup').hidden=true;
  $('#modes').innerHTML=MODES.map(x=>`<button type="button" data-m="${x.id}" aria-pressed="${x.id===S.mode}">${x.nom}</button>`).join('')+(S.mode!=='tra'?` <button type="button" data-s="${S.style==='att'?'script':'att'}" aria-pressed="false">Modèle : ${S.style==='att'?'attaché':'script'}</button>`:'');
- $('#steps').innerHTML=ETAPES.map(e=>`<button type="button" class="step" data-e="${e.id}" aria-pressed="${e.id===S.et}">${e.nom}<small>${e.sous}${S.best[S.mode+':'+e.id]?' · meilleur '+S.best[S.mode+':'+e.id]+' %':''}</small></button>`).join('')}
+ $('#steps').innerHTML=etapes().map(e=>`<button type="button" class="step" data-e="${e.id}" aria-pressed="${e.id===S.et}">${e.nom}<small>${e.sous}${S.best[S.mode+':'+e.id]?' · meilleur '+S.best[S.mode+':'+e.id]+' %':''}</small></button>`).join('')}
+addEventListener('rc-univers',()=>{if(!etapes().some(e=>e.id===S.et))S.et=ETAPES[0].id;nouvel()});
 function nouvel(){traits=[];cur=null;t0=0;res=null;montrerSup=false;$('#res').hidden=true;geo();consigne();dessinerFond();dessinerEncre()}
 function fini(){if(res)return;if(!traits.length){$('#res').hidden=false;$('#res').innerHTML='<b class="t">Écris d\'abord le modèle.</b>';return}
  const m=mesurer();const sec=t0?Math.max(1,Math.round((performance.now()-t0)/1000)):0,obj=objectif(item());
@@ -319,7 +328,7 @@ function majPill(){const p=prof();
  if(!p){pill.innerHTML=T(`<span class="rc-av" style="background:#5b5bd6">?</span><span>Qui travaille ?<small>Touche ici</small></span>`);return}
  const f=Math.min(1,p.seance/(D.obj*60)),r=19,L=2*Math.PI*r;
  pill.classList.toggle('gagne',!sansJeu(p)&&p.banque>=10);
- pill.innerHTML=`<span class="rc-av" style="background:${p.c}"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="${r}" fill="none" stroke="rgb(255 255 255/.25)" stroke-width="3"/><circle cx="22" cy="22" r="${r}" fill="none" stroke="#ffd23f" stroke-width="3" stroke-linecap="round" stroke-dasharray="${L*f} ${L}"/></svg>${esc(p.n.slice(0,1).toUpperCase())}</span><span>Séance ${Math.floor(p.seance/60)} / ${D.obj} min<small>${sansJeu(p)?'Mini-jeu désactivé':'Mini-jeu gagné : '+mmss(p.banque)}</small></span>`}
+ pill.innerHTML=`<span class="rc-av" style="background:${p.c}"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="${r}" fill="none" stroke="rgb(255 255 255/.25)" stroke-width="3"/><circle cx="22" cy="22" r="${r}" fill="none" stroke="#ffd23f" stroke-width="3" stroke-linecap="round" stroke-dasharray="${L*f} ${L}"/></svg>${esc(p.n.slice(0,1).toUpperCase())}</span><span>${uCur()!=='neutre'?UNIV[uCur()].e+' ':''}Séance ${Math.floor(p.seance/60)} / ${D.obj} min<small>${sansJeu(p)?'Mini-jeu désactivé':'Mini-jeu gagné : '+mmss(p.banque)}</small></span>`}
 
 setInterval(()=>{const p=verif();
  let pause=false;try{pause=!!(C.pause&&C.pause())}catch(e){}
@@ -345,6 +354,7 @@ function panneau(){const p=verif();
   ${sansJeu(p)?'<p class="rc-note">Le temps compte seulement quand vous travaillez sur la page.</p>':`<p class="rc-note">${D.obj} min de travail = ${mmss(D.obj*60/C.ratio)} de mini-jeu. Le temps compte seulement quand tu travailles sur la page.</p>
   <div class="rc-big">${mmss(p.banque)}</div><p>de mini-jeu gagné</p>`}
   <div class="rc-row">${sansJeu(p)?'':`<button class="rc-btn go" id="rc-jouer" ${p.banque<10?'disabled':''}>Jouer maintenant</button>`}<button class="rc-btn" id="rc-fin">Finir la séance</button><button class="rc-btn" id="rc-x">Retour au travail</button></div>
+  <h3>Mon univers</h3>${uBoutons(uCur())}
   <h3>Durée d'une séance</h3><div class="rc-row" id="rc-durees">${[10,15,20,30].map(m=>`<button class="rc-btn" data-m="${m}" aria-pressed="${m===D.obj}">${m} min</button>`).join('')}</div>
   ${C.jeuOptionnel?`<h3>Mini-jeu de récompense</h3><div class="rc-row"><button class="rc-btn" id="rc-off" aria-pressed="${!p.off}">${p.off?'Désactivé : l\'activer':'Activé : le désactiver'}</button></div>`:''}
   ${CP?`<h3>Parent</h3><div class="rc-row"><button class="rc-btn" id="rc-par">Espace parent</button></div>`:''}
@@ -353,23 +363,26 @@ function panneau(){const p=verif();
  const bo=o.querySelector('#rc-off');if(bo)bo.onclick=()=>{p.off=!p.off;save();panneau()};
  o.querySelector('#rc-x').onclick=fermer;
  o.querySelector('#rc-fin').onclick=()=>{p.fini=1;save();finSeance(true)};
+ o.querySelector('#rc-univ').onclick=e=>{const b=e.target.closest('[data-u]');if(!b)return;p.u=b.dataset.u;save();panneau();try{dispatchEvent(new Event('rc-univers'))}catch(_){}};
  o.querySelector('#rc-durees').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;D.obj=+b.dataset.m;save();panneau()};
  const c=o.querySelector('#rc-chg');if(c)c.onclick=choisirProfil;
  const pa=o.querySelector('#rc-par');if(pa)pa.onclick=()=>espaceParent();
  if(!CP)svBind(o);
 }
 
-function choisirProfil(){let coul=COULS[(D.p.length*3)%COULS.length];
+function choisirProfil(){let coul=COULS[(D.p.length*3)%COULS.length],uni='neutre';
  const o=fenetre(`<h2>Qui travaille ?</h2>
   ${D.p.length?`<div class="rc-row">${D.p.map(x=>`<button class="rc-btn" data-p="${x.id}" aria-pressed="${x.id===D.a}"><span class="rc-av" style="display:inline-grid;width:26px;height:26px;font-size:13px;vertical-align:middle;margin-right:6px;background:${x.c}">${esc(x.n.slice(0,1).toUpperCase())}</span>${esc(x.n)}</button>`).join('')}</div><h3>Nouveau profil</h3>`:''}
   <label for="rc-n" class="rc-note">Choisis un surnom (un pseudo, pas ton vrai nom)</label>
   <input class="rc-in" id="rc-n" maxlength="12" autocomplete="off" placeholder="${esc(C.exemple)}">
   <div class="rc-cols" id="rc-cols">${COULS.map(c=>`<button class="rc-col" data-c="${c}" style="background:${c}" aria-label="Couleur" aria-pressed="${c===coul}"></button>`).join('')}</div>
+  <p class="rc-note">Mon univers (modifiable plus tard) :</p>${uBoutons('neutre')}
   <div class="rc-row"><button class="rc-btn go" id="rc-ok">C'est moi !</button>${prof()?'<button class="rc-btn" id="rc-x">Annuler</button>':''}</div>`,!prof());
  o.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{D.a=b.dataset.p;save();fermer()});
  o.querySelector('#rc-cols').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;coul=b.dataset.c;o.querySelectorAll('.rc-col').forEach(x=>x.setAttribute('aria-pressed',x===b))};
  const ok=()=>{const n=o.querySelector('#rc-n').value.trim().replace(/\s+/g,' ');if(!n){o.querySelector('#rc-n').focus();return}
-  const p=nouveau(n,coul);D.p.push(p);D.a=p.id;save();fermer()};
+  const p=nouveau(n,coul);p.u=uni;D.p.push(p);D.a=p.id;save();fermer()};
+ o.querySelector('#rc-univ').onclick=e=>{const b=e.target.closest('[data-u]');if(!b)return;uni=b.dataset.u;o.querySelectorAll('#rc-univ [data-u]').forEach(x=>x.setAttribute('aria-pressed',x===b))};
  o.querySelector('#rc-ok').onclick=ok;o.querySelector('#rc-n').onkeydown=e=>{if(e.key==='Enter')ok()};
  const x=o.querySelector('#rc-x');if(x)x.onclick=fermer;
 }
@@ -380,6 +393,7 @@ function finSeance(avant){const p=prof();if(!p)return;
   <p>Tu as travaillé <b>${Math.floor(p.seance/60)} min</b> (aujourd'hui : ${Math.floor(p.trav/60)} min).</p>
   ${sansJeu(p)?'':`<div class="rc-big">${mmss(p.banque)}</div><p>de mini-jeu à jouer</p>`}
   ${fun?`<div class="rc-fun">${fun}</div>`:''}
+  ${uEpisode(p)}
   ${bilanP()}
   <div class="rc-row">${sansJeu(p)?'':`<button class="rc-btn go" id="rc-jouer" ${p.banque<10?'disabled':''}>Jouer à mon mini-jeu</button>`}<button class="rc-btn${sansJeu(p)?' go':''}" id="rc-stop">J'ai fini pour aujourd'hui</button><button class="rc-btn" id="rc-encore">Encore une séance</button></div>`,true);
  {const b=o.querySelector('#rc-jouer');if(b)b.onclick=jouer}
@@ -397,6 +411,41 @@ function finJour(){const p=prof();repos=true;
 const W=360,H=540;
 const R=(a,b)=>a+Math.random()*(b-a);
 function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+/* Univers : theme choisi dans le profil (sans nom). Change encouragements, episodes de fin de seance, mini-jeu. Textes originaux. */
+const UNIV={
+ neutre:{n:'Neutre',e:'⭐',enc:[],ep:[]},
+ chevaux:{n:'Chevaux',e:'🐴',enc:['Au galop, c\'est juste !','Un sans-faute digne d\'un concours !','Belle foulée, bonne réponse !','Le poney applaudit des sabots !','Obstacle franchi !','Ruban bleu pour cette réponse !','En selle, ça avance bien !','Bravo, cavalier ou cavalière !'],
+  ep:['Au club, la jument Brume arrive au pré. Avant de la monter, on la brosse : d\'abord l\'étrille en petits cercles, puis la brosse douce.','Brume lève le pied quand on le demande gentiment. On cure ses sabots avec le cure-pied, du talon vers la pince, pour enlever cailloux et terre.','Un cheval mange surtout du foin et de l\'herbe, en petites quantités tout au long de la journée. Il boit beaucoup : de l\'eau propre doit toujours être disponible.','Pour seller : le tapis d\'abord, puis la selle, bien posée sur le dos. On serre la sangle petit à petit, sans brusquer.','Les allures du cheval : le pas, le trot et le galop. Au trot, on se lève et on s\'assoit en rythme : c\'est le trot enlevé.','Avant le concours, on tresse la crinière. Brume a l\'air fière avec ses petites tresses.','Le parcours d\'obstacles : il faut retenir l\'ordre des sauts. On le marche à pied avant de le faire à cheval.','Premier tour : Brume saute toutes les barres. Une seule tombe… Pas grave, on recommence au prochain entraînement.','Après l\'effort, on marche au pas pour que Brume récupère, puis on la douche et on vérifie ses jambes.','Le soir, Brume retrouve ses amis au pré. Les chevaux aiment vivre en groupe : seuls, ils s\'ennuient.'],
+  jeu:{hero:'🐎',obs:['🪵','🚧','🪨'],bon:'🥕',mal:'🌧️',panier:'🐴',noms:{voiture:'Le galop dans le pré',monstre:'Le saut d\'obstacles',etoiles:'Attrape-carottes'}}},
+ tracteurs:{n:'Tracteurs et briques',e:'🚜',enc:['Moteur à fond, c\'est juste !','Brique posée, la tour monte !','Récolte réussie !','Plein de gazole et bonne réponse !','Construction solide !','Le tracteur klaxonne : bravo !','Une brique de plus, bien emboîtée !','Champ labouré au cordeau !'],
+  ep:['À la ferme, le tracteur rouge démarre. Son moteur ronronne. Aujourd\'hui, on prépare le champ.','D\'abord le labour : la charrue retourne la terre pour l\'aérer. Derrière le tracteur, des oiseaux cherchent des vers.','Ensuite le semis : le semoir dépose les graines en lignes bien droites, à la bonne distance.','Pendant ce temps, à la maison, une tour de briques grandit : une couche rouge, une couche jaune, une couche bleue.','Les grosses roues arrière du tracteur l\'empêchent de s\'enfoncer dans la terre mouillée.','L\'été, la moissonneuse-batteuse coupe le blé et sépare les grains de la paille. Quel travail !','La presse fait des bottes de paille, rondes ou carrées. On en construit une montagne dans la grange.','Avec les briques, on construit une ferme miniature : une grange, un silo et un petit tracteur.','L\'automne, on rentre les pommes de terre avec une arracheuse. Le tracteur tire la remorque pleine.','Le soir, le tracteur rentre au hangar. La ferme en briques est finie : elle a même une barrière !'],
+  jeu:{hero:'🚜',obs:['🪨','🐄','🧱'],bon:'🧱',mal:'🌧️',panier:'🚜',noms:{voiture:'Le tracteur dans les champs',monstre:'Le tracteur sauteur',etoiles:'Attrape-briques'}}},
+ espace:{n:'Histoires dans l\'espace',e:'🚀',enc:['Mise en orbite réussie !','Moteurs allumés, c\'est juste !','Contact radio : bonne réponse !','Une étoile de plus dans la carte du ciel !','Décollage parfait !','Atterrissage en douceur !','La station spatiale envoie un bravo !','Cap sur la prochaine planète !'],
+  ep:['Épisode 1 – La fusée Comète est prête. Deux astronautes montent à bord avec leur robot, Bip. Compte à rebours… 3, 2, 1, décollage !','Épisode 2 – Dans l\'espace, on flotte ! Bip essaie de boire de l\'eau : la goutte devient une petite boule qui vole dans la cabine.','Épisode 3 – Par le hublot, la Terre est bleue et blanche. On voit les océans, les nuages… mais pas les frontières.','Épisode 4 – Première escale : la Lune. Pas d\'air, pas de vent : les traces de pas resteront là très longtemps.','Épisode 5 – Cap sur Mars, la planète rouge. Sa couleur vient de la rouille dans ses poussières. Le voyage est long : il faut de la patience.','Épisode 6 – Une tempête de poussière ! Bip trouve un abri dans un cratère. L\'équipage attend calmement que le ciel redevienne clair.','Épisode 7 – On aperçoit Jupiter, la plus grande planète, avec sa grande tache rouge : une tempête géante.','Épisode 8 – Voici Saturne et ses anneaux, faits de morceaux de glace et de roche. Bip prend cent photos.','Épisode 9 – Message de la Terre : « Bravo pour votre voyage ! » L\'équipage répond en dessinant une étoile.','Épisode 10 – Retour sur Terre. La capsule descend sous ses parachutes et se pose. Prochaine mission… dans la prochaine séance ?'],
+  jeu:{hero:'🚀',obs:['☄️','🪨','🛰️'],bon:'⭐',mal:'☄️',panier:'🛸',noms:{voiture:'Pilote de fusée',monstre:'L\'astronaute sauteur',etoiles:'La pêche aux étoiles'}}},
+ romantique:{n:'Romantique',e:'🌹',adulte:true,enc:['Joli, comme une lettre bien écrite.','Parfait, un sans-faute tout en douceur.','C\'est juste, et c\'est élégant.','Une bonne réponse qui fait sourire.','Exact. Le voyage continue.','Bien vu, avec délicatesse.','Très juste, comme une promesse tenue.','Bravo, on avance pas à pas.'],
+  ep:['<span lang="en">“Is this seat taken?” – “No, please sit down.”</span><br>« Cette place est prise ? » – « Non, asseyez-vous, je vous en prie. »','<span lang="en">“Would you like a coffee?” – “I’d love one, thank you.”</span><br>« Voulez-vous un café ? » – « Avec plaisir, merci. »','<span lang="en">“Where are you travelling to?” – “To the sea. And you?”</span><br>« Où partez-vous ? » – « À la mer. Et vous ? »','<span lang="en">“The view is beautiful from here.” – “Yes, it’s my favourite place.”</span><br>« La vue est magnifique d’ici. » – « Oui, c’est mon endroit préféré. »','<span lang="en">“Shall we walk along the river?” – “What a lovely idea.”</span><br>« On se promène le long de la rivière ? » – « Quelle jolie idée. »','<span lang="en">“I kept the postcard you sent me.”</span><br>« J’ai gardé la carte postale que vous m’avez envoyée. »','<span lang="en">“Let’s meet at the station at six.” – “I’ll be there.”</span><br>« Retrouvons-nous à la gare à six heures. » – « J’y serai. »','<span lang="en">“Every journey begins with a single step.”</span><br>« Chaque voyage commence par un premier pas. »','<span lang="en">“Thank you for this wonderful evening.” – “Thank you for coming.”</span><br>« Merci pour cette merveilleuse soirée. » – « Merci d’être venu(e). »','<span lang="en">“See you tomorrow?” – “See you tomorrow.”</span><br>« À demain ? » – « À demain. »'],
+  jeu:{hero:'🚲',obs:['🌧️','💧','🪨'],bon:'💖',mal:'🌧️',panier:'🧺',noms:{voiture:'Balade à vélo',monstre:'Le saut des flaques',etoiles:'Attrape-cœurs'}}},
+ manga:{n:'Manga',e:'📖',enc:['Coup spécial réussi !','Niveau supérieur débloqué !','La réponse parfaite, comme à la dernière case !','Entraînement réussi, sensei approuve !','Pouvoir de concentration : maximum !','Une page de plus dans l\'histoire !','Effet « waouh » garanti !','Le héros ne lâche rien !'],
+  ep:['Case 1 – Un jeune apprenti arrive au dojo du village. Le maître lui tend un balai : « D’abord, on apprend à être patient. »','Case 2 – Chaque matin, l’apprenti balaie la cour. Peu à peu, ses gestes deviennent réguliers et précis.','Case 3 – Le maître dessine un cercle à l’encre. « Recommence jusqu’à ce qu’il soit rond. » Cent essais plus tard… presque !','Case 4 – Une rivale arrive : rapide, sûre d’elle. Elle propose un défi amical.','Case 5 – Le défi : traverser la rivière sur les pierres, sans tomber. L’apprenti tombe… et rit.','Case 6 – Il s’entraîne encore, pierre après pierre, en regardant où il pose les pieds.','Case 7 – Deuxième essai : il traverse ! La rivale applaudit : « Bien joué ! »','Case 8 – Le maître sourit : « La force, c’est de recommencer chaque jour. »','Case 9 – Les deux élèves s’entraînent maintenant ensemble. Ils progressent plus vite à deux.','Case 10 – Fin du chapitre. Le cercle à l’encre est enfin rond. Prochain chapitre à la prochaine séance !'],
+  jeu:{hero:'🥷',obs:['🌀','🎋','🪨'],bon:'🍙',mal:'⚡',panier:'🥷',noms:{voiture:'La course du ninja',monstre:'Le saut du ninja',etoiles:'Attrape-onigiris'}}},
+ rap:{n:'Rap',e:'🎤',enc:['Dans le rythme, c\'est juste !','Flow parfait, réponse validée !','Rime trouvée, beat assuré !','Le micro est chaud : bravo !','Un couplet sans faute !','Ça tombe pile sur le temps !','Scratch, c\'est gagné !','La salle lève les mains !'],
+  ep:['Rime à compléter : « Chaque jour je m’entraîne, pas besoin de me presser, / Petit à petit, je sens que je vais … » (réponse : progresser)','Rime à compléter : « J’ouvre mon cahier, je respire un bon coup, / Une erreur, c’est pas grave, j’apprends malgré … » (réponse : tout)','Le rythme : un vers de rap se compte en temps, comme en musique. Taper dans les mains : UN-deux-TROIS-quatre, et placer un mot fort sur UN et TROIS.','Rime à compléter : « Les tables de multiplication, je les connais par cœur, / Sept fois huit, cinquante-six, je réponds sans … » (réponse : peur)','Le flow, c’est la façon de poser les mots sur le rythme : lentement, vite, avec des pauses. Défi : dire la même phrase de trois façons différentes.','Rime à compléter : « Sur la feuille, mes lettres dansent bien attachées, / Une boucle, une vague, rien n’est … » (réponse : gâché)','Vocabulaire : le « beat », c’est la musique de fond ; le « couplet », un passage du texte ; le « refrain », ce qui revient.','Rime à compléter : « Je lève la main, j’ai trouvé la solution, / Je vérifie deux fois, avec … » (réponse : attention)','Défi : écrire deux vers qui riment sur la journée, avec le même nombre de syllabes.','Rime à compléter : « Fin de séance, je range mon micro, / Demain je reviens, encore plus … » (réponse : haut)'],
+  jeu:{hero:'🛹',obs:['🚧','🔊','🪨'],bon:'🎵',mal:'🔇',panier:'🎧',noms:{voiture:'Le skate sur le beat',monstre:'Saut en rythme',etoiles:'Attrape-notes'}}}
+};
+const uListe=()=>Object.keys(UNIV).filter(k=>!UNIV[k].adulte||C.adulte);
+const uCur=()=>{const p=prof();const u=p&&p.u;return UNIV[u]&&(!UNIV[u].adulte||C.adulte)?u:'neutre'};
+window.RC_UNIV=uCur;
+window.RC_BRAVO=(liste)=>{const U=UNIV[uCur()];const l=U.enc.length?U.enc:(liste&&liste.length?liste:['Bravo !']);return l[Math.floor(Math.random()*l.length)]};
+window.RC_UEMO=()=>UNIV[uCur()].e;
+const uJeu=()=>UNIV[uCur()].jeu||null;
+function em(g,c,x,y,s){g.save();g.font=s+'px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(c,x,y);g.restore()}
+const uBoutons=(cur)=>`<div class="rc-row" id="rc-univ">${uListe().map(k=>`<button class="rc-btn" data-u="${k}" aria-pressed="${k===cur}">${UNIV[k].e} ${UNIV[k].n}</button>`).join('')}</div>`;
+function uEpisode(p){const u=uCur(),U=UNIV[u];if(!U.ep.length)return '';p.ep=p.ep||{};const i=p.ep[u]||0;p.ep[u]=i+1;save();
+ return `<div class="rc-fun" style="text-align:left"><b>${U.e} ${U.n}</b><br>${U.ep[i%U.ep.length]}</div>`}
+let uOk=0;
+
+const JN=J=>{const j=uJeu();return j&&j.noms[J.id]||J.nom};
 const JEUX=[
  {id:'voiture',nom:'La petite voiture',aide:'Évite les obstacles : flèches gauche / droite, ou touche à gauche / à droite de la route.',
   init(){return {l:1,x:180,obs:[],t:0,sp:0.9,v:230,dash:0,score:0,inv:0}},
@@ -410,11 +459,12 @@ const JEUX=[
   draw(g,s){g.fillStyle='#3fae4f';g.fillRect(0,0,W,H);g.fillStyle='#4b4f5c';g.fillRect(14,0,W-28,H);
    g.fillStyle='#fff';for(let i=1;i<3;i++)for(let y=-60+s.dash;y<H;y+=60)g.fillRect(14+i*110.6-3,y,6,30);
    g.fillStyle='#2f8a3d';for(let y=-60+s.dash;y<H;y+=60){g.beginPath();g.arc(6,y+10,8,0,7);g.arc(W-6,y+40,8,0,7);g.fill()}
-   for(const o of s.obs){const x=70+o.l*110;
-    if(o.k===0){g.fillStyle='#ff7a1a';g.beginPath();g.moveTo(x,o.y-26);g.lineTo(x+20,o.y+20);g.lineTo(x-20,o.y+20);g.fill();g.fillStyle='#fff';g.fillRect(x-11,o.y-2,22,6)}
+   const UJ=uJeu();for(const o of s.obs){const x=70+o.l*110;
+    if(UJ)em(g,UJ.obs[o.k%UJ.obs.length],x,o.y,46);else if(o.k===0){g.fillStyle='#ff7a1a';g.beginPath();g.moveTo(x,o.y-26);g.lineTo(x+20,o.y+20);g.lineTo(x-20,o.y+20);g.fill();g.fillStyle='#fff';g.fillRect(x-11,o.y-2,22,6)}
     else if(o.k===1){g.fillStyle='#8d8f99';g.beginPath();g.ellipse(x,o.y,26,20,0,0,7);g.fill();g.fillStyle='#a9abb4';g.beginPath();g.ellipse(x-6,o.y-6,10,7,0,0,7);g.fill()}
     else{g.fillStyle='#5d3b1e';rr(g,x-30,o.y-12,60,24,6);g.fill();g.fillStyle='#ffd23f';g.fillRect(x-24,o.y-4,10,8);g.fillRect(x+14,o.y-4,10,8)}}
    if(s.inv>0&&Math.floor(s.inv*10)%2)return;
+   if(UJ){em(g,UJ.hero,s.x,470,62);return}
    const x=s.x,y=470;g.fillStyle='#111';[[-24,-24],[16,-24],[-24,14],[16,14]].forEach(([a,b])=>{rr(g,x+a,y+b,8,16,3);g.fill()});
    g.fillStyle='#e5484d';rr(g,x-20,y-34,40,66,12);g.fill();g.fillStyle='#bfe3ff';rr(g,x-14,y-22,28,14,4);g.fill();rr(g,x-14,y+12,28,10,4);g.fill();g.fillStyle='#ffd23f';g.fillRect(x-14,y-34,8,4);g.fillRect(x+6,y-34,8,4)}},
  {id:'monstre',nom:'Le petit monstre sauteur',aide:'Saute par-dessus les obstacles : espace ou flèche du haut, ou touche l\'écran.',
@@ -431,9 +481,10 @@ const JEUX=[
    g.fillStyle='#fff';s.cl.forEach((c,i)=>{const y=60+i*55;g.beginPath();g.arc(c,y,18,0,7);g.arc(c+20,y-8,22,0,7);g.arc(c+42,y,16,0,7);g.fill()});
    g.fillStyle='#8fd18a';g.beginPath();g.ellipse(80,440,160,70,0,Math.PI,0);g.ellipse(300,440,140,90,0,Math.PI,0);g.fill();
    g.fillStyle='#5aa844';g.fillRect(0,430,W,H-430);g.fillStyle='#7a5230';g.fillRect(0,460,W,H-460);
-   for(const o of s.obs){if(o.k){g.fillStyle='#2e8b57';rr(g,o.x,430-o.h,o.w,o.h,8);g.fill();g.fillStyle='#246b44';g.fillRect(o.x+o.w/2-2,430-o.h+6,4,o.h-10)}
+   const UJ=uJeu();for(const o of s.obs){if(UJ){em(g,UJ.obs[o.k?0:1],o.x+o.w/2,430-o.h/2,Math.max(o.w,o.h)+8)}else if(o.k){g.fillStyle='#2e8b57';rr(g,o.x,430-o.h,o.w,o.h,8);g.fill();g.fillStyle='#246b44';g.fillRect(o.x+o.w/2-2,430-o.h+6,4,o.h-10)}
     else{g.fillStyle='#8d8f99';g.beginPath();g.moveTo(o.x,430);g.lineTo(o.x+o.w*.3,430-o.h);g.lineTo(o.x+o.w*.75,430-o.h*.8);g.lineTo(o.x+o.w,430);g.fill()}}
    if(s.inv>0&&Math.floor(s.inv*10)%2)return;
+   if(UJ){em(g,UJ.hero,70,404+s.y,58);return}
    const x=70,y=410+s.y;g.fillStyle='#8e4ec6';g.beginPath();g.ellipse(x,y,24,22,0,0,7);g.fill();
    g.fillStyle='#6d34a3';g.beginPath();g.moveTo(x-16,y-16);g.lineTo(x-10,y-34);g.lineTo(x-4,y-20);g.moveTo(x+4,y-20);g.lineTo(x+12,y-34);g.lineTo(x+16,y-14);g.fill();
    g.fillRect(x-16,y+16,10,10);g.fillRect(x+6,y+16,10,10);
@@ -449,10 +500,11 @@ const JEUX=[
    s.it=s.it.filter(o=>o.y<H+30&&!o.d)},
   draw(g,s){const sk=g.createLinearGradient(0,0,0,H);sk.addColorStop(0,'#0b1546');sk.addColorStop(1,'#3a2a7a');g.fillStyle=sk;g.fillRect(0,0,W,H);
    g.fillStyle='rgba(255,255,255,.6)';for(let i=0;i<30;i++){g.fillRect((i*97)%W,(i*53)%440,2,2)}
-   for(const o of s.it){if(o.b){g.fillStyle='#6b7088';g.beginPath();g.arc(o.x-10,o.y,12,0,7);g.arc(o.x+6,o.y-6,14,0,7);g.arc(o.x+16,o.y+2,10,0,7);g.fill();g.fillStyle='#ffd23f';g.beginPath();g.moveTo(o.x,o.y+8);g.lineTo(o.x-6,o.y+22);g.lineTo(o.x+1,o.y+20);g.lineTo(o.x-3,o.y+32);g.lineTo(o.x+8,o.y+16);g.lineTo(o.x+2,o.y+17);g.fill()}
+   const UJ=uJeu();for(const o of s.it){if(UJ){em(g,o.b?UJ.mal:UJ.bon,o.x,o.y,o.b?38:32)}else if(o.b){g.fillStyle='#6b7088';g.beginPath();g.arc(o.x-10,o.y,12,0,7);g.arc(o.x+6,o.y-6,14,0,7);g.arc(o.x+16,o.y+2,10,0,7);g.fill();g.fillStyle='#ffd23f';g.beginPath();g.moveTo(o.x,o.y+8);g.lineTo(o.x-6,o.y+22);g.lineTo(o.x+1,o.y+20);g.lineTo(o.x-3,o.y+32);g.lineTo(o.x+8,o.y+16);g.lineTo(o.x+2,o.y+17);g.fill()}
     else{g.save();g.translate(o.x,o.y);g.rotate(o.a);g.fillStyle='#ffd23f';g.beginPath();for(let i=0;i<10;i++){const r=i%2?7:16,a=i*Math.PI/5;g.lineTo(Math.sin(a)*r,-Math.cos(a)*r)}g.fill();g.restore()}}
    g.fillStyle='#2b2160';g.fillRect(0,500,W,40);
    if(s.inv>0&&Math.floor(s.inv*10)%2)return;
+   if(UJ){em(g,UJ.panier,s.x,474,58);return}
    const x=s.x;g.fillStyle='#f76b15';rr(g,x-36,462,72,30,10);g.fill();g.fillStyle='#ffb27a';g.fillRect(x-36,462,72,8);
    g.fillStyle='#fff';g.beginPath();g.arc(x-12,480,5,0,7);g.arc(x+12,480,5,0,7);g.fill();g.fillStyle='#111';g.beginPath();g.arc(x-12,481,2.5,0,7);g.arc(x+12,481,2.5,0,7);g.fill()}}
 ];
@@ -460,7 +512,7 @@ const JEUX=[
 function jouer(){const p=prof();if(!p||p.banque<10)return;fermer();try{document.activeElement&&document.activeElement.blur()}catch(e){}
  const dern=p.dernier;const choix=JEUX.filter(j=>j.id!==dern);const J=choix[Math.floor(Math.random()*choix.length)];p.dernier=J.id;save();
  const o=document.createElement('div');o.className='rc-game';o.setAttribute('role','dialog');o.setAttribute('aria-label','Mini-jeu');
- o.innerHTML=`<div class="rc-hud" style="width:100%;max-width:420px"><span>${J.nom}</span><span>Temps <b id="rc-t"></b></span><span>Score <b id="rc-s">0</b></span></div><canvas id="rc-c"></canvas><p>${J.aide}</p><button class="rc-btn" id="rc-gard">Arrêter et garder le reste</button>`;
+ o.innerHTML=`<div class="rc-hud" style="width:100%;max-width:420px"><span>${JN(J)}</span><span>Temps <b id="rc-t"></b></span><span>Score <b id="rc-s">0</b></span></div><canvas id="rc-c"></canvas><p>${J.aide}</p><button class="rc-btn" id="rc-gard">Arrêter et garder le reste</button>`;
  document.body.append(o);
  const cv=o.querySelector('#rc-c'),g=cv.getContext('2d'),dpr=Math.min(2,window.devicePixelRatio||1);
  cv.width=W*dpr;cv.height=H*dpr;
@@ -478,7 +530,7 @@ function jouer(){const p=prof();if(!p||p.banque<10)return;fermer();try{document.
  const stop=(fin)=>{if(fini)return;fini=true;cancelAnimationFrame(raf);removeEventListener('keydown',kd);removeEventListener('keyup',ku);removeEventListener('resize',taille);
   const best=Math.max(p.best[J.id]||0,s.score),rec=s.score>(p.best[J.id]||0)&&s.score>0;p.best[J.id]=best;save();
   o.remove();jeu=null;last=Date.now();
-  const f=fenetre(`<h2>${fin?'Temps écoulé !':'Mini-jeu en pause'}</h2><p>${J.nom} : <b>${s.score}</b> point${s.score>1?'s':''}${rec?' : nouveau record !':` (record ${best})`}</p>
+  const f=fenetre(`<h2>${fin?'Temps écoulé !':'Mini-jeu en pause'}</h2><p>${JN(J)} : <b>${s.score}</b> point${s.score>1?'s':''}${rec?' : nouveau record !':` (record ${best})`}</p>
    ${p.fini?`<p>La séance du jour est faite (${D.obj} min). Le mieux : s'arrêter là et revenir demain, la mémoire travaille entre les séances.</p>`:fin?`<p>Retour au travail. Encore ${D.obj} min de travail pour gagner ${mmss(D.obj*60/C.ratio)} de jeu.</p>`:`<p>Il te reste ${mmss(p.banque)} de jeu pour plus tard.</p>`}
    <div class="rc-row">${p.fini?`<button class="rc-btn go" id="rc-dem">C'est fini pour aujourd'hui</button><button class="rc-btn" id="rc-x">Encore une séance</button>`:`<button class="rc-btn go" id="rc-x">Retour au travail</button>`}</div>`,true);
   f.querySelector('#rc-x').onclick=()=>{if(p.fini&&p.seance>=D.obj*60){p.seance=0;p.fini=0;save()}fermer()};
@@ -520,7 +572,7 @@ function toastP(html){if(!toastEl){toastEl=document.createElement('div');toastEl
  toastEl.innerHTML=html;toastEl.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{toastEl.hidden=true},7000)}
 window.RP_SEC=()=>{if(!CP)return;const p=PP(),h=hj(p);h.sec++;if(h.sec%10===0)saveP()};
 window.RP=CP?{
- juste(){const p=PP();p.ok++;p.n++;p.s.ok++;p.s.n++;const h=hj(p);h.ok++;h.n++;saveP()},
+ juste(){uOk++;if(uCur()!=='neutre'&&uOk%4===0)toastP(UNIV[uCur()].e+' '+window.RC_BRAVO());const p=PP();p.ok++;p.n++;p.s.ok++;p.s.n++;const h=hj(p);h.ok++;h.n++;saveP()},
  explique(t,ex){if(!TYP[t])t=CP.defaut;if(!TYP[t])return '';noteErr(t,ex,true);return `<div class="rp-pq"><b>Pourquoi ?</b> ${TYP[t].enfant}</div>`},
  remarque(t,ex){if(!TYP[t])return '';noteErr(t,ex,false);return `<div class="rp-pq"><b>Petit conseil :</b> ${TYP[t].enfant}</div>`},
  toast:toastP,
