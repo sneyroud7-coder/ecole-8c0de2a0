@@ -631,6 +631,7 @@ function finSeance(avant){const p=prof();if(!p)return;
   ${sansJeu(p)?'':`<div class="rc-big">${mmss(p.banque)}</div><p>de mini-jeu à jouer</p>`}
   ${fun?`<div class="rc-fun">${fun}</div>`:''}
   ${uEpisode(p)}
+  ${window.RC_FIN_EXTRA?window.RC_FIN_EXTRA():''}
   ${bilanP()}
   <div class="rc-row">${sansJeu(p)?'':`<button class="rc-btn go" id="rc-jouer" ${p.banque<10?'disabled':''}>Jouer à mon mini-jeu</button>`}<button class="rc-btn${sansJeu(p)?' go':''}" id="rc-stop">J'ai fini pour aujourd'hui</button><button class="rc-btn" id="rc-encore">Encore une séance</button></div>`,true);
  {const b=o.querySelector('#rc-jouer');if(b)b.onclick=jouer}

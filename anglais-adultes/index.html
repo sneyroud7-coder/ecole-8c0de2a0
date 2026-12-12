@@ -70,6 +70,16 @@ input.rep{width:100%;min-height:56px;border-radius:12px;border:2px solid var(--l
 .dots{display:inline-flex;gap:3px}.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--ok)}
 .srch{width:100%;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--bg);padding:8px 14px;font-size:16px;margin-bottom:12px}
 @media(max-width:600px){.lex .r{grid-template-columns:auto minmax(0,1fr) auto}.lex .f{grid-column:2/3;grid-row:2}}
+
+.clin{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:9500;width:min(92vw,460px);box-sizing:border-box;background:#fff7f9;color:#5a2236;border:1px solid #f3c2d0;border-radius:14px;padding:12px 16px 12px 44px;box-shadow:0 8px 28px rgb(0 0 0/.18);font-size:16px;line-height:1.4;animation:clinIn .5s ease;transition:opacity .6s}
+.clin.out{opacity:0}
+.clin .clin-c{position:absolute;left:14px;top:12px;font-size:20px;color:#d6336c;animation:clinBat 1.2s ease 2}
+.clin-carte{position:relative;margin:10px 0;background:#fff7f9;color:#5a2236;border:1px solid #f3c2d0;border-radius:12px;padding:10px 14px 10px 40px;text-align:left}
+.clin-carte .clin-c{position:absolute;left:12px;top:10px;color:#d6336c;animation:clinBat 1.2s ease 2}
+.clin-reg{display:block;margin-top:18px;font-size:13px;opacity:.6}
+@keyframes clinIn{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes clinBat{50%{transform:scale(1.3)}}
+@media (prefers-reduced-motion:reduce){.clin,.clin .clin-c,.clin-carte .clin-c{animation:none}}
 </style>
 <meta name="robots" content="noindex,nofollow"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#1d3557">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{}));</script>
@@ -81,6 +91,90 @@ input.rep{width:100%;min-height:56px;border-radius:12px;border:2px solid var(--l
  <nav role="tablist"><button role="tab" data-v="accueil" aria-selected="true">Accueil</button><button role="tab" data-v="lexique" aria-selected="false">Lexique</button><button role="tab" data-v="conseils" aria-selected="false">Conseils</button></nav>
 </div></header>
 <main id="ecran"></main>
+<script>
+/* ===== CLINS D'OEIL (univers Romantique uniquement) =====
+   A relire (pas encore valide). Tableau modifiable librement :
+   un message par ligne, entre apostrophes inversees `...`.
+   {en} = remplace par l'expression anglaise qu'elle vient de reussir.
+   Signatures : pas de prenom, pas d'initiale, rien de personnel. */
+window.CLINS=[
+ `You did it, my love ! Je savais que tu y arriverais. — ton chéri`,
+ `Proud of you. Ça veut dire que je suis fier de toi, au cas où. — qui tu sais 😉`,
+ `« {en} » : même moi je n'aurais pas trouvé aussi vite. — ton amoureux`,
+ `Cinq de suite… Tu m'impressionnes, et ce n'est pas nouveau. — ton chéri`,
+ `Si tu continues comme ça, c'est toi qui commanderas au restaurant à Londres. — qui tu sais 😉`,
+ `Well done ! Je t'offre un thé, à l'anglaise. — ton amoureux`,
+ `Ton accent devient dangereusement charmant. — ton chéri`,
+ `« {en} »… Dit par toi, ça sonne beaucoup mieux. — qui tu sais 😉`,
+ `Petite pause méritée. Je m'occupe du café. — ton amoureux`,
+ `Good job, sweetheart. Oui, j'ai appris un mot aussi. — ton chéri`,
+ `Tu progresses plus vite que moi au réveil. — qui tu sais 😉`,
+ `Leçon terminée ! Je suis fier de la tête que tu fais quand tu réussis. — ton amoureux`,
+ `I'm so proud of you. Et je te le redirai ce soir, en français. — ton chéri`,
+ `Une série parfaite. Je note ça dans mon carnet secret. — qui tu sais 😉`,
+ `« {en} » : bientôt tu me donneras des cours. — ton amoureux`,
+ `Amazing ! Bon, je ne sais pas comment ça se prononce, mais c'est mérité. — ton chéri`,
+ `Tu vois, tu es plus forte que tu ne le crois. — qui tu sais 😉`,
+ `Record battu ! Je vais devoir m'entraîner pour te suivre. — ton amoureux`,
+ `Keep going, my love. Je suis ton premier supporter. — ton chéri`,
+ `Juste encore. À ce rythme, on part en voyage bientôt ? — qui tu sais 😉`,
+ `Un jour, on se dira « {en} » au bord de la mer. — ton amoureux`,
+ `Brilliant ! Comme toi, en fait. — ton chéri`,
+ `Je ne regardais pas par-dessus ton épaule. Enfin… un peu. Bravo. — qui tu sais 😉`,
+ `Séance finie : tu as bien mérité un câlin. — ton amoureux`,
+ `You're the best. Et ce n'est pas l'appli qui le dit. — ton chéri`,
+ `Tu apprends l'anglais, moi j'apprends à être patient pour te le dire : bravo. — qui tu sais 😉`,
+ `Five in a row ! Five, c'est cinq. Moi aussi je révise. — ton amoureux`,
+ `« {en} » : retenu. Comme tout ce qui compte pour toi. — ton chéri`,
+ `Nice ! Je te réserve une petite surprise ce soir. Enfin, peut-être. — qui tu sais 😉`,
+ `Ton sourire quand tu réussis vaut tous les bons points. — ton amoureux`,
+ `Record ! Je t'applaudis en silence pour ne pas te déconcentrer. — ton chéri`,
+ `Step by step, comme on dit. Et tu fais de grands pas. — qui tu sais 😉`,
+ `Bravo. Je parie que tu as souri en lisant ça. — ton amoureux`,
+ `Lesson done ! Prochaine leçon : m'apprendre ce que tu as appris. — ton chéri`,
+ `Tu mérites une médaille. Je n'en ai pas, alors voilà un cœur. — qui tu sais 😉`,
+ `Perfect ! Toi aussi, d'ailleurs. — ton amoureux`,
+ `« {en} » : bien joué. Ça me donne envie de réserver un week-end. — ton chéri`,
+ `Fière de toi ? Tu peux. Moi, je le suis. — qui tu sais 😉`,
+ `See you tonight. Toi, tu as fini ta séance ; moi, j'ai hâte. — ton amoureux`,
+ `Chaque bonne réponse, c'est un petit pas vers notre prochain voyage. — ton chéri`
+];
+/* ===== PETITS MOTS QUAND C'EST RATE (univers Romantique uniquement) =====
+   A relire (pas encore valide). Humour medieval decale, jamais blessant.
+   {en} = la bonne reponse anglaise. Signature « — ton chéri » ou rien. */
+window.RATES=[
+ `C'est pas faux… Enfin si, c'est faux. Mais c'était joli. — ton chéri`,
+ `Par ma barbe ! La bonne réponse était « {en} ». Je décrète que ça ne compte pas.`,
+ `Le conseil du royaume s'est réuni : l'erreur est pardonnée, à l'unanimité d'une voix. — ton chéri`,
+ `Raté, mais avec panache. Les troubadours en parleront. Brièvement.`,
+ `Halte-là ! « {en} » se cachait derrière la porte. Il ne perd rien pour attendre. — ton chéri`,
+ `Une erreur ? Moi je dis : une stratégie pour endormir l'ennemi.`,
+ `Même les chevaliers ratent leur cheval en montant. Après, ils font semblant que c'était voulu. — ton chéri`,
+ `Faux, mais ton erreur avait une certaine noblesse. Je l'anoblis.`,
+ `On ne gagne pas toutes les batailles. Celle-là, c'était contre un mot anglais, c'est sournois. — ton chéri`,
+ `Le dragon de la grammaire a soufflé. On reconstruit le donjon et on repart.`,
+ `« {en} »… Ce mot-là, je le fais enfermer dans la tour jusqu'à demain. — ton chéri`,
+ `Raté. Mais je t'aime quand même, ça n'a rien à voir avec l'anglais.`,
+ `Ordre royal : interdiction de se décourager. Sous peine de câlin obligatoire. — ton chéri`,
+ `Le messager s'est trompé de chemin. Ce n'est pas ta faute, c'est le messager.`,
+ `Faux ! Et pourtant, tu l'as dit avec une telle conviction que j'y ai cru. — ton chéri`,
+ `Même la catapulte rate son tir de temps en temps. Et elle, elle n'apprend pas l'anglais.`,
+ `Petite défaite, grande quête. On repart à l'aube. Enfin, après le café. — ton chéri`,
+ `« {en} » : retiens bien sa tête, la prochaine fois on le capture.`,
+ `Il paraît que les plus grands héros se trompaient le mardi. On est quel jour ? — ton chéri`,
+ `C'est pas faux… dans une autre langue, peut-être. Une langue qu'on vient d'inventer.`,
+ `Le jury du tournoi délibère… Verdict : faux, mais super coiffure. — ton chéri`,
+ `Une erreur, c'est juste une bonne réponse qui s'est perdue en forêt.`,
+ `Je convoque l'anglais au château : il va devoir s'expliquer. — ton chéri`,
+ `Tu as raté une bataille, mais tu gardes le trône. Et le meilleur chevalier, accessoirement.`,
+ `Fausse route, gente dame. Mais la route était jolie. — ton chéri`,
+ `Rassure-toi, au banquet de ce soir, personne ne parlera de « {en} ».`,
+ `Le grand sage a dit : « Celui qui ne se trompe jamais ne joue pas aux jeux d'anglais. » Le grand sage, c'est moi. — ton chéri`,
+ `Erreur constatée. Punition : un bisou. On applique la loi, c'est tout.`,
+ `Les hérauts sonnent la retraite… stratégique ! On revient plus forts. — ton chéri`,
+ `Faux. Mais entre nous, l'anglais aussi a des torts dans cette histoire.`
+];
+</script>
 <script>
 {
 /* [anglais, francais, remarque de prononciation ou d'usage (facultatif)] */
@@ -155,7 +249,8 @@ function accueil(){const p=P(),du=dus().length;
  <div class="themes">${THEMES.map(t=>{const a=avance(t.id);return `<button class="th" data-t="${t.id}"><h3>${t.nom}</h3><p>${t.sous}</p><div class="pb"><i style="width:${a*100}%"></i></div><small>${Math.round(a*100)} % acquis · ${t.it.length} expressions</small></button>`}).join('')}</div>
  <div class="reg"><label for="vx">Accent</label><select id="vx"><option value="en-GB" ${p.voix==='en-GB'?'selected':''}>britannique</option><option value="en-US" ${p.voix==='en-US'?'selected':''}>américain</option></select>
  <label for="vt">Vitesse</label><select id="vt">${[[.7,'lente'],[.85,'normale-'],[1,'normale']].map(([v,n])=>`<option value="${v}" ${p.vit==v?'selected':''}>${n==='normale-'?'posée':n}</option>`).join('')}</select>
- <button class="btn sec petit" data-say="Hello! Nice to meet you.">Tester la voix</button></div>`;
+ <button class="btn sec petit" data-say="Hello! Nice to meet you.">Tester la voix</button></div>${clinReglage()}`;
+ if($('#clinok'))$('#clinok').onchange=e=>{const o=clinsLire();o.off=!e.target.checked;clinsEcr(o)};
  $('#lj').onclick=()=>demarrer(null);if($('#rv'))$('#rv').onclick=()=>demarrer(null,true);
  ecran.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>demarrer(b.dataset.t));
  $('#vx').onchange=e=>{p.voix=e.target.value;save()};$('#vt').onchange=e=>{p.vit=+e.target.value;save()}}
@@ -174,6 +269,23 @@ function demarrer(th,revSeule){let rev=shuf(dus()).slice(0,8);
   if(nv.includes(id)&&!qs.some(q=>q.id===id)&&(t==='ecrire'||t==='ordre'))t='enfr';
   qs.push({id,t})}
  L={dec:nv.map(id=>BYID[id]),di:0,qs,qi:0,ok:0,done:false};vue='accueil';lecon()}
+/* --- clins d'oeil : seulement univers Romantique, 3 au plus par 20 min, pas de repetition rapprochee --- */
+const CK=()=>'clins-v1-'+(window.RC_PROFIL&&RC_PROFIL()||'x');
+const clinsLire=()=>{try{return JSON.parse(localStorage.getItem(CK()))||{}}catch(e){return {}}};
+const clinsEcr=o=>{try{localStorage.setItem(CK(),JSON.stringify(o))}catch(e){}};
+const clinsActifs=()=>(window.RC_UNIV&&RC_UNIV()==='romantique')&&!clinsLire().off&&(window.CLINS||[]).length>0;
+let clinSerie=0,clinDernierEn='',rateEn='';
+function clinTirer(){if(!clinsActifs())return null;const o=clinsLire(),t=Date.now();o.h=(o.h||[]).filter(x=>t-x<20*60e3);if(o.h.length>=3)return null;
+ const L=window.CLINS,vus=o.vus||[];let choix=L.map((m,i)=>i).filter(i=>!vus.includes(i)&&(clinDernierEn||!L[i].includes('{en}')));if(!choix.length)choix=L.map((m,i)=>i).filter(i=>!L[i].includes('{en}'));
+ const i=choix[Math.floor(Math.random()*choix.length)];o.vus=vus.concat(i).slice(-Math.min(25,L.length-5));o.h.push(t);clinsEcr(o);
+ return esc(L[i].replace(/\{en\}/g,clinDernierEn))}
+function rateMontrer(){if(!clinsActifs())return;const L=window.RATES||[];if(!L.length)return;const o=clinsLire(),t=Date.now();o.r=(o.r||[]).filter(x=>t-x<20*60e3);if(o.r.length>=2)return;
+ let choix=L.map((m,i)=>i).filter(i=>!(o.rv||[]).includes(i));if(!choix.length)choix=L.map((m,i)=>i);const i=choix[Math.floor(Math.random()*choix.length)];o.rv=(o.rv||[]).concat(i).slice(-Math.min(20,L.length-5));o.r.push(t);clinsEcr(o);bulle(esc(L[i].replace(/\{en\}/g,rateEn)),'🛡️')}
+function clinMontrer(){const m=clinTirer();if(m)bulle(m,'❤')}
+function bulle(m,ic){let el=document.createElement('div');el.className='clin';el.setAttribute('role','status');el.innerHTML=`<span class="clin-c" aria-hidden="true">${ic}</span>${m}`;
+ el.onclick=()=>el.remove();document.body.appendChild(el);setTimeout(()=>el.classList.add('out'),6500);setTimeout(()=>el.remove(),7200)}
+window.RC_FIN_EXTRA=()=>{const m=Math.random()<.6?clinTirer():null;return m?`<div class="clin-carte"><span class="clin-c" aria-hidden="true">❤</span>${m}</div>`:''};
+function clinReglage(){if(!(window.RC_UNIV&&RC_UNIV()==='romantique'))return '';return `<label class="clin-reg"><input type="checkbox" id="clinok" ${clinsLire().off?'':'checked'}> Petits extras</label>`}
 function lecon(){if(!L)return accueil();
  const tot=L.dec.length+L.qs.length,pos=(L.dec.length&&L.di<L.dec.length)?L.di:L.dec.length+L.qi;
  const tete=`<div class="prog"><span>${L.di<L.dec.length?'Découverte':'Exercices'}</span><span>${Math.min(pos+1,tot)} / ${tot}</span></div><div class="lbar"><i style="width:${pos/tot*100}%"></i></div>`;
@@ -186,6 +298,7 @@ function lecon(){if(!L)return accueil();
   const bil=tri.length?`<div class="fb ko" style="margin-top:10px"><b class="t" style="font-size:18px">Vos erreurs du jour</b>${tri.map(([t,k])=>`${k} × ${CAUSES[t].nom}`).join(', ')}.<br>Cause principale : ${CAUSES[tri[0][0]].cause}.<br>À faire : ${CAUSES[tri[0][0]].faire}.</div>`:`<div class="fb ok" style="margin-top:10px"><b class="t" style="font-size:18px">Aucune erreur aujourd'hui</b>Les expressions reviendront dans quelques jours pour bien les ancrer.</div>`;
   ecran.innerHTML=`<div class="card"><h2>Leçon terminée</h2><p style="font-size:18px">${L.ok} bonne${L.ok>1?'s':''} réponse${L.ok>1?'s':''} sur ${n}.</p>${bil}<p class="note">Les expressions ratées reviendront demain, les autres un peu plus tard : c'est la répétition espacée.</p>
    <div class="act"><button class="btn" id="enc">Une autre leçon</button><button class="btn sec" id="fin">Retour à l'accueil</button></div></div>`;
+  {const o=clinsLire();if(n&&L.ok>(o.best||0)&&o.best!==undefined){o.best=L.ok;clinsEcr(o);setTimeout(clinMontrer,600)}else{if(L.ok>(o.best||0)){o.best=L.ok;clinsEcr(o)}if(n&&L.ok>=n/2&&!L.clin&&Math.random()<.5){L.clin=1;setTimeout(clinMontrer,600)}}}
   $('#enc').onclick=()=>demarrer(null);$('#fin').onclick=()=>{L=null;rendu()};return}
  const q=L.qs[L.qi],x=BYID[q.id],th=ITEMS.filter(y=>y.th===x.th&&y.id!==x.id),autres=shuf(th.length>=3?th:ITEMS.filter(y=>y.id!==x.id)).slice(0,3);
  let corps='';
@@ -197,7 +310,7 @@ function lecon(){if(!L)return accueil();
   corps=`<p class="cons">Remettez la phrase dans l'ordre : <b>${esc(x.fr)}</b></p><div class="zone" id="zn">${q.pris.map((i,k)=>`<button class="tile" data-k="${k}">${esc(q.mots[i])}</button>`).join('')}</div><div class="tiles" id="tl">${q.mots.map((m,i)=>q.pris.includes(i)?'':`<button class="tile" data-i="${i}">${esc(m)}</button>`).join('')}</div><div class="act"><button class="btn" id="vo" ${q.pris.length<q.mots.length?'disabled':''}>Valider</button></div>`}
  ecran.innerHTML=`<div class="card">${tete}${corps}<div id="fb"></div><div class="act" id="suite" hidden><button class="btn" id="nx">Continuer</button></div></div>`;
  if(q.t==='ecoute')setTimeout(()=>dire(x.en),250);
- const fin=(ok,detail)=>{if(q.fini)return;q.fini=1;noter(x.id,ok);if(ok)L.ok++;
+ const fin=(ok,detail)=>{if(q.fini)return;q.fini=1;noter(x.id,ok);if(ok)L.ok++;if(ok){clinDernierEn=x.en.replace(/…/g,'').trim();if(++clinSerie%5===0&&Math.random()<.5)setTimeout(clinMontrer,700)}else{clinSerie=0;rateEn=x.en.replace(/…/g,'').trim();if(Math.random()<.3)setTimeout(rateMontrer,900)}
   if(!ok){let t;
    if(q.t==='enfr'||q.t==='fren')t=/Faux ami/.test(x.rem)?'faux-ami':'sens';
    else if(q.t==='ecoute')t='oral';else if(q.t==='ordre')t='ordre';
@@ -410,6 +523,7 @@ function finSeance(avant){const p=prof();if(!p)return;
   ${sansJeu(p)?'':`<div class="rc-big">${mmss(p.banque)}</div><p>de mini-jeu à jouer</p>`}
   ${fun?`<div class="rc-fun">${fun}</div>`:''}
   ${uEpisode(p)}
+  ${window.RC_FIN_EXTRA?window.RC_FIN_EXTRA():''}
   ${bilanP()}
   <div class="rc-row">${sansJeu(p)?'':`<button class="rc-btn go" id="rc-jouer" ${p.banque<10?'disabled':''}>Jouer à mon mini-jeu</button>`}<button class="rc-btn${sansJeu(p)?' go':''}" id="rc-stop">J'ai fini pour aujourd'hui</button><button class="rc-btn" id="rc-encore">Encore une séance</button></div>`,true);
  {const b=o.querySelector('#rc-jouer');if(b)b.onclick=jouer}
