@@ -302,7 +302,7 @@ const prof=()=>D.p.find(x=>x.id===D.a)||null;
 window.RC_COUL=()=>{const p=prof();return p?p.c:null};
 window.RC_PROFIL=()=>{const p=prof();return p?p.id:null};
 /* adulte : vouvoiement et ton sobre */
-const VOUS=[["Tu as travaillé","Vous avez travaillé"],["Choisis un surnom (un pseudo, pas ton vrai nom)","Choisissez un surnom (pas votre vrai nom)"],["C'est moi !","Valider"],["Jouer à mon mini-jeu","Jouer au mini-jeu"],["Ton mini-jeu non joué","Le mini-jeu non joué"],["t'attend","vous attend"],["quand tu travailles","quand vous travaillez"],["Il te reste","Il vous reste"],["Bravo, séance terminée !","Séance terminée"],["À demain !","À bientôt"],["Touche ici","Cliquez ici"],["J'ai fini pour aujourd'hui","Terminer pour aujourd'hui"],["Encore une séance","Une autre séance"]];
+const VOUS=[["Tu as travaillé","Vous avez travaillé"],["Choisis un surnom (un pseudo, pas ton vrai nom)","Choisissez un surnom (pas votre vrai nom)"],["C'est moi !","Valider"],["Jouer à mon mini-jeu","Jouer au mini-jeu"],["Ton mini-jeu non joué","Le mini-jeu non joué"],["t'attend","vous attend"],["quand tu travailles","quand vous travaillez"],["Il te reste","Il vous reste"],["Bravo, séance terminée !","Séance terminée"],["À demain !","À demain"],["C'est fini pour aujourd'hui","Terminer pour aujourd'hui"],["Touche ici","Cliquez ici"],["J'ai fini pour aujourd'hui","Terminer pour aujourd'hui"],["Encore une séance","Une autre séance"]];
 const T=h=>C.adulte?VOUS.reduce((a,[x,y])=>a.split(x).join(y),h):h;
 const sansJeu=p=>!!(C.jeuOptionnel&&p&&p.off);
 function verif(){
@@ -330,7 +330,7 @@ setInterval(()=>{const p=verif();
  majPill()},1000);
 
 function fenetre(html,bloque){fermer();const o=document.createElement('div');o.className='rc-ov';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
- o.innerHTML=`<div class="rc-box">${T(html)}</div>`;document.body.append(o);ouvert=o;
+ o.innerHTML=`<div class="rc-box">${T(WT(html))}</div>`;document.body.append(o);ouvert=o;
  if(!bloque)o.addEventListener('click',e=>{if(e.target===o)fermer()});
  const b=o.querySelector('button,input');if(b)try{b.focus({preventScroll:true})}catch(e){}
  return o}
@@ -380,14 +380,14 @@ function finSeance(avant){const p=prof();if(!p)return;
   ${sansJeu(p)?'':`<div class="rc-big">${mmss(p.banque)}</div><p>de mini-jeu à jouer</p>`}
   ${fun?`<div class="rc-fun">${fun}</div>`:''}
   ${bilanP()}
-  <div class="rc-row">${sansJeu(p)?'':`<button class="rc-btn go" id="rc-jouer" ${p.banque<10?'disabled':''}>Jouer à mon mini-jeu</button>`}<button class="rc-btn" id="rc-encore">Encore une séance</button><button class="rc-btn" id="rc-stop">J'ai fini pour aujourd'hui</button></div>`,true);
+  <div class="rc-row">${sansJeu(p)?'':`<button class="rc-btn go" id="rc-jouer" ${p.banque<10?'disabled':''}>Jouer à mon mini-jeu</button>`}<button class="rc-btn${sansJeu(p)?' go':''}" id="rc-stop">J'ai fini pour aujourd'hui</button><button class="rc-btn" id="rc-encore">Encore une séance</button></div>`,true);
  {const b=o.querySelector('#rc-jouer');if(b)b.onclick=jouer}
  o.querySelector('#rc-encore').onclick=()=>{p.seance=0;p.fini=0;save();fermer()};
  o.querySelector('#rc-stop').onclick=finJour;
  bilanBind(o);
 }
 function finJour(){const p=prof();repos=true;
- const o=fenetre(`<h2>À demain !</h2><p>Tu as travaillé <b>${Math.floor((p?p.trav:0)/60)} min</b> aujourd'hui. ${sansJeu(p)?'':`Ton mini-jeu non joué (${mmss(p?p.banque:0)}) t'attend pour la prochaine fois.`}</p>
+ const o=fenetre(`<h2>À demain !</h2><p>Tu as travaillé <b>${Math.floor((p?p.trav:0)/60)} min</b> aujourd'hui. ${sansJeu(p)||!p||p.banque<10?'':`Ton mini-jeu non joué (${mmss(p?p.banque:0)}) t'attend pour la prochaine fois.`}</p>
   <div class="rc-row"><button class="rc-btn" id="rc-rep">Reprendre une séance</button></div>`,true);
  o.querySelector('#rc-rep').onclick=()=>{repos=false;if(p){p.seance=0;p.fini=0;save()}fermer()};
 }
@@ -478,9 +478,10 @@ function jouer(){const p=prof();if(!p||p.banque<10)return;fermer();try{document.
   const best=Math.max(p.best[J.id]||0,s.score),rec=s.score>(p.best[J.id]||0)&&s.score>0;p.best[J.id]=best;save();
   o.remove();jeu=null;last=Date.now();
   const f=fenetre(`<h2>${fin?'Temps écoulé !':'Mini-jeu en pause'}</h2><p>${J.nom} : <b>${s.score}</b> point${s.score>1?'s':''}${rec?' : nouveau record !':` (record ${best})`}</p>
-   ${fin?`<p>Retour au travail. Encore ${D.obj} min de travail pour gagner ${mmss(D.obj*60/C.ratio)} de jeu.</p>`:`<p>Il te reste ${mmss(p.banque)} de jeu pour plus tard.</p>`}
-   <div class="rc-row"><button class="rc-btn go" id="rc-x">Retour au travail</button></div>`,true);
+   ${p.fini?`<p>La séance du jour est faite (${D.obj} min). Le mieux : s'arrêter là et revenir demain, la mémoire travaille entre les séances.</p>`:fin?`<p>Retour au travail. Encore ${D.obj} min de travail pour gagner ${mmss(D.obj*60/C.ratio)} de jeu.</p>`:`<p>Il te reste ${mmss(p.banque)} de jeu pour plus tard.</p>`}
+   <div class="rc-row">${p.fini?`<button class="rc-btn go" id="rc-dem">C'est fini pour aujourd'hui</button><button class="rc-btn" id="rc-x">Encore une séance</button>`:`<button class="rc-btn go" id="rc-x">Retour au travail</button>`}</div>`,true);
   f.querySelector('#rc-x').onclick=()=>{if(p.fini&&p.seance>=D.obj*60){p.seance=0;p.fini=0;save()}fermer()};
+  {const d=f.querySelector('#rc-dem');if(d)d.onclick=finJour}
  };
  o.querySelector('#rc-gard').onclick=()=>stop(false);
  const tT=o.querySelector('#rc-t'),tS=o.querySelector('#rc-s');
@@ -533,16 +534,16 @@ function bilanP(){if(!CP)return '';const p=PP(),s=p.s;
  const ast=tt?TYP[tt].astuce:hasardP(CP.astuces);
  const mom=tt&&TYP[tt].ensemble?TYP[tt].ensemble:hasardP(CP.moments);
  const sem=semaine(p);
- return `<div class="rp-bilan"><p><b>Ce qui va bien :</b> ${bien}</p><p><b>L'erreur qui revient :</b> ${rev}</p><p><b>Astuce :</b> ${ast}</p></div>
+ return WT(`<div class="rp-bilan"><p><b>Ce qui va bien :</b> ${bien}</p><p><b>L'erreur qui revient :</b> ${rev}</p><p><b>Astuce :</b> ${ast}</p></div>
  <div class="rp-ens"><h3>Moment avec un parent (2 min)</h3><p>${mom}</p><div class="rc-row"><button class="rc-btn" id="rp-fait">Fait ensemble (le parent valide)</button></div><p class="rc-note" id="rp-sem">${sem?`Moments ensemble cette semaine : ${sem}`:''}</p></div>
- ${rappelDu(p)?`<p class="rp-rap">Pour le parent : un coup d'œil à l'<button type="button" class="rp-lien" id="rp-ouv">Espace parent</button> cette semaine ? Erreurs fréquentes et idées de 5 minutes.</p>`:''}`}
+ ${rappelDu(p)?`<p class="rp-rap">Pour le parent : un coup d'œil à l'<button type="button" class="rp-lien" id="rp-ouv">Espace parent</button> cette semaine ? Erreurs fréquentes et idées de 5 minutes.</p>`:''}`)}
 function bilanBind(o){if(!CP)return;const p=PP();p.s={e:{},ok:0,n:0};hj(p).s++;saveP();
- const f=o.querySelector('#rp-fait');if(f)f.onclick=()=>{p.ens.push(auj());p.ens=p.ens.slice(-60);saveP();f.disabled=true;f.textContent='Noté, merci !';o.querySelector('#rp-sem').textContent=`Moments ensemble cette semaine : ${semaine(p)}`};
+ const f=o.querySelector('#rp-fait');if(f)f.onclick=()=>{p.ens.push(auj());p.ens=p.ens.slice(-60);saveP();f.disabled=true;f.textContent='Noté, merci !';o.querySelector('#rp-sem').textContent=WT(`Moments ensemble cette semaine : ${semaine(p)}`)};
  const b=o.querySelector('#rp-ouv');if(b)b.onclick=()=>espaceParent()}
 
 /* Veille education : fiches courtes, sources reelles, a relire avant diffusion */
 const VEILLE=[
- {t:'Réviser souvent, en espaçant',idee:'On retient mieux en revoyant une notion plusieurs fois, à quelques jours d\'intervalle, qu\'en la travaillant longtemps d\'un seul coup. C\'est l\'un des effets les plus solides de la recherche sur la mémoire.',faire:'Dix minutes par jour valent mieux qu\'une heure la veille du test. Reprendre la veille, puis 3 jours après, puis la semaine suivante.',src:'Cepeda, Pashler, Vul, Wixted et Rohrer (2006), Psychological Bulletin 132(3) ; Dunlosky et al. (2013), Psychological Science in the Public Interest 14(1).'},
+ {t:'Réviser souvent, en espaçant',idee:'On retient mieux en revoyant une notion plusieurs fois, à quelques jours d\'intervalle, qu\'en la travaillant longtemps d\'un seul coup. C\'est l\'un des effets les plus solides de la recherche sur la mémoire.',faire:'Quinze minutes par jour valent mieux qu\'une heure la veille du test. Reprendre la veille, puis 3 jours après, puis la semaine suivante.',src:'Cepeda, Pashler, Vul, Wixted et Rohrer (2006), Psychological Bulletin 132(3) ; Dunlosky et al. (2013), Psychological Science in the Public Interest 14(1).'},
  {t:'Se tester plutôt que relire',idee:'Chercher la réponse de mémoire (quiz, cartes, réciter sans regarder) fixe mieux les connaissances que relire sa leçon, même quand on se trompe.',faire:'Plutôt que « tu as relu ? », demander : « explique-moi » ou « pose-moi 3 questions sur ta leçon ».',src:'Roediger et Karpicke (2006), Psychological Science 17(3) ; Dunlosky et al. (2013).'},
  {t:'L\'erreur fait partie de l\'apprentissage',idee:'Se tromper puis recevoir la correction aide à apprendre, à condition que l\'erreur soit expliquée et que l\'enfant n\'ait pas peur de se tromper.',faire:'Demander « comment tu as fait ? » avant de corriger. Souvent, l\'enfant trouve seul où ça a glissé.',src:'Metcalfe (2017), « Learning from errors », Annual Review of Psychology 68.'},
  {t:'Un retour utile dit quoi faire ensuite',idee:'Le retour le plus efficace explique ce qui est réussi, ce qui manque, et la prochaine étape. Un simple « bien » ou « faux » aide peu.',faire:'Une phrase en trois temps : « Ça c\'est juste. Là, il manque… La prochaine fois, essaie… ».',src:'Hattie et Timperley (2007), « The power of feedback », Review of Educational Research 77(1).'},
@@ -580,8 +581,8 @@ function suiviHtml(p){const s14=serie(p,14),s7=s14.slice(7),a7=s14.slice(0,7);
  /* conseils : regles explicites et prudentes */
  let cTemps;
  if(actifs>=5)cTemps='Belle régularité : de courtes séances presque chaque jour, c\'est exactement ce qui fait progresser. Dites-le-lui.';
- else if(actifs<3&&actifsAv>=3)cTemps='La régularité baisse un peu cette semaine. Une habitude courte et fixe (10 minutes, toujours au même moment) marche mieux qu\'une longue séance de rattrapage.';
- else if(minSem>0&&actifs<=2)cTemps='Peu de jours actifs : visez 10 minutes la plupart des jours plutôt qu\'une longue séance. La mémoire aime la répétition espacée.';
+ else if(actifs<3&&actifsAv>=3)cTemps='La régularité baisse un peu cette semaine. Une habitude courte et fixe (15 minutes, toujours au même moment) marche mieux qu\'une longue séance de rattrapage.';
+ else if(minSem>0&&actifs<=2)cTemps='Peu de jours actifs : visez 15 minutes la plupart des jours plutôt qu\'une longue séance. La mémoire aime la répétition espacée.';
  else cTemps='Rythme correct. Pour aller plus loin : gardez des séances courtes et un jour de repos par semaine.';
  const jsN=s14.filter(x=>x.n>=5),der3=jsN.slice(-3);
  let cReus;
@@ -611,18 +612,20 @@ const SCH={
  oubli:`<svg viewBox="0 0 200 70" class="rp-mini" aria-hidden="true"><path d="M8 8 C30 40 50 52 90 58" fill="none" stroke="${GRIS}" stroke-width="2" stroke-dasharray="4 3"/><path d="M8 8 C20 22 30 26 40 28 L40 10 C55 24 65 27 80 28 L80 10 C100 20 120 22 150 23 L150 10 C165 14 180 15 196 15" fill="none" stroke="${BLEU}" stroke-width="2"/><text x="92" y="68" class="rp-ax">sans révision</text><text x="120" y="8" class="rp-ax">avec révisions</text></svg>`,
  test:`<svg viewBox="0 0 200 70" class="rp-mini" aria-hidden="true"><rect x="30" y="34" width="22" height="26" rx="3" fill="#cfd5e3"/><rect x="120" y="14" width="22" height="46" rx="3" fill="${BLEU}"/><line x1="10" y1="60" x2="190" y2="60" stroke="${LIGNE}"/><text x="41" y="69" text-anchor="middle" class="rp-ax">relire</text><text x="131" y="69" text-anchor="middle" class="rp-ax">se tester</text></svg>`,
  erreur:`<svg viewBox="0 0 200 70" class="rp-mini" aria-hidden="true"><circle cx="30" cy="35" r="14" fill="#fde5e6"/><text x="30" y="40" text-anchor="middle" font-size="14" fill="#b42318">✗</text><path d="M50 35h30" stroke="${GRIS}" stroke-width="2"/><text x="100" y="40" text-anchor="middle" class="rp-ax">pourquoi ?</text><path d="M122 35h30" stroke="${GRIS}" stroke-width="2"/><circle cx="172" cy="35" r="14" fill="#e2f4e9"/><text x="172" y="40" text-anchor="middle" font-size="14" fill="#137a3f">✓</text></svg>`,
- petit:`<svg viewBox="0 0 200 70" class="rp-mini" aria-hidden="true">${[0,1,2,3,4,5,6].map(i=>`<rect x="${14+i*26}" y="${i===6?60:40}" width="14" height="${i===6?0:20}" rx="3" fill="${BLEU}"/>`).join('')}<line x1="8" y1="60" x2="192" y2="60" stroke="${LIGNE}"/><text x="100" y="20" text-anchor="middle" class="rp-ax">10 min par jour, un jour de repos</text></svg>`,
+ petit:`<svg viewBox="0 0 200 70" class="rp-mini" aria-hidden="true">${[0,1,2,3,4,5,6].map(i=>`<rect x="${14+i*26}" y="${i===6?60:40}" width="14" height="${i===6?0:20}" rx="3" fill="${BLEU}"/>`).join('')}<line x1="8" y1="60" x2="192" y2="60" stroke="${LIGNE}"/><text x="100" y="20" text-anchor="middle" class="rp-ax">15 min par jour, un jour de repos</text></svg>`,
  coach:`<svg viewBox="0 0 200 70" class="rp-mini" aria-hidden="true"><circle cx="70" cy="26" r="11" fill="#cfd5e3"/><rect x="58" y="40" width="24" height="22" rx="8" fill="#cfd5e3"/><circle cx="130" cy="30" r="9" fill="${BLEU}"/><rect x="120" y="42" width="20" height="20" rx="7" fill="${BLEU}"/><path d="M86 30 q22 -14 34 0" fill="none" stroke="${GRIS}" stroke-width="2"/><text x="100" y="12" text-anchor="middle" class="rp-ax">« montre-moi »</text></svg>`};
 const IDEES=[
  {s:'oubli',t:'On oublie vite… sauf ce qu\'on revoit',x:'Sans révision, une grande partie de ce qu\'on apprend s\'efface en quelques jours. Chaque révision espacée ralentit l\'oubli : c\'est pour cela que l\'appli fait revenir les erreurs.',src:'Ebbinghaus (1885), Über das Gedächtnis ; Murre et Dros (2015), PLOS ONE 10(7) ; Cepeda et al. (2006), Psychological Bulletin 132(3).'},
  {s:'test',t:'Se tester plutôt que relire',x:'Chercher la réponse de mémoire fixe mieux que relire, même quand on se trompe. Chaque question de l\'appli est un petit test.',src:'Roediger et Karpicke (2006), Psychological Science 17(3).'},
  {s:'erreur',t:'L\'erreur fait apprendre',x:'Une erreur suivie d\'une explication est une occasion d\'apprendre. Ce qui compte : comprendre pourquoi, sans peur d\'être jugé.',src:'Metcalfe (2017), Annual Review of Psychology 68.'},
- {s:'petit',t:'Petites séances régulières',x:'Dix minutes par jour valent mieux qu\'une heure d\'un coup : la mémoire travaille entre les séances.',src:'Cepeda et al. (2006) ; Dunlosky et al. (2013), Psychological Science in the Public Interest 14(1).'},
+ {s:'petit',t:'Petites séances régulières',x:'Quinze minutes par jour valent mieux qu\'une heure d\'un coup : la mémoire travaille entre les séances.',src:'Cepeda et al. (2006) ; Dunlosky et al. (2013), Psychological Science in the Public Interest 14(1).'},
  {s:'coach',t:'Le parent, un coach',x:'Le plus utile : un cadre régulier, de l\'intérêt et des encouragements sur la méthode. L\'enfant essaie d\'abord, vous aidez ensuite.',src:'Patall, Cooper et Robinson (2008), Review of Educational Research 78(4) ; Hattie et Timperley (2007), Review of Educational Research 77(1).'}];
 const comprendreHtml=()=>`<p class="rp-avert">À relire (pas encore validé). Les schémas sont des illustrations, pas des mesures.</p>
  <div class="rp-idees">${IDEES.map(i=>`<div class="rp-idee">${SCH[i.s]}<h3>${i.t}</h3><p>${i.x}</p><p class="rc-note">Sources : ${i.src}</p></div>`).join('')}</div>`;
 
 let ongletP='suivi',ficheOuverte=null;
+const TUT=[["Tu as pris le temps de t'entraîner : c'est comme ça qu'on progresse.","Vous avez pris le temps de vous entraîner : c'est comme ça qu'on progresse."],['Moments ensemble cette semaine','Points avec le tuteur cette semaine'],['Moment avec un parent (2 min)','Point avec le tuteur (2 min)'],['Fait ensemble (le parent valide)','Fait (le tuteur valide)'],['Pour le parent :','Pour le tuteur :'],['Espace parent','Espace tuteur'],['Moments ensemble','Points avec le tuteur'],['Erreurs et comment aider','Erreurs et comment progresser'],["Les explications données à l'enfant après chaque erreur sont regroupées ici.","Les explications données après chaque erreur sont regroupées ici."],["Ces courbes décrivent l'entraînement, pas l'enfant","Ces courbes décrivent l'entraînement, pas la personne"],["Ses erreurs fréquentes","Erreurs fréquentes"],["Autres erreurs courantes dans cette matière","Autres erreurs courantes sur ce thème"],['<h3>Parent</h3>','<h3>Tuteur</h3>'],["Un coup d'œil à l'","Un coup d'œil à l'"]];
+function WT(h){return CP&&CP.adulte?TUT.reduce((x,[a,b])=>x.split(a).join(b),h):h}
 function svHtml(){return window.RC_CLES?`<details class="rp-f"><summary><b>Sauvegarder ou reprendre la progression</b></summary><p class="rc-note">La progression reste dans cet appareil. Pour changer d'appareil ou garder une copie : enregistrez un fichier, puis ouvrez-le sur l'autre appareil.</p><div class="rc-row"><button class="rc-btn" id="rp-exp">Enregistrer un fichier</button><label class="rc-btn" style="cursor:pointer">Reprendre un fichier<input type="file" id="rp-imp" accept=".json,application/json" hidden></label></div><p class="rc-note" id="rp-sv"></p></details>`:''}
 function svBind(o){if(!window.RC_CLES||!o.querySelector('#rp-exp'))return;const cles=()=>[K,KP].concat(window.RC_CLES);
   o.querySelector('#rp-exp').onclick=()=>{const d={appli:C.app,date:new Date().toISOString(),cles:{}};cles().forEach(k=>{const v=localStorage.getItem(k);if(v!==null)d.cles[k]=v});
@@ -635,17 +638,18 @@ function espaceParent(){if(!CP)return;const p=PP();p.vu=auj();saveP();majTab();
  const fiche=(t,n,e,ouvre)=>`<details class="rp-f" id="rp-fi-${t}"${ouvre||ficheOuverte===t?' open':''}><summary><b>${esc(TYP[t].nom)}</b>${n?` <span class="rp-n">${n} fois en 30 jours</span>`:''}</summary>
   ${e&&e.ex.length?`<p class="rc-note">Exemples récents : ${e.ex.map(esc).join(' · ')}</p>`:''}
   <p><b>Pourquoi cette erreur :</b> ${TYP[t].pourquoi}</p><p><b>Comment aider en 5 min :</b> ${TYP[t].aider}</p><p><b>À éviter de dire :</b> ${TYP[t].eviter}</p></details>`;
- const corps=ongletP==='suivi'?suiviHtml(p):ongletP==='comp'?comprendreHtml():ongletP==='err'?`<p>${p.n?`Depuis le début : <b>${p.ok}</b> bonne${p.ok>1?'s':''} réponse${p.ok>1?'s':''} sur <b>${p.n}</b>.`:'Pas encore de réponse enregistrée pour ce profil.'} Moments ensemble cette semaine : <b>${semaine(p)}</b>.</p>
+ const corps=ongletP==='suivi'?suiviHtml(p):ongletP==='src'?(CP.sources||''):ongletP==='comp'?comprendreHtml():ongletP==='err'?`<p>${p.n?`Depuis le début : <b>${p.ok}</b> bonne${p.ok>1?'s':''} réponse${p.ok>1?'s':''} sur <b>${p.n}</b>.`:'Pas encore de réponse enregistrée pour ce profil.'} Moments ensemble cette semaine : <b>${semaine(p)}</b>.</p>
    ${L.length?`<h3>Ses erreurs fréquentes (30 derniers jours)</h3>${L.map(([t,n,e],i)=>fiche(t,n,e,i===0)).join('')}`:'<p>Aucune erreur enregistrée ces 30 derniers jours.</p>'}
    ${autres.length?`<h3>Autres erreurs courantes dans cette matière</h3>${autres.map(t=>fiche(t,0,null,false)).join('')}`:''}`
+  :ongletP==='ens'&&CP.adulte?`<p>${CP.ensIntro||''}</p><h3>Idées de points de 2 minutes</h3><ul class="rp-ul">${CP.moments.map(m=>`<li>${m}</li>`).join('')}</ul><p class="rc-note">Le bouton « Fait » en fin de séance compte ces points.</p>`
   :ongletP==='ens'?`<p>L'appli entraîne, le parent accompagne : deux minutes à deux après la séance valent plus qu'un quart d'heure de plus seul devant l'écran. L'enfant voit que ce qu'il apprend vous intéresse.</p>
    <h3>Idées pour cette matière</h3><ul class="rp-ul">${CP.moments.map(m=>`<li>${m}</li>`).join('')}</ul>
    <h3>Trois réflexes qui marchent</h3><ul class="rp-ul"><li>Demander « montre-moi ce que tu as appris » plutôt que « c'était bien ? ».</li><li>Devant une erreur : « comment tu as fait ? » avant de corriger.</li><li>Finir sur une réussite, même petite.</li></ul>
    <p class="rc-note">Le bouton « Fait ensemble » en fin de séance compte ces moments (aucun code, c'est une affaire de confiance).</p>`
   :`<p class="rp-avert">Fiches courtes à relire (pas encore validées). Les sources sont citées pour pouvoir vérifier.</p>${VEILLE.map(v=>`<details class="rp-f"><summary><b>${v.t}</b></summary><p>${v.idee}</p><p><b>En pratique :</b> ${v.faire}</p><p class="rc-note">Sources : ${v.src}</p></details>`).join('')}`;
- const o=fenetre(`<h2>Espace parent</h2><p class="rc-note">Profil : <b>${esc((prof()||{n:'invité'}).n)}</b>. Les explications données à l'enfant après chaque erreur sont regroupées ici.</p>
-  <div class="rc-row" id="rp-tabs">${[['suivi','Suivi'],['err','Erreurs et comment aider'],['ens','Moments ensemble'],['comp','Apprendre en 1 minute'],['veille','Veille éducation']].map(([k,n])=>`<button class="rc-btn" data-o="${k}" aria-pressed="${k===ongletP}">${n}</button>`).join('')}</div>
-  <div class="rp-corps">${corps}</div>${svHtml()}<div class="rc-row"><button class="rc-btn go" id="rp-x">Fermer</button></div>`);
+ const o=fenetre(WT(`<h2>Espace parent</h2><p class="rc-note">Profil : <b>${esc((prof()||{n:'invité'}).n)}</b>. Les explications données à l'enfant après chaque erreur sont regroupées ici.</p>
+  <div class="rc-row" id="rp-tabs">${(CP.adulte?[['suivi','Suivi'],['err','Erreurs et comment aider'],['ens','Moments ensemble'],['src','Sources']]:[['suivi','Suivi'],['err','Erreurs et comment aider'],['ens','Moments ensemble'],['comp','Apprendre en 1 minute'],['veille','Veille éducation']]).map(([k,n])=>`<button class="rc-btn" data-o="${k}" aria-pressed="${k===ongletP}">${n}</button>`).join('')}</div>
+  <div class="rp-corps">${corps}</div>${svHtml()}<div class="rc-row"><button class="rc-btn go" id="rp-x">Fermer</button></div>`));
  o.querySelector('.rc-box').classList.add('rp-box');
  o.querySelector('#rp-tabs').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;ongletP=b.dataset.o;espaceParent()};
  o.querySelector('#rp-x').onclick=fermer;

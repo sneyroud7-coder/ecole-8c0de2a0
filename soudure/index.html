@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soudure – QCM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f6f4,#121417);--ink:light-dark(#1b1e22,#eceef1);--mut:light-dark(#5b626b,#a5acb6);--card:light-dark(#ffffff,#1c2026);--line:light-dark(#d9dce0,#323842);--acc:light-dark(#c2410c,#ff9a5c);--accbg:light-dark(#fff1e8,#3a2214);--ok:light-dark(#137a3f,#5fd08f);--okbg:light-dark(#e2f4e9,#14301f);--ko:light-dark(#b8202a,#ff7b82);--kobg:light-dark(#fde5e6,#3a171a);--btn:light-dark(#1f2a36,#e9edf2);--btnink:light-dark(#fff,#151a20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Barlow Condensed',Inter,sans-serif;line-height:1.05;margin:0;letter-spacing:.01em}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.top{background:#1f2a36;color:#fff;padding:18px max(4vw,16px) 0;position:relative;overflow:hidden}
+.top::after{content:"";position:absolute;right:-30px;top:-60px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,#ffb347 0,#ff7a1a 18%,rgba(255,122,26,.25) 40%,transparent 66%);opacity:.5;pointer-events:none}
+.in{max-width:980px;margin:auto;position:relative;z-index:1}
+.top h1{font-size:clamp(34px,7vw,52px);font-weight:700;text-transform:uppercase}
+.top p{margin:4px 0 0;color:#c8d0da;max-width:62ch}
+.relire{display:inline-block;margin-top:8px;background:#ffb347;color:#1f2a36;font-weight:700;font-size:13px;padding:3px 10px;border-radius:4px}
+nav{display:flex;gap:2px;margin-top:12px;overflow-x:auto}
+nav button{background:none;border:0;color:#c8d0da;font-weight:600;padding:12px 16px;min-height:48px;border-bottom:3px solid transparent;white-space:nowrap}
+nav button[aria-selected=true]{color:#fff;border-color:#ff7a1a}
+main{max-width:980px;margin:auto;padding:20px max(4vw,16px) 96px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.fig{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.fig b{display:block;font:700 30px 'Barlow Condensed',sans-serif}
+.fig span{color:var(--mut);font-size:14px}
+.btn{background:var(--btn);color:var(--btnink);border:0;border-radius:8px;padding:12px 18px;min-height:48px;font-weight:700}
+.btn.sec{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.acc{background:var(--acc);color:#fff}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.th{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;text-align:left;width:100%;min-height:60px}
+.th small{color:var(--mut);display:block}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:6px;width:120px}
+.bar i{display:block;height:100%;background:var(--acc)}
+.q{font-size:clamp(19px,3vw,23px);font-weight:600;margin:6px 0 16px}
+.meta{color:var(--mut);font-size:14px;display:flex;gap:12px;flex-wrap:wrap}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:10px;padding:12px 14px;min-height:52px;display:flex;gap:10px;align-items:flex-start}
+.opt .l{font-weight:700;color:var(--acc);min-width:1.4em}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.ko{border-color:var(--ko);background:var(--kobg)}
+.opt.sel{border-color:var(--acc);background:var(--accbg)}
+.opt:disabled{cursor:default;color:var(--ink)}
+.exp{margin-top:14px;padding:12px 14px;border-radius:10px;border-left:4px solid var(--acc);background:var(--accbg)}
+.exp.ok{border-color:var(--ok);background:var(--okbg)}
+.exp .src{display:block;color:var(--mut);font-size:13px;margin-top:6px}
+.prog{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-bottom:10px}
+.prog i{display:block;height:100%;background:var(--acc);transition:width .3s}
+table{border-collapse:collapse;width:100%}
+td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.src-l li{margin-bottom:8px}
+.src-l a{color:var(--acc)}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:4px;background:var(--accbg);color:var(--acc)}
+select{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;min-height:48px}
+.mut{color:var(--mut)}
+h2{font-size:30px;margin:6px 0 12px}
+h3{font-size:22px;margin:18px 0 8px}
+</style>
+<meta name="robots" content="noindex,nofollow"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#c2410c">
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{}));</script>
+</head>
+<body>
+<header class="top"><div class="in">
+<h1>Soudure – QCM</h1>
+<p>Préparer les épreuves de qualification de soudeur après un bac pro métallerie. Normes, réglages, défauts, sécurité, lecture de plan.</p>
+<span class="relire">À relire (pas encore validé)</span>
+<nav role="tablist">
+<button role="tab" data-v="acc" aria-selected="true">Séance du jour</button>
+<button role="tab" data-v="th" aria-selected="false">Par thème</button>
+<button role="tab" data-v="ex" aria-selected="false">Examen blanc</button>
+<button role="tab" data-v="src" aria-selected="false">Sources</button>
+</nav>
+</div></header>
+<main id="m"></main>
+
+<script>
+/* Questions du QCM soudure : [id, theme, niveau 1-3, question, [bonne, fausse, fausse, fausse], explication, sources]
+   Niveaux : 1 bases, 2 atelier, 3 qualification. Sources : voir SOURCES dans la page. */
+const QS=[
+/* ---- Procedes et numeros ISO 4063 ---- */
+['p1','procedes',1,'Que désigne le numéro 111 selon l\'ISO 4063 ?',['Le soudage manuel à l\'arc avec électrode enrobée','Le soudage MIG','Le soudage TIG','Le soudage oxyacétylénique'],'111 = soudage manuel à l\'arc avec électrode enrobée (souvent appelé « à l\'électrode » ou MMA/SMAW).','S1'],
+['p2','procedes',1,'Quel numéro ISO 4063 correspond au soudage MAG avec fil plein ?',['135','131','141','111'],'135 = MAG (gaz actif, fil-électrode fusible). 131 = MIG (gaz inerte).','S1'],
+['p3','procedes',1,'Quel numéro ISO 4063 correspond au soudage MIG ?',['131','135','136','311'],'131 = MIG : arc sous protection de gaz inerte avec fil-électrode fusible.','S1'],
+['p4','procedes',1,'Le numéro 141 désigne :',['Le soudage TIG (électrode de tungstène, gaz inerte)','Le soudage MAG fil fourré','Le soudage plasma','Le soudage par points'],'141 = TIG : arc entre une électrode de tungstène non fusible et la pièce, sous gaz inerte.','S1'],
+['p5','procedes',1,'Que désigne 311 ?',['Le soudage oxyacétylénique','Le soudage oxypropane','Le soudage par friction','Le soudage à l\'arc submergé'],'311 = soudage aux gaz avec flamme oxyacétylénique ; 312 = oxypropane.','S1'],
+['p6','procedes',2,'Le numéro 136 correspond à :',['MAG avec fil fourré','MIG avec fil plein','TIG avec fil fourré','Arc submergé'],'136 = soudage à l\'arc sous gaz actif avec fil-électrode fourré.','S1'],
+['p7','procedes',2,'Le numéro 114 correspond à :',['Le soudage avec fil fourré autoprotecteur (sans gaz)','Le soudage MAG fil plein','Le soudage TIG automatique','Le soudage par étincelage'],'114 = arc avec fil fourré autoprotecteur : la protection vient du flux contenu dans le fil, sans bouteille de gaz.','S1'],
+['p8','procedes',2,'Le numéro 121 correspond à :',['L\'arc submergé (sous flux) avec un seul fil','Le soudage MIG pulsé','Le soudage par résistance','Le brasage fort'],'121 = soudage à l\'arc sous flux en poudre avec un seul fil-électrode.','S1'],
+['p9','procedes',2,'Quelle famille de procédés porte des numéros commençant par 2 ?',['Le soudage par résistance (points, molette, bossages…)','Le soudage à l\'arc','Le soudage aux gaz','Le soudage par faisceau'],'Le premier chiffre donne la famille : 1 arc, 2 résistance, 3 soudage aux gaz, 4 soudage par pression, 5 faisceau…','S1'],
+['p10','procedes',2,'Le soudage par points par résistance porte le numéro :',['21','22','23','24'],'21 = points, 22 = molette, 23 = bossages, 24 = étincelage.','S1'],
+['p11','procedes',2,'Le numéro 42 désigne :',['Le soudage par friction','Le soudage laser','Le soudage à la molette','Le soudage plasma'],'42 = soudage par friction (famille 4 : soudage par pression).','S1'],
+['p12','procedes',2,'Le numéro 15 désigne :',['Le soudage plasma','Le soudage par points','Le soudage TIG','Le soudage oxypropane'],'15 = soudage plasma ; 151 = plasma-MIG.','S1'],
+['p13','procedes',1,'En TIG (141), l\'électrode de tungstène :',['Ne fond pas : le métal d\'apport est amené à part (baguette)','Fond et constitue le métal d\'apport','Est enrobée de flux','Est un fil qui se dévide en continu'],'Le TIG est un procédé à électrode réfractaire (non fusible). L\'apport, s\'il y en a, est une baguette tenue à la main.','S1'],
+['p14','procedes',1,'Quel procédé produit un laitier qu\'il faut piquer après chaque passe ?',['111 (électrode enrobée)','141 (TIG)','131 (MIG)','311 (oxyacétylénique)'],'L\'enrobage de l\'électrode fond et forme un laitier protecteur, à enlever entre les passes.','S1'],
+['p15','procedes',2,'Quelle est la différence entre 131 et 135 ?',['La nature du gaz : inerte en 131 (MIG), actif en 135 (MAG)','Le diamètre du fil','La polarité du courant','Le type de poste'],'MIG = Metal Inert Gas ; MAG = Metal Active Gas. Le matériel est le même, seul le gaz change.','S1'],
+['p16','procedes',3,'Le numéro 138 (ISO 4063:2009) désigne :',['MAG avec fil fourré à poudre métallique','MIG avec fil plein','TIG avec fil chaud','Arc submergé avec feuillard'],'138 = soudage MAG avec fil fourré à poudre métallique (édition 2009 de la norme).','S1'],
+['p17','procedes',3,'Le numéro 142 (ISO 4063:2009) désigne :',['Le TIG sans métal d\'apport (autogène)','Le TIG avec fil fourré','Le MIG pulsé','Le soudage plasma-MIG'],'Depuis 2009, le TIG est détaillé : 141 avec apport plein, 142 sans métal d\'apport.','S1'],
+['p18','procedes',1,'Sur un chantier extérieur venteux, quel procédé est le moins sensible au vent ?',['111 électrode enrobée','131 MIG','135 MAG','141 TIG'],'Les procédés sous gaz perdent leur protection avec le vent. L\'électrode enrobée crée sa propre protection.','S3b'],
+['p19','procedes',2,'Pour souder de l\'aluminium mince avec une très belle finition, on choisit en général :',['Le TIG (141) en courant alternatif','L\'électrode rutile (111)','Le MAG au CO2 (135)','Le fil fourré autoprotecteur (114)'],'Le TIG en courant alternatif décape la couche d\'oxyde et donne un cordon précis ; c\'est le procédé de référence pour l\'aluminium mince.','S5'],
+['p20','procedes',1,'Comment s\'appelle le métal de la pièce à souder ?',['Le métal de base','Le métal d\'apport','Le métal fondu','Le laitier'],'Métal de base = les pièces. Métal d\'apport = fil, baguette ou électrode. Le mélange fondu forme le cordon.','S3b'],
+
+/* ---- Positions ISO 6947 ---- */
+['po1','positions',1,'Que désigne la position PA ?',['À plat','Au plafond','Verticale montante','Corniche'],'PA = position à plat : la plus facile, le bain est soutenu par la pesanteur.','S2'],
+['po2','positions',1,'Que désigne la position PF ?',['Verticale montante','Verticale descendante','À plat','Au plafond'],'PF = verticale, soudage en montant. PG = verticale en descendant.','S2'],
+['po3','positions',1,'Que désigne la position PG ?',['Verticale descendante','Verticale montante','Corniche','Plafond'],'PG = verticale, soudage en descendant.','S2'],
+['po4','positions',1,'Que désigne la position PE ?',['Au plafond','À plat','Corniche','Angle à plat'],'PE = au plafond : le bain est au-dessus du soudeur.','S2'],
+['po5','positions',2,'Que désigne la position PC ?',['Horizontale (corniche)','Verticale montante','Au plafond','À plat'],'PC = horizontale (corniche) : cordon horizontal sur une paroi verticale.','S2'],
+['po6','positions',2,'Que désigne la position PB ?',['Horizontale-verticale (angle à plat)','Au plafond','Verticale descendante','Tube incliné'],'PB = position horizontale-verticale, typique d\'une soudure d\'angle entre une tôle à plat et une tôle verticale.','S2'],
+['po7','positions',2,'Que désigne la position PD ?',['Horizontale au plafond (angle au plafond)','Verticale montante','À plat','Corniche montante'],'PD = horizontale au plafond, par exemple une soudure d\'angle faite par-dessous.','S2'],
+['po8','positions',3,'Que désigne H-L045 ?',['Tube fixe incliné à 45°, soudé en montant','Tube incliné à 45°, soudé en descendant','Tôle à plat inclinée de 45°','Angle au plafond à 45°'],'H-L045 : tube incliné à 45°, soudage en montant. J-L045 : même inclinaison, en descendant.','S2'],
+['po9','positions',3,'Que désigne J-L045 ?',['Tube incliné à 45°, soudé en descendant','Tube incliné à 45°, soudé en montant','Tube horizontal tournant','Tube vertical'],'Le J indique le soudage en descendant, le H en montant ; L045 = inclinaison de 45°.','S2'],
+['po10','positions',3,'Les positions PH et PJ concernent :',['Le soudage des tubes, en montant (PH) ou en descendant (PJ)','Le soudage des tôles au plafond','Le soudage par points','Le soudage horizontal sur tôle'],'PH et PJ sont des positions de tube : PH en montant, PJ en descendant.','S2'],
+['po11','positions',2,'Une position de soudage est définie par :',['La pente de l\'axe de la soudure et la rotation de la face du cordon','La hauteur du soudeur','Le procédé utilisé','Le diamètre de l\'électrode'],'L\'ISO 6947 définit la position par l\'inclinaison de l\'axe du cordon et la rotation de sa face par rapport à l\'horizontale.','S2'],
+['po12','positions',1,'Quelle position est en général la plus facile pour débuter ?',['PA','PE','PF','H-L045'],'À plat (PA), le bain tient seul : c\'est la position de référence pour apprendre.','S2'],
+['po13','positions',2,'En position PF (montante) à l\'électrode, on fait souvent :',['Un léger balayage en montant, avec une intensité un peu plus faible qu\'à plat','Une intensité plus forte qu\'à plat','Un cordon très rapide sans balayage','Un soudage en tirant vers le bas'],'En montante, on baisse un peu l\'intensité pour que le bain ne coule pas, et on balaye pour bien mouiller les bords.','S3b'],
+['po14','positions',3,'Pourquoi qualifier un soudeur en tube incliné H-L045 ?',['C\'est une position qui regroupe à elle seule plusieurs positions (plat, montant, plafond)','C\'est la position la plus facile','Elle ne demande pas de contrôle','Elle remplace le contrôle radiographique'],'Sur un tube incliné fixe, le soudeur passe en continu par plusieurs positions, d\'où sa valeur en qualification.','S2'],
+
+/* ---- Qualification ISO 9606-1 ---- */
+['q1','qualif',1,'L\'ISO 9606-1 sert à :',['Qualifier un soudeur (soudage par fusion des aciers)','Qualifier un mode opératoire de soudage','Classer les gaz de soudage','Définir les positions de soudage'],'ISO 9606-1 = épreuve de qualification des soudeurs, partie 1 : aciers. La qualification d\'un mode opératoire relève d\'autres normes (ISO 15614…).','S3'],
+['q2','qualif',2,'Selon l\'ISO 9606-1, la validité d\'une qualification doit être confirmée tous les :',['6 mois','2 ans','5 ans','10 ans'],'Le fabricant (ou le coordinateur soudage) confirme tous les 6 mois que le soudeur a soudé dans le domaine de sa qualification.','S3'],
+['q3','qualif',3,'Parmi ces options, laquelle est une façon prévue de prolonger une qualification ISO 9606-1 ?',['Repasser l\'épreuve tous les 3 ans','Ne rien faire pendant 10 ans','Faire signer un collègue','Passer un examen écrit seulement'],'Options prévues : nouvel essai tous les 3 ans ; ou tous les 2 ans avec 2 soudures contrôlées dans les 6 derniers mois ; ou sans limite sous conditions (même employeur, système qualité ISO 3834-2 ou -3).','S3'],
+['q4','qualif',3,'La méthode de prolongation de la qualification doit être choisie :',['Au moment de l\'épreuve initiale, et inscrite sur le certificat','Au bout de 3 ans','Par le soudeur seul, quand il veut','Elle n\'existe pas'],'La méthode de prolongation est fixée dès la qualification initiale et notée sur le certificat.','S3'],
+['q5','qualif',2,'Dans une désignation ISO 9606-1, « P » et « T » signifient :',['Tôle (plate) et tube','Plafond et tourné','Passe et talon','Pointage et trou'],'P = plate (tôle), T = tube.','S3c'],
+['q6','qualif',2,'Dans une désignation ISO 9606-1, « BW » et « FW » signifient :',['Soudure bout à bout et soudure d\'angle','Bord à bord et fil fourré','Basique et fil','Bas et haut'],'BW = butt weld (bout à bout), FW = fillet weld (angle).','S3c'],
+['q7','qualif',3,'Selon l\'ISO 9606-1, une qualification sur soudure bout à bout couvre-t-elle automatiquement les soudures d\'angle ?',['Non, il faut une épreuve d\'angle (elle peut compléter l\'épreuve bout à bout)','Oui, toujours','Seulement en position PA','Seulement en TIG'],'Dans l\'ISO 9606-1, un essai bout à bout ne qualifie pas les soudures d\'angle ; une épreuve d\'angle complémentaire est possible.','S3'],
+['q8','qualif',3,'Pour une soudure bout à bout, l\'épaisseur qualifiée par l\'ISO 9606-1 se base sur :',['L\'épaisseur de métal déposé','L\'épaisseur de la tôle la plus épaisse','Le diamètre de l\'électrode','La longueur du cordon'],'Pour les soudures bout à bout, c\'est l\'épaisseur de métal fondu déposé qui compte ; pour les soudures d\'angle, c\'est l\'épaisseur du métal de base.','S3'],
+['q9','qualif',3,'Dans l\'ISO 9606-1, le groupe de métal d\'apport FM1 correspond :',['Aux aciers non alliés et à grains fins','Aux aciers inoxydables austénitiques','À l\'aluminium','Au nickel et ses alliages'],'FM1 = aciers non alliés et à grains fins ; FM2 = aciers à haute résistance ; FM6 = nickel et alliages.','S3'],
+['q10','qualif',3,'En MAG (135), selon l\'ISO 9606-1, quel mode de transfert qualifie l\'autre ?',['Le court-circuit qualifie la pulvérisation, pas l\'inverse','La pulvérisation qualifie le court-circuit, pas l\'inverse','Chacun qualifie l\'autre','Aucun lien'],'Le transfert par court-circuit est plus exigeant pour le soudeur : il qualifie aussi la pulvérisation axiale, mais pas l\'inverse.','S3'],
+['q11','qualif',3,'Selon l\'ISO 9606-1, une soudure faite avec métal d\'apport :',['Qualifie aussi le soudage sans apport, pas l\'inverse','Ne qualifie que le soudage avec apport','Qualifie tous les procédés','Ne qualifie rien'],'Avec apport qualifie sans apport (autogène), mais l\'inverse n\'est pas vrai.','S3'],
+['q12','qualif',3,'Pour les soudures d\'angle, selon l\'ISO 9606-1 :',['Le multipasse qualifie le monopasse, pas l\'inverse','Le monopasse qualifie le multipasse','Les deux sont toujours qualifiés ensemble','Ce critère n\'existe pas'],'Pour les soudures d\'angle, une épreuve multipasse couvre aussi le monopasse.','S3'],
+['q13','qualif',2,'Une épreuve de qualification bout à bout est examinée au minimum par :',['Un contrôle visuel, puis radiographie ou essais de pliage','Un simple contrôle visuel','Un essai de traction seul','Une pesée du cordon'],'L\'éprouvette passe d\'abord un contrôle visuel, puis un contrôle volumique (radiographie) ou des essais destructifs (pliage) selon la norme.','S3'],
+['q14','qualif',2,'Pour une épreuve en soudure d\'angle, l\'examen comprend en général :',['Un contrôle visuel puis un essai de texture de cassure (ou macrographie)','Une radiographie seule','Un pliage à l\'envers','Aucun essai'],'L\'éprouvette d\'angle est examinée visuellement puis cassée (ou découpée en macrographie) pour vérifier la fusion à la racine.','S3'],
+['q15','qualif',3,'Les critères d\'acceptation des défauts lors d\'une épreuve ISO 9606-1 renvoient à :',['L\'ISO 5817 (niveaux de qualité B ou C selon les cas)','L\'ISO 4063','L\'ISO 6947','Aucune norme'],'Les défauts sont jugés avec l\'ISO 5817, niveau B en général (C pour certains défauts).','S3'],
+['q16','qualif',2,'Dans l\'ISO 5817, quel niveau de qualité est le plus exigeant ?',['B','C','D','Tous sont égaux'],'ISO 5817 : B = élevé, C = intermédiaire, D = modéré.','S3'],
+['q17','qualif',3,'Selon l\'ISO 9606-1, l\'éprouvette de qualification doit comporter :',['Au moins un arrêt et une reprise, en racine et en finition, repérés pour l\'examen','Aucun arrêt','Une seule passe obligatoirement','Un arrêt seulement en finition'],'Les arrêts/reprises sont des zones à risque : la norme impose qu\'il y en ait, repérés pour être examinés.','S3'],
+['q18','qualif',2,'Qui peut confirmer tous les 6 mois la validité d\'une qualification ?',['Le coordinateur soudage ou le responsable de l\'entreprise','Le soudeur lui-même','Un client quelconque','Personne'],'La confirmation est faite par la personne responsable des activités de soudage chez l\'employeur.','S3'],
+['q19','qualif',3,'Si un soudeur n\'a pas soudé dans le procédé de sa qualification pendant plus de 6 mois :',['Sa qualification n\'est plus valable pour ce procédé','Elle reste valable 10 ans','Elle est prolongée automatiquement','Il change seulement de niveau'],'La confirmation semestrielle n\'est possible que si le soudeur a soudé dans le domaine qualifié ; sinon la qualification tombe.','S3'],
+['q20','qualif',1,'Pourquoi une entreprise demande-t-elle des soudeurs qualifiés ?',['Pour prouver que le soudeur sait réaliser des soudures conformes dans un domaine défini','Pour fixer le salaire','Pour choisir le poste à souder','Pour remplacer le contrôle des pièces'],'La qualification atteste d\'un savoir-faire contrôlé, dans un domaine précis (procédé, position, épaisseur…).','S3'],
+
+/* ---- Symbolisation ISO 2553 ---- */
+['sy1','symboles',1,'Sur un plan, le symbole en forme de triangle désigne :',['Une soudure d\'angle','Une soudure en V','Une soudure par points','Un pointage'],'Le triangle est le symbole de la soudure d\'angle.','S12'],
+['sy2','symboles',1,'Sur un plan, la ligne de référence est reliée au joint par :',['La ligne de repère (flèche)','La ligne d\'attache','Une cote','Une hachure'],'La ligne de repère (flèche) montre le joint ; le symbole est placé sur la ligne de référence.','S12'],
+['sy3','symboles',2,'Dans le système A de l\'ISO 2553 (double trait), si le symbole est sur le trait continu :',['La soudure est du côté de la flèche','La soudure est du côté opposé à la flèche','La soudure est faite sur chantier','La soudure est tout autour'],'Système A : symbole côté trait continu = côté flèche ; côté trait discontinu = côté opposé.','S12'],
+['sy4','symboles',2,'Dans le système A, la ligne d\'identification en pointillés indique :',['Le côté opposé à la flèche','Une soudure provisoire','Un cordon à meuler','Une soudure à contrôler'],'Le trait discontinu, parallèle au trait de référence, sert à repérer le côté opposé.','S12'],
+['sy5','symboles',2,'Un petit drapeau au coude de la ligne de repère signifie :',['Soudure à réaliser sur chantier','Soudure à contrôler','Soudure à meuler','Soudure étanche'],'Le drapeau indique une soudure de chantier (montage).','S12'],
+['sy6','symboles',2,'Un cercle au coude de la ligne de repère signifie :',['Soudure tout autour (périphérique)','Soudure par points','Soudure à plat','Soudure meulée'],'Le cercle demande de souder tout le tour de la pièce.','S12'],
+['sy7','symboles',2,'La fourche (queue) au bout de la ligne de référence sert à indiquer :',['Des informations complémentaires, par exemple le numéro du procédé (135, 141…)','La longueur du cordon','La couleur de peinture','Le nom du soudeur'],'On place dans la fourche le procédé (numéro ISO 4063), le niveau de qualité, la position, etc.','S12'],
+['sy8','symboles',1,'Sur une soudure d\'angle, la cote « a5 » signifie :',['Une gorge (épaisseur utile) de 5 mm','Une longueur de 5 mm','Un côté de 5 mm','5 cordons'],'a = hauteur de gorge, l\'épaisseur utile du cordon d\'angle.','S12'],
+['sy9','symboles',2,'Sur une soudure d\'angle, la cote « z » désigne :',['La longueur du côté (jambe) du cordon','La gorge','La longueur soudée','Le nombre de passes'],'z = côté du cordon d\'angle. Pour un cordon à 45°, a ≈ 0,7 × z.','S12'],
+['sy10','symboles',2,'Une soudure d\'angle équilibrée a une gorge a = 5 mm. Son côté z vaut environ :',['7 mm','3,5 mm','5 mm','10 mm'],'Triangle rectangle isocèle : a = z × 0,707, donc z = a / 0,707 ≈ 7,1 mm.','S12'],
+['sy11','symboles',3,'Que signifie la cotation « a4 3×50 (100) » sur une soudure d\'angle ?',['3 cordons de 50 mm, gorge 4 mm, espacés de 100 mm','Gorge 3 mm, longueur 50 mm, 100 cordons','Un cordon de 350 mm','Gorge 4 mm sur 100 mm'],'Soudure discontinue : nombre × longueur (écartement). Ici 3 tronçons de 50 mm, intervalle 100 mm, gorge 4 mm.','S12'],
+['sy12','symboles',2,'Un symbole en forme de V désigne :',['Une soudure bout à bout avec chanfrein en V','Une soudure d\'angle','Une soudure par bossages','Un perçage'],'Le V représente un chanfrein en V sur les deux pièces.','S12'],
+['sy13','symboles',2,'Deux V opposés (en forme de X) désignent :',['Un chanfrein en X (double V), soudé des deux côtés','Une soudure croisée','Une soudure par points','Un assemblage boulonné'],'Le X (double V) se soude des deux côtés : utilisé sur les fortes épaisseurs.','S12'],
+['sy14','symboles',2,'Le symbole formé de deux traits parallèles (II) désigne :',['Une soudure bout à bout sur bords droits (en I)','Une soudure d\'angle double','Deux soudures par points','Une soudure tout autour'],'Bords droits (sans chanfrein), utilisé sur les faibles épaisseurs.','S12'],
+['sy15','symboles',3,'Le symbole « demi-V » (un côté vertical, un côté incliné) correspond à :',['Un chanfrein sur une seule des deux pièces','Une soudure d\'angle','Une soudure en U','Un pointage'],'Demi-V : une pièce chanfreinée, l\'autre à bord droit (souvent en assemblage en T).','S12'],
+['sy16','symboles',3,'Une barre horizontale ajoutée au-dessus du symbole indique :',['Une surface du cordon plate (arasée)','Une soudure de chantier','Une soudure discontinue','Une soudure d\'étanchéité'],'Symbole complémentaire : trait plat = surface plate ; arc = convexe ou concave.','S12'],
+['sy17','symboles',2,'L\'ISO 2553 sert à :',['Représenter les soudures sur les dessins techniques','Qualifier les soudeurs','Classer les électrodes','Définir les gaz'],'ISO 2553 = représentation symbolique des soudures sur les plans.','S12'],
+
+/* ---- Preparation des bords ---- */
+['pr1','prepa',1,'Pourquoi chanfreine-t-on les bords de tôles épaisses ?',['Pour que l\'arc atteigne le fond du joint et assure la pénétration','Pour économiser du métal d\'apport','Pour faire joli','Pour éviter de pointer'],'Sans chanfrein, l\'arc ne fondrait que la surface : le chanfrein ouvre l\'accès jusqu\'à la racine.','S13'],
+['pr2','prepa',2,'Le talon (méplat) en bas d\'un chanfrein sert à :',['Éviter que la racine ne s\'effondre (trop de pénétration)','Augmenter la vitesse','Remplacer le pointage','Recevoir le laitier'],'Le talon donne de la matière en fond de joint : trop épais = manque de pénétration, trop fin = effondrement.','S13'],
+['pr3','prepa',2,'L\'écartement entre les deux pièces avant soudage sert à :',['Permettre la pénétration à la racine','Éviter la dilatation','Loger le laitier','Rien, il faut l\'éviter'],'Un écartement régulier (souvent de l\'ordre de 1 à 3 mm) permet au bain de traverser la racine.','S13'],
+['pr4','prepa',2,'Pour une tôle très épaisse soudable des deux côtés, on préfère souvent un chanfrein en X plutôt qu\'en V car :',['Il demande moins de métal d\'apport et limite les déformations','Il est plus simple à pointer','Il n\'a pas besoin de talon','Il évite tout contrôle'],'Le X répartit le métal des deux côtés : moins de volume à remplir et retrait plus équilibré.','S13'],
+['pr5','prepa',1,'Avant de souder, la zone du joint doit être :',['Propre : sans rouille, peinture, huile ni humidité','Peinte pour la protéger','Graissée pour éviter les projections','Mouillée pour refroidir'],'Les salissures donnent porosités et inclusions. On nettoie (brosse, meule, dégraissage) sur quelques centimètres.','S13'],
+['pr6','prepa',2,'Le pointage sert à :',['Maintenir les pièces en position avant le soudage','Contrôler la soudure','Remplacer la passe de racine','Marquer le soudeur'],'Les points maintiennent l\'écartement et l\'alignement ; ils doivent être sains car ils se retrouvent dans le cordon.','S13'],
+['pr7','prepa',2,'Une latte support (support envers) sous le joint sert à :',['Soutenir le bain de fusion à la racine','Refroidir la pièce','Isoler électriquement','Mesurer l\'écartement'],'Elle permet de souder sans effondrement de la racine. En qualification, « mb » = avec support, « nb » = sans support.','S3c'],
+['pr8','prepa',2,'Sur une tôle mince (environ 2 mm) soudée bout à bout, on utilise souvent :',['Des bords droits (joint en I) sans chanfrein','Un chanfrein en X','Un chanfrein en U profond','Un chanfrein en K'],'Sur faible épaisseur, l\'arc pénètre sans chanfrein : bords droits, éventuellement avec un petit écartement.','S13'],
+['pr9','prepa',3,'Le gougeage (à l\'arc-air ou meulage) de l\'envers sert à :',['Enlever la racine défectueuse avant de souder l\'envers','Polir le cordon','Préchauffer la pièce','Enlever la peinture'],'Sur un joint soudé des deux côtés, on reprend l\'envers jusqu\'au métal sain avant la passe de reprise.','S13'],
+['pr10','prepa',2,'L\'angle d\'ouverture d\'un chanfrein en V pour l\'acier est le plus souvent de l\'ordre de :',['60°','10°','120°','180°'],'Ordre de grandeur courant : environ 60° d\'ouverture totale (deux bords à 30°). À vérifier sur le mode opératoire.','S13'],
+
+/* ---- Gaz de protection ---- */
+['g1','gaz',1,'Le rôle principal du gaz en MIG/MAG et TIG est :',['Protéger le bain de fusion de l\'air (oxygène, azote)','Refroidir la torche','Nettoyer la pièce','Augmenter la tension'],'Sans protection, l\'air contamine le bain : porosités, oxydation, cordon fragile.','S4'],
+['g2','gaz',1,'Le gaz le plus utilisé en TIG est :',['L\'argon','Le CO2','L\'oxygène','L\'air comprimé'],'Le TIG exige un gaz inerte, en général l\'argon (parfois avec de l\'hélium).','S4'],
+['g3','gaz',2,'Selon l\'ISO 14175, la lettre I désigne :',['Les gaz inertes et mélanges inertes','Les gaz inflammables','Les gaz industriels','Les gaz interdits'],'Groupe I = inertes (argon I1, hélium I2, mélange argon-hélium I3).','S4'],
+['g4','gaz',2,'Un mélange argon + 30 % hélium est classé, selon l\'ISO 14175 :',['I3','M21','C1','R1'],'Exemple donné par la norme : argon avec 30 % d\'hélium = ISO 14175 - I3 - ArHe - 30.','S4'],
+['g5','gaz',2,'Selon l\'ISO 14175, les groupes M1, M2 et M3 sont :',['Des mélanges oxydants contenant de l\'oxygène et/ou du CO2','Des gaz inertes purs','Des gaz réducteurs','Des gaz pour le coupage plasma seulement'],'M = mélanges oxydants (base argon avec CO2 et/ou O2), utilisés en MAG.','S4'],
+['g6','gaz',3,'Un mélange d\'argon avec 11 % de CO2 se désigne, selon l\'ISO 14175 :',['ISO 14175 - M20 - ArC - 11','ISO 14175 - I1 - Ar - 11','ISO 14175 - C1 - C - 11','ISO 14175 - R1 - ArH - 11'],'C\'est l\'exemple même de la norme : symbole M20, composants ArC, teneur 11 %.','S4'],
+['g7','gaz',2,'Le CO2 pur est classé, selon l\'ISO 14175 :',['C1','I1','M12','R1'],'C = gaz fortement oxydant ; C1 = CO2 pur.','S4'],
+['g8','gaz',2,'Un mélange argon + 5 % d\'hydrogène est classé :',['R1 (mélange réducteur)','I1','M21','C1'],'Exemple de la norme : R1 - ArH - 5. L\'hydrogène est réducteur.','S4'],
+['g9','gaz',2,'Pourquoi le MIG (gaz inerte) est-il utilisé pour l\'aluminium plutôt que le MAG ?',['Un gaz actif (CO2, O2) oxyderait l\'aluminium','L\'argon coûte moins cher','Le MAG ne fonctionne pas sur l\'acier','Le CO2 est interdit'],'Les gaz oxydants réagissent avec l\'aluminium. On soude l\'aluminium sous argon (ou argon-hélium).','S4'],
+['g10','gaz',2,'Lequel de ces gaz est inerte pendant le soudage ?',['L\'hélium','Le CO2','L\'oxygène','L\'hydrogène'],'Argon et hélium sont inertes ; CO2 et O2 sont oxydants ; H2 est réducteur.','S4'],
+['g11','gaz',2,'Par rapport à l\'air, l\'argon est :',['Plus lourd (il tend à s\'accumuler dans les points bas)','Plus léger','De même densité','Toujours sous forme liquide'],'Densité relative de l\'argon ≈ 1,38 : en espace confiné, il chasse l\'air et peut asphyxier.','S4'],
+['g12','gaz',1,'Un débit de gaz trop faible ou un courant d\'air sur la zone provoque surtout :',['Des porosités (soufflures)','Des caniveaux','Une surépaisseur','Une fissure à chaud'],'Le bain n\'est plus protégé et absorbe des gaz qui forment des bulles en refroidissant.','S11'],
+['g13','gaz',3,'Augmenter la part de CO2 dans le gaz MAG tend à :',['Augmenter les fumées et projections, mais aussi la pénétration','Supprimer les fumées','Rendre le gaz inerte','Diminuer la pénétration à zéro'],'Le CO2 est actif : arc plus énergique et pénétrant, mais plus de projections. L\'INRS cite la baisse du CO2 comme piste pour réduire les fumées.','S8'],
+['g14','gaz',2,'Le gaz utilisé pour protéger l\'envers d\'une soudure d\'inox (gaz de protection envers) a pour but :',['Éviter l\'oxydation de la racine','Refroidir la pièce','Augmenter la tension','Souder plus vite'],'Sur l\'inox, la racine non protégée s\'oxyde fortement ; on balaye l\'envers avec un gaz inerte (ou de formage).','S4'],
+
+/* ---- Electrodes, fils, tungstenes ---- */
+['c1','conso',2,'Dans « E 42 3 B » (ISO 2560-A), le « B » signifie :',['Enrobage basique','Bout à bout','Bonne pénétration','Bas hydrogène garanti'],'Lettre de l\'enrobage : B basique, R rutile, C cellulosique, A acide, RB rutile-basique…','S6'],
+['c2','conso',2,'Dans « E 42 3 B », le nombre 42 indique :',['Une limite d\'élasticité minimale de 420 MPa','Un diamètre de 4,2 mm','420 A maximum','42 % de rendement'],'Le symbole 42 correspond à une limite d\'élasticité minimale de 420 MPa du métal déposé.','S6'],
+['c3','conso',3,'Dans « E 42 3 B », le chiffre 3 indique :',['La température d\'essai de résilience : 47 J à −30 °C','La position de soudage','Le diamètre','Le nombre de passes'],'Système A : le chiffre donne la température à laquelle le métal déposé atteint 47 J (3 = −30 °C).','S6'],
+['c4','conso',3,'Le symbole « H5 » à la fin d\'une désignation d\'électrode indique :',['Au plus 5 ml d\'hydrogène diffusible pour 100 g de métal déposé','Une électrode de 5 mm','Une électrode pour position 5','5 heures d\'étuvage'],'H5 = hydrogène diffusible ≤ 5 ml/100 g : faible risque de fissuration à froid.','S6'],
+['c5','conso',2,'Une électrode basique est surtout choisie pour :',['Les assemblages sollicités, grâce à de bonnes propriétés mécaniques et peu d\'hydrogène','Son amorçage très facile pour débutant','Souder l\'aluminium','La plus belle finition sans laitier'],'Le basique donne un métal tenace et peu hydrogéné, mais il est plus délicat à souder et craint l\'humidité.','S6'],
+['c6','conso',2,'Pourquoi étuver (sécher) les électrodes basiques avant usage ?',['L\'humidité de l\'enrobage apporte de l\'hydrogène qui fait fissurer','Pour les rendre plus légères','Pour changer leur couleur','Ce n\'est jamais nécessaire'],'Un enrobage humide libère de l\'hydrogène dans le bain : porosités et fissuration à froid. Suivre les consignes du fabricant.','S6'],
+['c7','conso',1,'L\'électrode rutile est appréciée en atelier car :',['Elle s\'amorce facilement et donne un bel aspect','Elle ne produit aucun laitier','Elle soude l\'aluminium','Elle n\'a besoin d\'aucun courant'],'Rutile = électrode « facile », polyvalente, laitier qui se détache bien.','S6'],
+['c8','conso',2,'Dans la désignation d\'un fil MAG « G 42 3 M21 3Si1 » (ISO 14341-A), le « G » indique :',['Un fil plein pour soudage sous gaz','Un gaz inerte','Une gorge','Un fil pour gougeage'],'G = fil-électrode pour soudage à l\'arc sous protection gazeuse.','S6b'],
+['c9','conso',3,'Dans « G 42 3 M21 3Si1 », la partie « M21 » indique :',['Le gaz de protection utilisé pour classer le fil (groupe ISO 14175)','Le diamètre du fil','La position','La marque'],'Le fil est classé avec un gaz donné, désigné selon l\'ISO 14175 (M21 = mélange argon-CO2).','S6b'],
+['c10','conso',2,'En TIG, l\'électrode de tungstène à bout vert (WP) est :',['Du tungstène pur, utilisé en courant alternatif pour l\'aluminium','Une électrode thoriée','Une électrode pour l\'acier en courant continu uniquement','Une baguette d\'apport'],'WP = tungstène pur, repère vert ; adapté au courant alternatif (aluminium), pas au courant continu.','S5'],
+['c11','conso',2,'L\'électrode de tungstène à bout rouge (WT20) contient :',['Du thorium, légèrement radioactif','Du cérium','Du lanthane','Rien, c\'est du tungstène pur'],'WT20 = thoriée (rouge). Le thorium est légèrement radioactif : on recommande de la remplacer par des électrodes sans thorium.','S5'],
+['c12','conso',3,'Une électrode de tungstène à bout gris (WC20) contient :',['De l\'oxyde de cérium','Du thorium','Du zirconium','De l\'argent'],'WC20 = cériée (environ 2 % de CeO2), repère gris, utilisable en courant continu et alternatif.','S5'],
+['c13','conso',3,'Une électrode de tungstène à bout doré (WL15) contient :',['De l\'oxyde de lanthane (environ 1,5 %)','Du thorium','Du cérium','Du zirconium'],'WL15 = lanthanée 1,5 %, repère or ; WL20 = lanthanée 2 %, bleu foncé.','S5'],
+['c14','conso',2,'Pourquoi ne pas meuler une électrode thoriée sans précaution ?',['La poussière contient du thorium radioactif à ne pas inhaler','Elle explose','Elle devient magnétique','Elle change de couleur'],'L\'affûtage produit des poussières radioactives : aspiration, ou mieux, électrodes sans thorium.','S5'],
+['c15','conso',1,'Le diamètre de fil MAG le plus courant en métallerie est de l\'ordre de :',['0,8 à 1,2 mm','4 à 6 mm','0,1 mm','10 mm'],'Les fils pleins courants vont de 0,8 à 1,2 mm selon l\'épaisseur et l\'intensité.','S13'],
+['c16','conso',2,'Le fil fourré (136, 114) contient :',['Un flux (ou une poudre métallique) à l\'intérieur d\'une gaine métallique','Du gaz comprimé','De l\'eau de refroidissement','Uniquement du cuivre'],'La poudre intérieure apporte protection, désoxydants ou éléments d\'alliage.','S1'],
+
+/* ---- Reglages ---- */
+['r1','reglages',2,'En MAG avec un poste à tension constante, augmenter la vitesse du fil revient surtout à :',['Augmenter l\'intensité','Diminuer l\'intensité','Changer le gaz','Changer la polarité'],'En MIG/MAG, l\'intensité suit la vitesse de dévidage du fil ; la tension règle surtout la longueur d\'arc.','S7b'],
+['r2','reglages',2,'En MAG, la tension règle surtout :',['La longueur de l\'arc et la largeur du cordon','La vitesse du fil','Le débit de gaz','La polarité'],'Plus de tension = arc plus long, cordon plus large et plus plat ; trop de tension = projections et caniveaux.','S7b'],
+['r3','reglages',2,'Un poste pour électrode enrobée a en général une caractéristique :',['À courant constant (tombante)','À tension constante (plate)','Sans réglage d\'intensité','À vitesse de fil'],'À l\'électrode, la main fait varier la longueur d\'arc : un poste à courant constant garde une intensité stable.','S7b'],
+['r4','reglages',2,'En MAG, le transfert par court-circuit est adapté :',['Aux tôles minces et aux positions difficiles','Uniquement aux fortes épaisseurs à plat','Uniquement à l\'aluminium','Au soudage sans gaz'],'Énergie faible, petit bain : idéal sur tôle mince et en position.','S7b'],
+['r5','reglages',3,'La pulvérisation axiale (spray) en MAG :',['Demande une intensité élevée et un gaz riche en argon ; plutôt à plat','Se fait à très faible intensité','Fonctionne au CO2 pur','Est réservée au plafond'],'Le spray est un transfert à forte énergie, très pénétrant, utilisé surtout à plat et en angle à plat.','S7b'],
+['r6','reglages',2,'En TIG sur acier, l\'électrode de tungstène est reliée :',['Au pôle négatif (courant continu)','Au pôle positif','Au courant alternatif obligatoirement','À la terre'],'En courant continu électrode au négatif, le tungstène chauffe moins et la pièce reçoit l\'énergie.','S5'],
+['r7','reglages',2,'Pourquoi souder l\'aluminium en TIG en courant alternatif ?',['La phase où l\'électrode est positive casse la couche d\'oxyde (alumine)','Pour aller plus vite','Pour économiser l\'argon','Parce que le continu est interdit'],'L\'alumine fond à plus de 2 000 °C contre environ 660 °C pour l\'aluminium : l\'alternance assure le décapage.','S5'],
+['r8','reglages',2,'En MAG fil plein sur acier, le fil est en général relié :',['Au pôle positif','Au pôle négatif','Au courant alternatif','À rien'],'Le MAG fil plein se soude en courant continu, fil au positif.','S7b'],
+['r9','reglages',1,'Si l\'intensité est trop faible à l\'électrode, on observe souvent :',['Un cordon bombé, collé, avec manque de pénétration','Des caniveaux profonds','Une électrode qui fond trop vite','Des perçages'],'Pas assez d\'énergie : le métal se dépose sur la pièce sans la fondre (collage).','S11'],
+['r10','reglages',1,'Si l\'intensité est trop forte, on observe souvent :',['Des caniveaux, des projections et un risque de perçage','Un manque de fusion','Un cordon trop étroit et bombé','Un arc qui s\'éteint'],'Trop d\'énergie : bords creusés (caniveaux), bain qui s\'effondre, électrode qui rougit.','S11'],
+['r11','reglages',2,'Une vitesse d\'avance trop rapide donne :',['Un cordon étroit, peu pénétré, avec risque de caniveaux','Un cordon très large','Une surépaisseur excessive','Plus de déformation'],'Le bain n\'a pas le temps de mouiller les bords ni de pénétrer.','S11'],
+['r12','reglages',3,'Formule de l\'énergie de soudage (EN 1011-1) : Q = k × U × I / v. Avec k = 0,8, U = 24 V, I = 200 A, v = 5 mm/s, Q vaut :',['0,77 kJ/mm','7,7 kJ/mm','0,077 kJ/mm','77 kJ/mm'],'0,8 × 24 × 200 / 5 = 768 J/mm = 0,77 kJ/mm.','S7'],
+['r13','reglages',3,'Dans la formule de l\'énergie de soudage, le coefficient k du TIG (141) vaut :',['0,6','0,8','1,0','0,2'],'Rendement thermique (EN 1011-1) : 0,6 pour le TIG, 0,8 pour l\'électrode et le MIG/MAG, 1,0 pour l\'arc submergé.','S7'],
+['r14','reglages',3,'Dans la même formule, le coefficient k du soudage à l\'électrode enrobée (111) vaut :',['0,8','0,6','1,0','0,4'],'k = 0,8 pour 111 et pour les procédés MIG/MAG.','S7'],
+['r15','reglages',2,'Pourquoi l\'énergie de soudage est-elle surveillée ?',['Elle influence la vitesse de refroidissement, donc la structure et la dureté de la ZAT','Elle fixe le prix du fil','Elle donne la position','Elle n\'a aucun effet'],'Trop faible : refroidissement rapide, zone dure et fragile ; trop forte : grains grossiers, déformations.','S7'],
+['r16','reglages',2,'Le dépassement du fil (stick-out) trop long en MAG entraîne :',['Une baisse d\'intensité et une moins bonne protection gazeuse','Plus de pénétration','Un arc plus court','Rien'],'Plus le fil dépasse, plus il chauffe par résistance et moins le courant est fort ; la buse est aussi plus loin du bain.','S7b'],
+['r17','reglages',1,'Le débit de gaz se règle :',['Au détendeur-débitmètre, en litres par minute','Sur le dévidoir en m/min','Sur le poste en ampères','À l\'oreille'],'Le débitmètre indique le débit en L/min, à adapter à la buse et au procédé.','S13'],
+['r18','reglages',3,'En MAG, le transfert globulaire est en général :',['Un régime intermédiaire instable, avec beaucoup de projections','Le meilleur régime pour tout','Le régime des tôles très minces','Un régime sans métal d\'apport'],'Entre court-circuit et spray, les grosses gouttes tombent de façon irrégulière : on cherche à l\'éviter.','S7b'],
+
+/* ---- Metallurgie ---- */
+['m1','metal',1,'Que signifie ZAT ?',['Zone affectée thermiquement','Zone d\'alignement des tôles','Zone à tester','Zone d\'amorçage'],'La ZAT est la partie du métal de base chauffée sans fondre, dont la structure a changé.','S7'],
+['m2','metal',2,'Le préchauffage sert surtout à :',['Ralentir le refroidissement et limiter la fissuration à froid','Nettoyer la pièce','Accélérer le soudage','Remplacer le chanfrein'],'Un refroidissement lent laisse partir l\'hydrogène et évite une ZAT trop dure.','S7'],
+['m3','metal',2,'La fissuration à froid (par l\'hydrogène) apparaît :',['Après refroidissement, parfois plusieurs heures après le soudage','Pendant la solidification du bain','Uniquement sur l\'aluminium','Jamais sur l\'acier'],'Elle combine hydrogène, structure dure et contraintes ; elle peut être différée.','S7'],
+['m4','metal',2,'La fissuration à chaud apparaît :',['Pendant la solidification du cordon','Des jours après','Seulement au meulage','Uniquement au préchauffage'],'Elle se forme en fin de solidification, favorisée par certaines impuretés et une mauvaise forme de cordon.','S11'],
+['m5','metal',2,'Quel facteur augmente le risque de fissuration à froid ?',['Un acier à carbone équivalent élevé et une forte épaisseur','Un acier doux mince','Un soudage lent et préchauffé','Une électrode étuvée'],'Plus l\'acier « trempe » facilement et plus la pièce est épaisse (refroidissement rapide), plus le risque monte.','S7'],
+['m6','metal',3,'Le carbone équivalent (CE) d\'un acier sert à :',['Estimer sa soudabilité et le besoin de préchauffage','Mesurer son épaisseur','Choisir la position','Calculer le poids'],'Le CE combine le carbone et les éléments d\'alliage : plus il est élevé, plus l\'acier est sensible à la fissuration.','S7'],
+['m7','metal',1,'Pourquoi une pièce se déforme-t-elle au soudage ?',['Le métal chauffé se dilate puis se rétracte en refroidissant','Le gaz pousse la tôle','Le poids de l\'électrode','L\'aimantation'],'Le retrait du cordon tire sur la pièce : c\'est l\'origine des déformations.','S13'],
+['m8','metal',2,'Quelle méthode limite les déformations ?',['Souder par séquences alternées (pas de pèlerin) et équilibrer les cordons','Souder en une seule très grosse passe','Ne pas pointer','Souder toujours du même côté'],'Pointage, bridage, contre-déformation, séquences alternées, soudage symétrique : on répartit le retrait.','S13'],
+['m9','metal',2,'La contre-déformation consiste à :',['Prédéformer la pièce dans le sens opposé au retrait attendu','Redresser au marteau après coup','Refroidir à l\'eau','Augmenter l\'intensité'],'On anticipe le retrait : après soudage, la pièce revient en position.','S13'],
+['m10','metal',2,'Refroidir brutalement à l\'eau une soudure d\'acier peut :',['Créer une zone dure et fragile, voire des fissures','Améliorer la résistance','Supprimer la ZAT','Nettoyer le cordon'],'Un refroidissement très rapide favorise des structures dures (trempe).','S7'],
+['m11','metal',2,'Les colorations (bleu, brun) autour d\'une soudure d\'inox indiquent :',['Une oxydation qui réduit la résistance à la corrosion','Une soudure parfaite','Un manque de gaz sans conséquence','La présence de laitier'],'Ces oxydes doivent souvent être enlevés (décapage) pour retrouver la tenue à la corrosion.','S13'],
+['m12','metal',2,'L\'alumine (oxyde d\'aluminium) gêne le soudage car :',['Elle fond vers 2 000 °C, bien au-dessus de l\'aluminium (environ 660 °C)','Elle est magnétique','Elle est conductrice','Elle fond avant l\'aluminium'],'Il faut la casser (courant alternatif en TIG, brossage inox) pour obtenir une bonne fusion.','S5'],
+['m13','metal',3,'Pourquoi souder un acier galvanisé demande-t-il des précautions particulières ?',['Le zinc vaporisé produit des fumées toxiques (fièvre des métaux) et des porosités','Le zinc rend l\'acier insoudable','Le zinc est radioactif','Il faut souder au CO2 pur'],'Le zinc s\'évapore à basse température : on enlève la couche localement et on capte les fumées.','S8'],
+['m14','metal',2,'Un acier inoxydable austénitique (type 304) est :',['Non magnétique (ou très peu)','Fortement magnétique','Impossible à souder','Plus léger que l\'aluminium'],'L\'austénite n\'est pas ferromagnétique : la magnétoscopie ne s\'y applique pas.','S13'],
+
+/* ---- Defauts ---- */
+['d1','defauts',1,'Les porosités (soufflures) sont :',['Des bulles de gaz emprisonnées dans le métal fondu','Des fissures','Des creux au bord du cordon','Des grains de laitier'],'ISO 6520-1 : groupe 200 = cavités (soufflures, porosités).','S11'],
+['d2','defauts',1,'Le caniveau est :',['Un creux le long du bord du cordon, dans le métal de base','Une bulle de gaz','Une fissure transversale','Un excès de métal'],'Le caniveau (groupe 500, défauts de forme) est un concentrateur de contraintes.','S11'],
+['d3','defauts',2,'Le manque de fusion (collage) est :',['Une zone où le métal fondu ne s\'est pas lié au métal de base ou à la passe précédente','Un excès de pénétration','Une porosité','Une projection'],'Groupe 400 = manques de fusion et de pénétration. Défaut dangereux car souvent invisible en surface.','S11'],
+['d4','defauts',2,'Le manque de pénétration est :',['Une racine qui n\'est pas fondue sur toute l\'épaisseur','Un cordon trop bombé','Un caniveau','Une coloration'],'Le bain n\'a pas traversé jusqu\'à la racine.','S11'],
+['d5','defauts',2,'Dans l\'ISO 6520-1, le groupe 100 correspond :',['Aux fissures','Aux cavités','Aux inclusions solides','Aux défauts de forme'],'100 fissures, 200 cavités, 300 inclusions solides, 400 manque de fusion/pénétration, 500 forme, 600 divers.','S11'],
+['d6','defauts',2,'Dans l\'ISO 6520-1, les inclusions de laitier font partie du groupe :',['300 (inclusions solides)','100','200','500'],'Le laitier piégé entre deux passes est une inclusion solide.','S11'],
+['d7','defauts',2,'Cause fréquente d\'inclusions de laitier :',['Nettoyage insuffisant entre les passes','Débit de gaz trop fort','Électrode trop sèche','Tension trop basse en TIG'],'On pique et brosse le laitier à chaque passe, surtout dans les angles.','S11'],
+['d8','defauts',1,'Cause fréquente de porosités en MAG :',['Buse encrassée, courant d\'air ou pièce sale/humide','Intensité trop faible','Mauvais chanfrein','Pointage trop long'],'Tout ce qui gêne la protection gazeuse ou apporte des gaz (graisse, humidité, peinture) crée des porosités.','S11'],
+['d9','defauts',2,'Cause fréquente de caniveaux :',['Intensité ou tension trop forte, mauvais angle, vitesse trop rapide','Électrode trop sèche','Débit de gaz trop faible','Préchauffage'],'Le bord fond mais n\'est pas rempli.','S11'],
+['d10','defauts',2,'En MAG, un risque de collage (manque de fusion) apparaît quand :',['Le bain passe devant l\'arc (vitesse trop lente, énergie trop faible)','La vitesse est trop rapide avec forte intensité','Le gaz est trop riche en argon','La pièce est trop propre'],'Si le bain coule devant l\'arc, l\'arc frappe le métal liquide et non le métal de base.','S11'],
+['d11','defauts',2,'Le défaut le plus grave pour la tenue d\'une soudure est en général :',['La fissure','Une légère surépaisseur','Une coloration','Une projection isolée'],'Une fissure peut se propager sous charge jusqu\'à la rupture.','S11'],
+['d12','defauts',2,'Un coup d\'arc (amorçage) hors du joint est :',['Un défaut (groupe 600, divers) qui peut créer une zone dure ou une fissure','Sans importance','Un pointage autorisé','Une technique de préchauffage'],'Les amorçages sur la pièce sont à éviter : on amorce dans le joint.','S11'],
+['d13','defauts',2,'Une surépaisseur excessive du cordon est :',['Un défaut de forme (groupe 500)','Une fissure','Une inclusion','Sans conséquence, jamais limitée'],'Trop de métal crée une forte variation de section, néfaste en fatigue.','S11'],
+['d14','defauts',2,'Le manque de pénétration a souvent pour cause :',['Un talon trop épais ou un écartement trop faible','Un écartement trop grand','Une intensité trop forte','Un excès de gaz'],'La géométrie du joint empêche le bain d\'atteindre la racine.','S11'],
+['d15','defauts',3,'Pourquoi les caniveaux sont-ils limités sévèrement sur les pièces soumises à la fatigue ?',['Ce sont des concentrateurs de contraintes au pied du cordon','Ils rouillent','Ils changent la couleur','Ils sont magnétiques'],'Une entaille au pied du cordon amorce les fissures de fatigue.','S11'],
+
+/* ---- Controles ---- */
+['ct1','controles',1,'Quel contrôle est fait en premier sur toute soudure ?',['Le contrôle visuel','La radiographie','Le pliage','La macrographie'],'Le contrôle visuel (ISO 17637) est le premier et le plus courant.','S3'],
+['ct2','controles',2,'Le ressuage permet de détecter :',['Les défauts débouchant en surface','Les défauts internes profonds','L\'épaisseur de la tôle','La dureté'],'Le pénétrant entre dans les fissures ouvertes en surface, le révélateur le fait ressortir.','S14'],
+['ct3','controles',2,'Ordre correct du ressuage :',['Nettoyer, appliquer le pénétrant, attendre, enlever l\'excès, appliquer le révélateur, examiner','Révélateur, pénétrant, examen','Pénétrant, examen, nettoyage','Meulage, radiographie, pénétrant'],'Le temps d\'imprégnation et l\'élimination soigneuse de l\'excès sont essentiels.','S14'],
+['ct4','controles',2,'La magnétoscopie s\'applique :',['Aux matériaux ferromagnétiques (aciers ferritiques)','À l\'aluminium','À l\'inox austénitique','Au cuivre'],'Elle repose sur l\'aimantation : impossible sur les matériaux non magnétiques.','S14'],
+['ct5','controles',2,'La radiographie détecte bien :',['Les défauts volumiques internes (porosités, inclusions)','Uniquement les défauts de surface','La dureté','La composition chimique'],'Les cavités et inclusions apparaissent sur le film ; les défauts plans mal orientés sont plus difficiles à voir.','S14'],
+['ct6','controles',3,'Les ultrasons sont particulièrement adaptés pour détecter :',['Les défauts plans (manques de fusion, fissures) dans l\'épaisseur','La couleur du cordon','Les défauts sur tôle de 1 mm','La rouille superficielle'],'Les ultrasons sont réfléchis par les surfaces de défauts plans.','S14'],
+['ct7','controles',2,'L\'essai de pliage sert à :',['Vérifier la ductilité et révéler les défauts de fusion','Mesurer l\'épaisseur','Mesurer la gorge','Contrôler l\'aspect'],'L\'éprouvette pliée ne doit pas présenter d\'ouverture au-delà des limites : un collage s\'ouvre au pliage.','S3'],
+['ct8','controles',2,'Un essai de pliage « envers » met en traction :',['La racine du cordon','La face du cordon','Le côté de la tôle','Rien'],'Pliage endroit = face en traction ; envers = racine en traction ; de côté pour les fortes épaisseurs.','S3'],
+['ct9','controles',2,'La macrographie consiste à :',['Découper, polir et attaquer une coupe de la soudure pour voir sa pénétration','Photographier le cordon de loin','Radiographier la pièce','Peser la pièce'],'Elle montre la forme du cordon, les passes, la pénétration et certains défauts.','S3'],
+['ct10','controles',2,'Pour mesurer la gorge d\'une soudure d\'angle, on utilise :',['Une jauge de soudure','Un pied à coulisse uniquement','Un multimètre','Un manomètre'],'La jauge (calibre) mesure la gorge a et le côté z.','S13'],
+['ct11','controles',3,'Quel contrôle est volumique et non destructif ?',['La radiographie','Le pliage','La macrographie','L\'essai de rupture'],'Radiographie et ultrasons contrôlent l\'intérieur sans détruire la pièce ; pliage et macro sont destructifs.','S14'],
+['ct12','controles',2,'Le ressuage est-il possible sur l\'aluminium ?',['Oui, sur tout matériau non poreux','Non, jamais','Seulement sur acier','Seulement sur inox'],'Le ressuage ne dépend pas du magnétisme : il convient aux métaux non poreux.','S14'],
+['ct13','controles',3,'Pourquoi attendre avant le contrôle final de certaines soudures d\'acier ?',['La fissuration à froid peut apparaître de façon différée','Pour que la peinture sèche','Pour économiser du gaz','Ce n\'est jamais utile'],'La fissuration par l\'hydrogène peut apparaître des heures après : certaines spécifications imposent un délai.','S7'],
+
+/* ---- Securite ---- */
+['se1','securite',1,'Selon le CIRC (2017), les fumées de soudage sont classées :',['Cancérogènes pour l\'homme (groupe 1)','Sans danger','Simplement irritantes','Possiblement cancérogènes (groupe 3)'],'Depuis 2017, le CIRC classe les fumées de soudage en groupe 1 (cancérogène avéré).','S8'],
+['se2','securite',1,'La protection collective prioritaire contre les fumées est :',['Le captage à la source (torche aspirante, bras, table aspirante)','Ouvrir la porte','Un ventilateur qui souffle sur le soudeur','Le masque en papier'],'L\'INRS place le captage au plus près en priorité, complété par une ventilation générale.','S8'],
+['se3','securite',2,'Quand la protection collective ne suffit pas, l\'INRS recommande un appareil respiratoire filtrant avec filtre :',['P3','A1','Aucun filtre','Coton'],'Filtre P3 contre les particules, en usage limité aux situations courtes ou exceptionnelles.','S8'],
+['se4','securite',2,'Le « coup d\'arc » est :',['Une atteinte des yeux par les UV, douloureuse quelques heures après','Une brûlure électrique','Un défaut de soudure','Un bruit de l\'arc'],'Sensation de sable dans les yeux, larmoiement, sensibilité à la lumière : souvent apparu quelques heures après exposition.','S9'],
+['se5','securite',2,'La norme des filtres de soudage à teinte fixe est :',['EN 169','EN 388','EN 166 uniquement','EN 1089'],'EN 169 : filtres pour le soudage (numéro d\'échelon) ; EN 379 : filtres à obscurcissement automatique.','S9'],
+['se6','securite',1,'Les rayonnements de l\'arc peuvent aussi brûler :',['La peau non couverte (comme un coup de soleil)','Seulement les cheveux','Uniquement les gants','Rien d\'autre que les yeux'],'Les UV de l\'arc brûlent la peau : manches longues, col fermé, cagoule.','S9'],
+['se7','securite',2,'Les fumées de soudage de l\'inox sont particulièrement surveillées à cause :',['Du chrome VI','Du sucre','De l\'argon','Du carbone'],'Le chrome VI est cancérogène et a une valeur limite spécifique très basse.','S8'],
+['se8','securite',2,'La fièvre des métaux est surtout liée aux fumées :',['De zinc (acier galvanisé) et de cuivre','D\'argon','De CO2','De tungstène pur'],'L\'INRS cite le zinc, avec le cuivre, comme responsable de la fièvre des métaux.','S8'],
+['se9','securite',2,'En espace confiné, une fuite d\'argon est dangereuse car :',['Il remplace l\'oxygène et peut asphyxier sans prévenir','Il est inflammable','Il est toxique au contact','Il explose'],'L\'argon est inodore et plus lourd que l\'air : il s\'accumule et chasse l\'oxygène.','S4'],
+['se10','securite',2,'Sur les bouteilles de gaz industriels, la couleur de l\'ogive indique en règle générale :',['Le risque principal du gaz (inerte, inflammable, comburant, toxique)','Le fournisseur','La pression','La date de remplissage'],'Code européen : la couleur est associée au risque principal ; certains gaz gardent une couleur spécifique.','S10'],
+['se11','securite',3,'Dans le code couleur européen des bouteilles, le vert vif est associé :',['Aux gaz inertes','Aux gaz toxiques','Aux gaz inflammables','Aux comburants'],'Code européen (EN 1089-3) : vert vif = inerte, jaune = toxique ou corrosif, rouge = inflammable, bleu clair = comburant.','S10'],
+['se12','securite',2,'Pourquoi ne jamais graisser un détendeur d\'oxygène ?',['L\'oxygène sous pression peut enflammer violemment les corps gras','Le graissage bouche le débitmètre','Pour éviter la rouille','C\'est obligatoire au contraire'],'Oxygène + corps gras = risque d\'inflammation spontanée.','S10'],
+['se13','securite',2,'Une bouteille d\'acétylène doit être utilisée :',['Debout','Couchée','La tête en bas','Peu importe'],'L\'acétylène est dissous dans un solvant : couchée, du solvant peut sortir par le robinet.','S10'],
+['se14','securite',2,'Les clapets anti-retour / pare-flammes sur un poste oxyacétylénique servent à :',['Empêcher le retour de flamme vers les tuyaux et les bouteilles','Régler la pression','Mesurer le débit','Allumer la flamme'],'Ils arrêtent un retour de flamme ou de gaz dans les flexibles.','S10'],
+['se15','securite',1,'Avant de souder hors de l\'atelier (bâtiment, chantier), on doit souvent obtenir :',['Un permis de feu','Un permis de conduire','Une carte grise','Rien'],'Le permis de feu formalise les mesures contre l\'incendie (éloigner les combustibles, extincteur, surveillance après travaux).','S8b'],
+['se16','securite',1,'Quels gants porter pour souder ?',['Des gants de soudeur en cuir (norme EN 12477)','Des gants en latex','Des gants en laine','Aucun'],'Les gants de soudeur protègent de la chaleur, des projections et des UV.','S8b'],
+['se17','securite',2,'Les vêtements du soudeur doivent être :',['En matière résistant à la flamme (EN ISO 11611), sans revers qui retiennent les projections','En synthétique léger','Ouverts pour ventiler','Graissés'],'Les synthétiques fondent et collent à la peau ; les revers retiennent les grains chauds.','S8b'],
+['se18','securite',2,'Pourquoi interdire de souder un fût ou réservoir ayant contenu un produit inflammable sans préparation ?',['Les vapeurs restantes peuvent exploser','Le métal est trop épais','Le gaz manquerait','Pour des raisons d\'aspect'],'Un récipient « vide » contient souvent des vapeurs : dégazage et procédure stricte obligatoires.','S8b'],
+['se19','securite',2,'Lors du meulage, la protection obligatoire minimale est :',['Lunettes ou écran facial, protection auditive, gants','Un simple masque de soudure relevé','Aucune','Des gants en laine'],'Le meulage projette des particules à grande vitesse et fait du bruit.','S8b'],
+['se20','securite',2,'Selon l\'INRS, la part des constituants des fumées qui vient des produits d\'apport est d\'environ :',['95 %','5 %','50 %','0 %'],'Environ 95 % des fumées viennent du fil ou de l\'électrode : le choix du consommable compte.','S8'],
+['se21','securite',2,'Pour réduire les fumées en MAG, l\'INRS cite notamment :',['Remplacer le fil fourré par un fil plein, raccourcir l\'arc, réduire le CO2','Augmenter la tension au maximum','Souder plus près du visage','Supprimer le gaz'],'Ce sont des pistes de réduction à la source citées par l\'INRS.','S8'],
+
+/* ---- Lecture de plan et calculs ---- */
+['pl1','plan',1,'Masse volumique approximative de l\'acier :',['7,85 kg/dm³','2,7 kg/dm³','1 kg/dm³','19 kg/dm³'],'Acier ≈ 7,85 kg/dm³ ; aluminium ≈ 2,7 kg/dm³.','S15'],
+['pl2','plan',2,'Masse d\'une tôle d\'acier de 2000 × 1000 × 10 mm :',['157 kg','15,7 kg','1 570 kg','78,5 kg'],'Volume = 20 × 10 × 0,1 dm = 20 dm³ ; 20 × 7,85 = 157 kg.','S15'],
+['pl3','plan',2,'Masse d\'un plat d\'acier 50 × 10 mm de 3 m de long :',['11,8 kg environ','118 kg','1,18 kg','3,9 kg'],'Volume = 0,5 × 0,1 × 30 dm = 1,5 dm³ ; 1,5 × 7,85 ≈ 11,8 kg.','S15'],
+['pl4','plan',2,'Même tôle en aluminium (2000 × 1000 × 10 mm) :',['54 kg','157 kg','27 kg','540 kg'],'20 dm³ × 2,7 kg/dm³ = 54 kg.','S15'],
+['pl5','plan',1,'Un rectangle de 3 m sur 4 m : sa diagonale mesure :',['5 m','7 m','6 m','12 m'],'Pythagore : √(3² + 4²) = √25 = 5. Le « 3-4-5 » sert aussi à vérifier une équerre sur chantier.','S15'],
+['pl6','plan',2,'Pour vérifier qu\'un cadre est d\'équerre, on compare :',['Ses deux diagonales, qui doivent être égales','Ses deux largeurs seulement','Son poids','Sa couleur'],'Un rectangle a des diagonales égales ; si elles diffèrent, le cadre est « en losange ».','S15'],
+['pl7','plan',1,'Sur un plan à l\'échelle 1:10, une cote mesurée de 25 mm sur le papier représente en réalité :',['250 mm','2,5 mm','25 mm','2 500 mm'],'1:10 : la réalité est 10 fois plus grande que le dessin.','S15'],
+['pl8','plan',2,'En projection européenne, la vue de gauche est placée :',['À droite de la vue de face','À gauche de la vue de face','Au-dessus','En dessous'],'Méthode européenne (premier dièdre) : la vue de gauche se dessine à droite, la vue de dessus en dessous.','S15'],
+['pl9','plan',2,'Un trait mixte fin (trait-point) sur un plan représente :',['Un axe ou un plan de symétrie','Une arête cachée','Un contour vu','Une soudure'],'Trait interrompu fin = arête cachée ; trait mixte fin = axe ; trait continu fort = contour vu.','S15'],
+['pl10','plan',2,'Un trait interrompu fin (tirets) représente :',['Une arête cachée','Un axe','Un contour vu','Une cote'],'Les arêtes non visibles se dessinent en tirets.','S15'],
+['pl11','plan',2,'Volume de métal d\'une soudure d\'angle de gorge a = 5 mm sur 1 m (sans surépaisseur) :',['25 cm³','50 cm³','5 cm³','250 cm³'],'Section d\'un cordon d\'angle isocèle = a² = 25 mm² ; × 1 000 mm = 25 000 mm³ = 25 cm³.','S15'],
+['pl12','plan',3,'Masse de ce cordon (25 cm³ d\'acier) :',['Environ 196 g','Environ 1,96 kg','Environ 19,6 g','Environ 25 g'],'25 cm³ × 7,85 g/cm³ ≈ 196 g.','S15'],
+['pl13','plan',2,'Périmètre d\'un tube de diamètre extérieur 60 mm (pour une soudure tout autour) :',['Environ 188 mm','Environ 120 mm','Environ 60 mm','Environ 377 mm'],'Périmètre = π × D ≈ 3,14 × 60 ≈ 188 mm.','S15'],
+['pl14','plan',2,'Une pente de 10 % correspond à :',['10 cm de hauteur pour 1 m horizontal','10° d\'angle','1 cm pour 10 m','100 cm pour 1 m'],'Pente (%) = dénivelé / longueur horizontale × 100.','S15'],
+['pl15','plan',2,'Pour un escalier confortable, la formule de Blondel donne environ :',['2 hauteurs de marche + 1 giron ≈ 60 à 64 cm','Hauteur = giron','Giron = 2 hauteurs','Hauteur + giron = 100 cm'],'Relation de Blondel : 2h + g ≈ 63 cm (pas moyen d\'un adulte).','S15'],
+['pl16','plan',2,'Longueur d\'un plat pour cintrer un anneau de diamètre moyen 300 mm :',['Environ 942 mm','Environ 600 mm','Environ 300 mm','Environ 1 884 mm'],'Longueur développée = π × diamètre moyen ≈ 3,14 × 300 ≈ 942 mm.','S15'],
+['pl17','plan',1,'Une cote « Ø 20 » sur un plan désigne :',['Un diamètre de 20 mm','Un rayon de 20 mm','Une épaisseur de 20 mm','Un angle de 20°'],'Ø = diamètre ; R = rayon.','S15'],
+['pl18','plan',2,'Un garde-corps en France doit avoir une hauteur minimale d\'en général :',['1 m','50 cm','80 cm dans tous les cas','1,50 m'],'La règle de base (NF P01-012) est 1 m, avec des cas particuliers (allège épaisse) à vérifier sur le texte.','S16'],
+['pl19','plan',3,'On soude 12 m de cordon d\'angle a5. Avec 196 g de métal par mètre, il faut déposer environ :',['2,4 kg de métal','24 kg','0,24 kg','12 kg'],'12 × 0,196 ≈ 2,35 kg (sans compter pertes et projections).','S15'],
+['pl20','plan',2,'Un angle de 30° de chaque côté d\'un chanfrein en V donne une ouverture totale de :',['60°','30°','90°','15°'],'Ouverture totale = somme des deux angles de chanfrein.','S15']
+];
+
+const THEMES={procedes:'Procédés (ISO 4063)',positions:'Positions (ISO 6947)',qualif:'Qualification (ISO 9606-1)',symboles:'Symboles (ISO 2553)',prepa:'Préparation des bords',gaz:'Gaz de protection',conso:'Électrodes, fils, tungstènes',reglages:'Réglages',metal:'Métallurgie',defauts:'Défauts',controles:'Contrôles',securite:'Sécurité',plan:'Plan et calculs'};
+const NIV={1:'Bases',2:'Atelier',3:'Qualification'};
+const SOURCES={
+S1:['ISO 4063 – numéros des procédés (extrait public de l\'édition 1998 ; éditions 2009 et 2023 pour 138 et 142)','https://cdn.standards.iteh.ai/samples/21100/806feb9468ac406c9413802ed311e36f/ISO-4063-1998.pdf'],
+S2:['ISO 6947:2019 – positions de soudage (aperçu public) et affiche des positions Fronius','https://cdn.standards.iteh.ai/samples/72741/16e6c5f5369947cdbf7a01c1b355b5cf/ISO-6947-2019.pdf'],
+S3:['TWI, Job Knowledge 130 : comparaison EN 287-1 / ISO 9606-1 (validité, prolongation, domaines)','https://www.twi-global.com/technical-knowledge/job-knowledge/a-comparison-of-bs-en-287-part-12011-with-bs-en-iso-9606-part-1-130'],
+S3b:['Pratique d\'atelier courante (choix du procédé, gestes) – à faire relire par un formateur',''],
+S3c:['ISO 9606-1 : abréviations de la désignation (P, T, BW, FW, mb, nb) – affiches de synthèse et interprétations du comité ISO/TC 44','https://committee.iso.org/sites/tc44/home/interpretation/iso-9606-12012.html'],
+S4:['ISO 14175:2008 – gaz de protection (extrait public, exemples de désignation) ; TWI','https://weldcalc.ssab.com/sisStandards/ISO%2014175.pdf'],
+S5:['EWM – codes couleur des électrodes de tungstène et usage en courant continu / alternatif','https://www.ewm-group.com/en/specialised-knowledge/colour-codes-for-tungsten-electrodes.html'],
+S6:['ELGA – lecture de la désignation ISO 2560-A des électrodes enrobées','https://elga.evostudio.pl/wp-content/uploads/2021/07/ELGA-Classification_EN-ISO-2560-A-1.pdf'],
+S6b:['ISO 14341-A – désignation des fils pleins (format G 42 3 M21 3Si1, fiches fabricants) – à relire',''],
+S7:['SSAB et Kemppi – énergie de soudage selon EN 1011-1 (formule, coefficients k)','https://websitecdn.ssab.com/en/support/processing/how-to-weld/welding-heat-input'],
+S7b:['Fabricants de postes – modes de transfert et réglages MIG/MAG – à relire','https://kemppi.com/en/blogs/calculation-of-heat-input-in-mig-mag-welding'],
+S8:['INRS – Fumées de soudage : ce qu\'il faut retenir (classement CIRC, prévention, captage)','https://www.inrs.fr/risques/fumees-soudage/ce-qu-il-faut-retenir'],
+S8b:['INRS – prévention incendie (permis de feu) et EPI du soudeur (EN 12477, EN ISO 11611) – à relire','https://www.inrs.fr/risques/fumees-soudage'],
+S9:['INRS – Rayonnements optiques : démarche de prévention (coup d\'arc, filtres EN 169 / EN 379)','https://www.inrs.fr/risques/rayonnements-optiques/demarche-de-prevention.html'],
+S10:['Air Liquide – identification des bouteilles de gaz industriels (EN 1089-3)','https://fr.airliquide.com/statics/2021-10/identification-des-bouteilles-de-gaz-industriels.pdf'],
+S11:['ISO 6520-1:2007 – classification des défauts (groupes 100 à 600) ; causes courantes à relire','https://standards.iteh.ai/catalog/standards/iso/dad88999-f7f3-44f2-b755-f6d236b6c9b2/iso-6520-1-2007'],
+S12:['ISO 2553:2019 – représentation symbolique des soudures (aperçu public)','https://cdn.standards.iteh.ai/samples/72740/08dfd417caf34e0fb85948f5fdecfb50/ISO-2553-2019.pdf'],
+S13:['Pratique d\'atelier : préparation des bords, pointage, déformations – à relire par un formateur',''],
+S14:['Contrôles non destructifs : principes généraux (ressuage, magnétoscopie, radiographie, ultrasons) – à relire',''],
+S15:['Calculs : géométrie et masses volumiques usuelles (acier 7,85 ; aluminium 2,7 kg/dm³)',''],
+S16:['NF P01-012 – hauteur des garde-corps (règle de base 1 m, cas particuliers dans la norme) – à relire','']
+};
+const NON_INCLUS=['Les plages chiffrées de validité de l\'ISO 9606-1 (épaisseurs, diamètres qualifiés) : non vérifiées sur le texte de la norme.','La composition exacte du gaz M21 et des autres sous-groupes M1 à M3 : non vérifiée.','Les couleurs exactes des ogives gaz par gaz (oxygène, acétylène, azote, CO2, hélium) : non vérifiées.','Le champ « position / courant » des électrodes ISO 2560 (ex. le « 32 » de E 42 3 B 32 H5) : non vérifié.','Les températures de préchauffage chiffrées par nuance d\'acier : dépendent de l\'EN 1011-2 et du mode opératoire.','Les valeurs limites d\'exposition (VLEP) chiffrées des fumées : à lire directement sur le site de l\'INRS.'];
+const NIVEAUX_ET=['1 : bases du métier','2 : atelier et réglages','3 : qualification et normes'];
+
+const INT=[0,1,3,7,14,30];
+const KEY='soudure-v1';
+const pid=()=>(window.RC_PROFIL&&window.RC_PROFIL())||'invite';
+const auj=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const plus=(j)=>{const d=new Date();d.setDate(d.getDate()+j);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function lire(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}}
+function ecrire(t){try{localStorage.setItem(KEY,JSON.stringify(t))}catch(e){}}
+function P(){const t=lire(),id=pid();if(!t[id])t[id]={q:{},niv:2,ex:[]};return t[id]}
+function sauveP(p){const t=lire();t[pid()]=p;ecrire(t)}
+const BYID=Object.fromEntries(QS.map(q=>[q[0],q]));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mel=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+function noter(p,id,ok){const s=p.q[id]||(p.q[id]={b:0,d:auj(),n:0,k:0});s.n++;if(ok){s.k++;s.b=Math.min(s.b+1,INT.length-1)}else s.b=0;s.d=plus(INT[s.b]);s.v=auj()}
+function dues(p){const a=auj();return QS.filter(q=>p.q[q[0]]&&p.q[q[0]].d<=a).sort((x,y)=>p.q[x[0]].d<p.q[y[0]].d?-1:1)}
+function nouvelles(p){return QS.filter(q=>!p.q[q[0]]&&q[2]<=p.niv)}
+function maitrise(p,ids){const n=ids.filter(id=>p.q[id]&&p.q[id].b>=3).length;return ids.length?n/ids.length:0}
+
+const m=document.getElementById('m');let vue='acc';
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{vue=b.dataset.v;document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));rendre()});
+
+function rendre(){if(vue==='acc')accueil();else if(vue==='th')parTheme();else if(vue==='ex')examenAccueil();else sources();window.scrollTo(0,0)}
+
+function accueil(){const p=P(),d=dues(p),nv=nouvelles(p),vus=Object.keys(p.q).length,mt=QS.filter(q=>p.q[q[0]]&&p.q[q[0]].b>=3).length;
+ m.innerHTML=`<h2>Séance du jour</h2>
+ <div class="grid"><div class="fig"><b>${d.length}</b><span>révision${d.length>1?'s':''} à faire aujourd'hui</span></div>
+ <div class="fig"><b>${vus} / ${QS.length}</b><span>questions déjà vues</span></div>
+ <div class="fig"><b>${mt}</b><span>questions bien acquises (revues plusieurs fois sans erreur)</span></div></div>
+ <div class="card" style="margin-top:14px"><p style="margin-top:0">Une série de 12 questions : d'abord les révisions du jour (les questions ratées reviennent le lendemain, puis à 3, 7, 14 et 30 jours), puis des nouvelles questions. Comptez environ 15 minutes par jour : le minuteur en bas de l'écran vous indique quand vous arrêter.</p>
+ <label>Niveau des nouvelles questions : <select id="niv">${[1,2,3].map(n=>`<option value="${n}"${p.niv==n?' selected':''}>${n<3?'Jusqu\'au niveau '+n+' – '+NIV[n]:'Tous niveaux (jusqu\'à Qualification)'}</option>`).join('')}</select></label>
+ <div class="row"><button class="btn acc" id="go">Commencer la série</button>${d.length?'':`<span class="mut">Aucune révision en attente : la série sera faite de nouvelles questions.</span>`}</div></div>
+ <h3>Votre progression par thème</h3><div class="grid">${Object.entries(THEMES).map(([k,v])=>{const ids=QS.filter(q=>q[1]===k).map(q=>q[0]);return `<div class="fig"><span>${v}</span><div class="bar" style="width:100%"><i style="width:${Math.round(maitrise(p,ids)*100)}%"></i></div><span>${Math.round(maitrise(p,ids)*100)} % acquis</span></div>`}).join('')}</div>`;
+ m.querySelector('#niv').onchange=e=>{const p=P();p.niv=+e.target.value;sauveP(p)};
+ m.querySelector('#go').onclick=()=>{const p=P();let l=dues(p).slice(0,12);if(l.length<12)l=l.concat(mel(nouvelles(p)).slice(0,12-l.length));if(l.length<12)l=l.concat(mel(QS.filter(q=>!l.includes(q))).slice(0,12-l.length));lancer(l.map(q=>q[0]),'Séance du jour',false)}}
+
+function parTheme(){const p=P();m.innerHTML=`<h2>Par thème</h2><p class="mut">10 questions tirées au hasard dans un thème, tous niveaux confondus (bases d'abord).</p><div class="grid">${Object.entries(THEMES).map(([k,v])=>{const ids=QS.filter(q=>q[1]===k).map(q=>q[0]);return `<button class="th" data-t="${k}"><span><b>${v}</b><small>${ids.length} questions</small></span><span><div class="bar"><i style="width:${Math.round(maitrise(p,ids)*100)}%"></i></div><small>${Math.round(maitrise(p,ids)*100)} %</small></span></button>`}).join('')}</div>`;
+ m.querySelectorAll('.th').forEach(b=>b.onclick=()=>{const t=b.dataset.t;const l=mel(QS.filter(q=>q[1]===t)).slice(0,10).sort((a,b)=>a[2]-b[2]);lancer(l.map(q=>q[0]),THEMES[t],false)})}
+
+function examenAccueil(){const p=P();m.innerHTML=`<h2>Examen blanc</h2><div class="card"><p style="margin-top:0">20 questions de tous les thèmes et de tous les niveaux. Pas de correction pendant l'épreuve : la note et toutes les explications s'affichent à la fin. Visez 16 / 20 au moins.</p><div class="row"><button class="btn acc" id="go">Lancer l'examen blanc</button></div></div>
+ ${p.ex.length?`<h3>Vos derniers examens blancs</h3><table><tr><th>Date</th><th>Note</th></tr>${p.ex.slice(-8).reverse().map(e=>`<tr><td>${e.d}</td><td>${e.n} / 20</td></tr>`).join('')}</table>`:''}`;
+ m.querySelector('#go').onclick=()=>{const ks=Object.keys(THEMES);let l=[];mel(ks).forEach(k=>{l.push(mel(QS.filter(q=>q[1]===k))[0])});l=l.concat(mel(QS.filter(q=>!l.includes(q))).slice(0,20-l.length));lancer(mel(l).map(q=>q[0]),'Examen blanc',true)}}
+
+function lancer(ids,titre,exam){const S={ids:ids.slice(),i:0,rep:[],titre,exam,retour:[]};question(S)}
+
+function question(S){const id=S.ids[S.i],q=BYID[id],ordre=mel([0,1,2,3]),L='ABCD';
+ m.innerHTML=`<div class="prog"><i style="width:${Math.round(S.i/S.ids.length*100)}%"></i></div>
+ <div class="meta"><span><b>${esc(S.titre)}</b></span><span>Question ${S.i+1} / ${S.ids.length}</span><span>${THEMES[q[1]]}</span><span class="tag">Niveau ${q[2]} – ${NIV[q[2]]}</span></div>
+ <p class="q">${esc(q[3])}</p><div class="opts">${ordre.map((o,k)=>`<button class="opt" data-o="${o}"><span class="l">${L[k]}</span><span>${esc(q[4][o])}</span></button>`).join('')}</div><div id="fb"></div>`;
+ m.querySelectorAll('.opt').forEach(b=>b.onclick=()=>repondre(S,q,+b.dataset.o,b))}
+
+function repondre(S,q,o,b){const ok=o===0,p=P();m.querySelectorAll('.opt').forEach(x=>x.disabled=true);
+ S.rep.push({id:q[0],o,ok});
+ const fb=m.querySelector('#fb');const suiv=`<div class="row"><button class="btn" id="nx">${S.i+1<S.ids.length?'Question suivante':'Voir le résumé'}</button></div>`;
+ if(S.exam){b.classList.add('sel');fb.innerHTML=suiv}
+ else{noter(p,q[0],ok);sauveP(p);
+  m.querySelectorAll('.opt').forEach(x=>{if(+x.dataset.o===0)x.classList.add('ok')});if(!ok)b.classList.add('ko');
+  let h='';if(window.RP){if(ok)RP.juste();else h=RP.explique(q[1],q[3])}
+  if(!ok&&!S.retour.includes(q[0])&&!S.ids.slice(S.i+1).includes(q[0])){S.retour.push(q[0]);S.ids.push(q[0])}
+  fb.innerHTML=`<div class="exp${ok?' ok':''}"><b>${ok?'Exact.':'Pas tout à fait. Bonne réponse : '+esc(q[4][0])+'.'}</b><br><b>Pourquoi :</b> ${esc(q[5])}<span class="src">Source : ${esc(SOURCES[q[6]][0])}</span>${!ok&&S.ids.length>S.i+1&&S.retour.includes(q[0])?'<span class="src">Cette question reviendra en fin de série, puis demain.</span>':''}</div>${h}${suiv}`}
+ m.querySelector('#nx').onclick=()=>{S.i++;if(S.i<S.ids.length)question(S);else resume(S)};
+ m.querySelector('#nx').focus()}
+
+function resume(S){const p=P();
+ if(S.exam){S.rep.forEach(r=>{noter(p,r.id,r.ok);if(window.RP){if(r.ok)RP.juste();else RP.explique(BYID[r.id][1],BYID[r.id][3])}});const n=S.rep.filter(r=>r.ok).length;p.ex.push({d:auj(),n});p.ex=p.ex.slice(-30)}
+ sauveP(p);
+ const prem={};S.rep.forEach(r=>{if(!(r.id in prem))prem[r.id]=r.ok});
+ const total=Object.keys(prem).length,bons=Object.values(prem).filter(x=>x).length;
+ const rates=Object.keys(prem).filter(id=>!prem[id]);
+ const parT={};rates.forEach(id=>{const t=BYID[id][1];parT[t]=(parT[t]||0)+1});
+ const pire=Object.entries(parT).sort((a,b)=>b[1]-a[1])[0];
+ m.innerHTML=`<h2>Résumé – ${esc(S.titre)}</h2>
+ <div class="grid"><div class="fig"><b>${S.exam?bons+' / 20':bons+' / '+total}</b><span>${S.exam?(bons>=16?'Niveau visé atteint.':'Objectif : 16 / 20.'):'bonnes réponses du premier coup'}</span></div>
+ <div class="fig"><b>${rates.length}</b><span>question${rates.length>1?'s':''} à revoir (elles reviendront demain)</span></div>
+ <div class="fig"><b>${pire?THEMES[pire[0]]:'Rien'}</b><span>${pire?'le thème à retravailler en priorité':'aucune erreur, bravo'}</span></div></div>
+ ${rates.length?`<h3>Vos erreurs, avec l'explication</h3><div class="card"><table>${rates.map(id=>{const q=BYID[id];const r=S.rep.find(x=>x.id===id);return `<tr><td><b>${esc(q[3])}</b><br><span class="mut">Votre réponse : ${esc(q[4][r.o])}</span><br>Bonne réponse : <b>${esc(q[4][0])}</b><br>${esc(q[5])}</td></tr>`}).join('')}</table></div>`:''}
+ <div class="row"><button class="btn acc" id="enc">Retour à l'accueil</button></div>`;
+ m.querySelector('#enc').onclick=()=>{vue='acc';document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x.dataset.v==='acc'));rendre()}}
+
+function sourcesHtml(){const util={};QS.forEach(q=>util[q[6]]=(util[q[6]]||0)+1);
+ return `<p>Chaque question indique sa source. Les points marqués « à relire » relèvent de la pratique d'atelier : ils sont à faire valider par un formateur soudage. Le contenu complet doit être relu avant usage en formation : <b>À relire (pas encore validé)</b>.</p>
+ <ul class="src-l">${Object.entries(SOURCES).map(([k,[t,u]])=>`<li>${u?`<a href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`:esc(t)} <span class="mut">(${util[k]||0} question${(util[k]||0)>1?'s':''})</span></li>`).join('')}</ul>
+ <h3>Points volontairement non inclus (à vérifier)</h3><ul>${NON_INCLUS.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+ <p class="mut">Les normes citées sont payantes : seuls leurs extraits publics et des guides de fabricants ou d'organismes de prévention ont servi. En cas de doute, la norme en vigueur et le mode opératoire de l'entreprise font foi.</p>`}
+function sources(){m.innerHTML=`<h2>Sources</h2>${sourcesHtml()}`}
+let dernierP=pid();setInterval(()=>{if(pid()!==dernierP){dernierP=pid();vue='acc';document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x.dataset.v==='acc'));rendre()}},1000);
+rendre();
+</script>
+<script>window.RC_CLES=["soudure-v1"];</script>
+<script>window.RECOMP={app:'soudure',profils:true,adulte:true,minutes:15,exemple:'ex. Arc, Tig, Forgeron'}</script>
+<script>window.RPARENT={app:'soudure',adulte:true,defaut:'procedes',onglet:'Suivi tuteur',
+astuces:['Relisez la question en entier avant de regarder les réponses : beaucoup de pièges sont dans un seul mot (inerte / actif, montant / descendant).','Pour les numéros de procédés, retenez la logique : 1 = arc, 2 = résistance, 3 = gaz.','Une erreur expliquée vaut mieux qu\'une bonne réponse au hasard : lisez toujours le « pourquoi ».'],
+moments:['Le tuteur montre une vraie soudure ratée (ou une photo) et l\'apprenti nomme le défaut, sa cause probable et le contrôle qui le détecte.','L\'apprenti lit à voix haute un symbole de soudure sur un plan de l\'atelier et explique chaque indication.','Le tuteur donne un numéro de procédé et une position (ex. 135 PF) ; l\'apprenti explique les réglages et les précautions.','Faire ensemble le tour des EPI et du poste : captage des fumées, écran, bouteilles, extincteur.'],
+ensIntro:'<p>Quelques minutes par semaine avec un tuteur (formateur, maître d\'apprentissage, soudeur confirmé) suffisent à relier le QCM à l\'atelier. Idées de points :</p>',
+types:{
+procedes:{nom:'Numéros et principes des procédés',enfant:'Retenez la structure de l\'ISO 4063 : le premier chiffre donne la famille (1 arc, 2 résistance, 3 gaz, 4 pression), les suivants précisent.',astuce:'Associez chaque numéro à un poste réel de l\'atelier : 111 le poste à l\'électrode, 135 le semi-automatique, 141 le TIG.',pourquoi:'Les numéros se ressemblent (131 / 135 / 136) et ne disent rien en eux-mêmes ; on les confond tant qu\'ils ne sont pas reliés à un matériel concret.',aider:'Faire nommer le numéro de chaque poste de l\'atelier ; demander ce qui change entre 131 et 135 (seulement le gaz).',eviter:'Faire apprendre une liste par cœur sans lien avec le matériel.'},
+positions:{nom:'Positions de soudage',enfant:'PA à plat, PB angle à plat, PC corniche, PD angle au plafond, PE plafond, PF montant, PG descendant ; H-L045 / J-L045 : tube incliné à 45°, en montant / en descendant.',astuce:'F comme « face au mur en montant », G juste après : en descendant.',pourquoi:'Les lettres sont arbitraires ; les confusions portent surtout sur PB / PC et PF / PG.',aider:'Montrer des pièces pointées dans chaque position et faire donner la lettre.',eviter:'Confondre position de la pièce et position du soudeur.'},
+qualif:{nom:'Qualification ISO 9606-1',enfant:'Points clés : confirmation tous les 6 mois, prolongation selon la méthode choisie au départ, soudure bout à bout ne couvre pas l\'angle, multipasse couvre monopasse, court-circuit couvre pulvérisation.',astuce:'Retenez le sens des équivalences : la situation la plus difficile couvre la plus facile, jamais l\'inverse.',pourquoi:'Les règles de domaine de validité sont nombreuses et se lisent dans des tableaux ; il est facile d\'inverser le sens d\'une équivalence.',aider:'Lire ensemble un vrai certificat de qualification de l\'entreprise et faire expliquer chaque case.',eviter:'Donner des plages chiffrées de mémoire : elles se vérifient toujours dans la norme.'},
+symboles:{nom:'Symboles sur les plans',enfant:'Trait continu = côté flèche, trait pointillé = côté opposé ; a = gorge, z = côté ; drapeau = chantier, cercle = tout autour ; le procédé se note dans la fourche.',astuce:'Pour un cordon d\'angle équilibré, z ≈ a × 1,4 et a ≈ z × 0,7.',pourquoi:'Le côté flèche / côté opposé et la différence a / z sont les deux confusions les plus fréquentes.',aider:'Prendre un plan d\'atelier et faire lire chaque symbole avant de souder la pièce.',eviter:'Confondre la gorge a et le côté z : le cordon serait trop petit d\'environ 30 %.'},
+prepa:{nom:'Préparation des bords',enfant:'Le chanfrein donne accès à la racine, le talon évite l\'effondrement, l\'écartement permet la pénétration ; les bords doivent être propres.',astuce:'Avant de souder, vérifiez trois choses : propreté, écartement régulier, pointage sain.',pourquoi:'La plupart des défauts de racine viennent d\'une préparation irrégulière, pas du geste.',aider:'Faire préparer et pointer une éprouvette, puis la contrôler ensemble avant soudage.',eviter:'Souder sur de la calamine, de la peinture ou de la graisse.'},
+gaz:{nom:'Gaz de protection',enfant:'ISO 14175 : I = inertes (argon I1), M = mélanges oxydants argon + CO2 et/ou O2, C = CO2, R = réducteurs. Inerte pour TIG, MIG et aluminium ; actif pour le MAG des aciers.',astuce:'MIG = Inerte, MAG = Actif : la deuxième lettre suffit.',pourquoi:'Les classes de la norme sont des lettres et chiffres peu parlants, et MIG / MAG se ressemblent.',aider:'Lire ensemble l\'étiquette d\'une bouteille de l\'atelier et retrouver sa classe.',eviter:'Utiliser un gaz actif sur l\'aluminium ou en TIG.'},
+conso:{nom:'Électrodes, fils et tungstènes',enfant:'E 42 3 B : 42 = 420 MPa de limite d\'élasticité, 3 = 47 J à −30 °C, B = basique. Tungstène : vert = pur (alternatif), rouge = thorié (à éviter), gris = cérié, or = lanthané.',astuce:'Une électrode basique se stocke au sec et s\'étuve selon la notice.',pourquoi:'Les désignations sont codées et chaque champ a un sens précis ; on mélange facilement leur ordre.',aider:'Lire ensemble les étiquettes des paquets d\'électrodes et de fil de l\'atelier.',eviter:'Meuler un tungstène thorié sans aspiration.'},
+reglages:{nom:'Réglages',enfant:'En MAG, la vitesse de fil donne l\'intensité et la tension règle la longueur d\'arc. Trop fort = caniveaux, perçage ; trop faible = collage. TIG acier : électrode au négatif ; aluminium : courant alternatif.',astuce:'Changez un seul réglage à la fois et regardez le cordon.',pourquoi:'Intensité, tension et vitesse agissent ensemble ; sans méthode, on corrige le mauvais paramètre.',aider:'Faire souder 3 cordons en ne changeant qu\'un paramètre et comparer.',eviter:'Monter l\'intensité pour compenser une mauvaise préparation.'},
+metal:{nom:'Métallurgie',enfant:'La ZAT est chauffée sans fondre ; le préchauffage ralentit le refroidissement et limite la fissuration à froid ; le retrait du cordon cause les déformations.',astuce:'Plus c\'est épais et plus l\'acier est allié, plus le refroidissement est rapide et risqué.',pourquoi:'Ces phénomènes ne se voient pas pendant le soudage, ce qui les rend abstraits.',aider:'Montrer une pièce déformée et chercher ensemble l\'ordre de soudage qui l\'aurait évité.',eviter:'Refroidir une soudure d\'acier à l\'eau.'},
+defauts:{nom:'Défauts de soudure',enfant:'ISO 6520-1 : 100 fissures, 200 cavités (porosités), 300 inclusions, 400 manques de fusion / pénétration, 500 forme (caniveaux), 600 divers. Chaque défaut a des causes typiques.',astuce:'Pour chaque défaut, retenez une cause et un remède.',pourquoi:'Plusieurs défauts se ressemblent à l\'œil ; c\'est la cause qui les distingue.',aider:'Couper ou casser une soudure ratée et identifier ensemble les défauts.',eviter:'Meuler un défaut pour le cacher au lieu de le reprendre.'},
+controles:{nom:'Contrôles',enfant:'Visuel d\'abord ; ressuage = défauts débouchants (tous métaux non poreux) ; magnétoscopie = aciers magnétiques ; radiographie = défauts volumiques ; ultrasons = défauts plans ; pliage et macro = destructifs.',astuce:'Retenez à chaque fois ce que le contrôle voit et ce qu\'il ne voit pas.',pourquoi:'Chaque méthode a ses limites (matériau, orientation du défaut) ; on les confond facilement.',aider:'Faire un ressuage sur une pièce de l\'atelier, si le matériel est disponible.',eviter:'Proposer la magnétoscopie sur de l\'aluminium ou de l\'inox austénitique.'},
+securite:{nom:'Sécurité',enfant:'Fumées classées cancérogènes (CIRC groupe 1) : captage à la source d\'abord, puis ventilation, puis protection respiratoire. UV : écran adapté, peau couverte. Bouteilles : arrimées, acétylène debout, jamais de graisse sur l\'oxygène.',astuce:'Avant d\'amorcer : aspiration en marche, écran baissé, rien d\'inflammable autour.',pourquoi:'Les effets des fumées et des UV sont différés : on sous-estime le risque parce qu\'on ne le sent pas tout de suite.',aider:'Faire le tour du poste avec la liste : captage, EPI, extincteur, état des flexibles.',eviter:'Souder sans captage « pour quelques points ».'},
+plan:{nom:'Lecture de plan et calculs',enfant:'Acier 7,85 kg/dm³, aluminium 2,7 ; travaillez en dm pour obtenir des dm³ ; section d\'un cordon d\'angle = a² ; diagonales égales = équerre.',astuce:'Convertissez toutes les longueurs dans la même unité avant de calculer.',pourquoi:'La plupart des erreurs de calcul sont des erreurs d\'unité (mm, cm, dm, m).',aider:'Calculer ensemble la masse réelle d\'une pièce de l\'atelier, puis la peser.',eviter:'Mélanger les millimètres et les mètres dans un même calcul.'}
+}};window.RPARENT.sources=sourcesHtml();</script>
+<!--RECOMP-DEBUT : seance + recompense mini-jeu (1 min de jeu pour 15 min de travail, au prorata) -->
+<style>
+.rc-pill{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));z-index:9000;display:flex;align-items:center;gap:8px;padding:5px 14px 5px 5px;border-radius:999px;background:#1d2140;color:#fff;font:700 14px/1.15 system-ui,-apple-system,"Segoe UI",sans-serif;border:2px solid #fff;box-shadow:0 4px 14px rgb(0 0 0/.28);cursor:pointer;min-height:50px;text-align:left}
+.rc-pill:focus-visible,.rc-btn:focus-visible,.rc-col:focus-visible,.rc-in:focus-visible{outline:3px solid #ffb000;outline-offset:2px}
+.rc-av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:900 17px system-ui,sans-serif;color:#fff;flex:none;position:relative}
+.rc-av svg{position:absolute;inset:-3px;width:44px;height:44px;transform:rotate(-90deg)}
+.rc-pill small{display:block;font-weight:600;opacity:.85;font-size:12px}
+.rc-pill.gagne{background:#0d7a43}
+.rc-ov *,.rc-game *,.rc-pill *{box-sizing:border-box}
+.rc-ov{position:fixed;inset:0;z-index:9500;background:rgb(10 12 30/.72);display:grid;place-items:center;padding:16px;overflow:auto}
+.rc-box{background:#fff;color:#161a33;border-radius:22px;padding:22px clamp(16px,4vw,26px);max-width:460px;width:100%;font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 10px 40px rgb(0 0 0/.35)}
+.rc-box h2{font:900 clamp(24px,6vw,30px)/1.1 system-ui,sans-serif;margin:0 0 8px;color:#161a33}
+.rc-box h3{font:800 16px system-ui,sans-serif;margin:16px 0 6px;color:#161a33}
+.rc-box p{margin:6px 0}
+.rc-big{font:900 44px/1 system-ui,sans-serif;color:#0d7a43;margin:10px 0}
+.rc-btn{min-height:48px;padding:10px 18px;border-radius:14px;border:2px solid #c9cfe6;background:#eef1fb;color:#161a33;font:800 16px system-ui,sans-serif;cursor:pointer}
+.rc-btn.go{background:#ff5a36;border-color:#ff5a36;color:#fff}
+.rc-btn[disabled]{opacity:.45;cursor:default}
+.rc-btn[aria-pressed=true]{background:#161a33;border-color:#161a33;color:#fff}
+.rc-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.rc-cols{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.rc-col{width:44px;height:44px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #c9cfe6;cursor:pointer}
+.rc-col[aria-pressed=true]{box-shadow:0 0 0 3px #161a33}
+.rc-in{font:700 18px system-ui,sans-serif;padding:10px 12px;border-radius:12px;border:2px solid #c9cfe6;width:100%;min-height:48px;color:#161a33;background:#fff}
+.rc-bar{height:12px;border-radius:6px;background:#e3e7f4;overflow:hidden;margin:6px 0}.rc-bar i{display:block;height:100%;background:#0d7a43}
+.rc-note{font-size:14px;color:#4b5175}
+.rc-fun{background:#fff4d6;border-radius:14px;padding:10px 12px;margin-top:12px;font-weight:600}
+.rc-game{position:fixed;inset:0;z-index:9800;background:#0d1030;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px;touch-action:none;user-select:none;-webkit-user-select:none;font-family:system-ui,sans-serif}
+.rc-hud{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#fff;font:800 18px system-ui,sans-serif}
+.rc-hud b{font-size:24px;color:#ffd23f}
+.rc-game canvas{border-radius:16px;touch-action:none;display:block}
+.rc-game p{color:#c9cfee;margin:0;font:600 14px system-ui,sans-serif;text-align:center;max-width:420px}
+.rc-game .rc-btn{min-height:40px;padding:6px 12px;font-size:14px}
+@media print{.rc-pill,.rc-ov,.rc-game{display:none!important}}
+.rp-box{max-width:720px}
+.rp-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.rp-tiles div{background:#f3f6ff;border-radius:12px;padding:8px 10px}.rp-tiles b{display:block;font:900 22px/1.1 system-ui,sans-serif;color:#191919}.rp-tiles span{font-size:12px;color:#666}
+.rp-carte{border:1px solid #e6e8ef;border-radius:14px;padding:4px 12px 10px;margin:10px 0}
+.rp-carte h3{margin-top:10px}
+.rp-svg{width:100%;height:auto;display:block;margin-top:4px}
+.rp-ax{font:11px system-ui,sans-serif;fill:#666}.rp-val{font:700 12px system-ui,sans-serif;fill:#191919}
+.rp-cons{background:#f6f7fb;border-radius:10px;padding:8px 10px;font-size:15px}
+.rp-err li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #eef0f5;padding:3px 0;list-style:none}.rp-err{padding-left:0}
+.rp-up{color:#b42318;font-weight:800}.rp-down{color:#137a3f;font-weight:800}
+.rp-tab2{border-collapse:collapse;width:100%;font-size:14px}.rp-tab2 td,.rp-tab2 th{border-bottom:1px solid #eef0f5;padding:3px 6px;text-align:right}.rp-tab2 td:first-child,.rp-tab2 th:first-child{text-align:left}
+.rp-idees{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.rp-idee{border:1px solid #e6e8ef;border-radius:14px;padding:8px 12px}.rp-idee h3{margin:6px 0 2px}.rp-idee p{font-size:14px}
+.rp-mini{width:100%;height:auto;max-height:80px;display:block}
+.rp-box #rp-tabs .rc-btn{min-height:40px;padding:6px 12px;font-size:14px}
+.rp-pq{margin-top:8px;padding:8px 12px;border-radius:12px;background:#eef3ff;color:#1d2a55;font:500 15px/1.45 system-ui,sans-serif;text-align:left;display:block}
+.rp-bilan{background:#f3f6ff;border-radius:14px;padding:8px 12px;margin-top:12px;font-size:15px}
+.rp-ens{border:2px dashed #e0a000;border-radius:14px;padding:2px 12px 8px;margin-top:12px}
+.rp-ens h3{margin-top:10px}
+.rp-rap{background:#fff4d6;border-radius:12px;padding:8px 12px;margin-top:12px!important;font-size:15px}
+.rp-lien{background:none;border:0;padding:0;font:inherit;font-weight:800;text-decoration:underline;color:#1d2a55;cursor:pointer}
+.rp-tab{position:fixed;left:max(12px,env(safe-area-inset-left,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));z-index:9000;min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid #1d2140;background:#fff;color:#1d2140;font:800 14px system-ui,sans-serif;box-shadow:0 4px 14px rgb(0 0 0/.18);cursor:pointer}
+.rp-tab.du::after{content:"";position:absolute;top:-2px;right:-2px;width:12px;height:12px;border-radius:50%;background:#e5484d;border:2px solid #fff}
+.rp-tab:focus-visible,.rp-lien:focus-visible{outline:3px solid #ffb000;outline-offset:2px}
+.rp-f{border:1px solid #dfe3f2;border-radius:12px;padding:6px 12px;margin:8px 0}.rp-f summary{cursor:pointer;min-height:34px;padding-top:4px}
+.rp-f p{font-size:15px}
+.rp-n{color:#b42318;font-weight:700;font-size:14px;white-space:nowrap}
+.rp-ul{margin:4px 0;padding-left:20px}.rp-ul li{margin:4px 0}
+.rp-avert{background:#fff4d6;border-radius:10px;padding:6px 10px;font-weight:700;font-size:14px}
+.rp-toast{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:9400;width:min(520px,calc(100vw - 24px));box-sizing:border-box;background:#fff;color:#161a33;border-radius:14px;padding:10px 14px;box-shadow:0 8px 28px rgb(0 0 0/.3);font:15px/1.45 system-ui,sans-serif;border-left:6px solid #5b5bd6;cursor:pointer}
+.rp-toast[hidden]{display:none}
+@media print{.rp-tab,.rp-toast{display:none!important}}
+</style>
+<script>
+{
+/* Reglages de la page (window.RECOMP avant ce bloc) :
+   app = nom court (cle de sauvegarde), profils = choisir un pseudo (true) ou profil unique (false),
+   minutes = duree de seance proposee, ratio = secondes de travail pour 1 seconde de jeu (15 : 1 min pour 15 min),
+   max = reserve maximale de jeu en secondes, fin = phrases droles affichees en fin de seance,
+   pause = fonction qui renvoie true quand le temps ne doit pas compter (ex. onglet parent),
+   adulte = vouvoiement, jeuOptionnel = bouton pour desactiver le mini-jeu (par profil), exemple = exemples de surnoms. */
+const C=Object.assign({app:'app',profils:true,minutes:15,ratio:15,max:600,fin:[],jeuOptionnel:false,exemple:'ex. Fusée, Tigre, Ninja'},window.RECOMP||{});
+const K='recomp-v1-'+C.app;
+const COULS=['#e5484d','#f76b15','#c99400','#30a46c','#0090ff','#8e4ec6','#d6409f','#5b5bd6'];
+const auj=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mmss=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+let D=null;try{D=JSON.parse(localStorage.getItem(K))}catch(e){}
+if(!D||!Array.isArray(D.p))D={p:[],a:null,obj:C.minutes};
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}};
+const nouveau=(n,c)=>({id:'p'+Date.now().toString(36),n,c,banque:0,jour:auj(),trav:0,seance:0,fini:0,best:{}});
+const prof=()=>D.p.find(x=>x.id===D.a)||null;
+window.RC_COUL=()=>{const p=prof();return p?p.c:null};
+window.RC_PROFIL=()=>{const p=prof();return p?p.id:null};
+/* adulte : vouvoiement et ton sobre */
+const VOUS=[["Tu as travaillé","Vous avez travaillé"],["Choisis un surnom (un pseudo, pas ton vrai nom)","Choisissez un surnom (pas votre vrai nom)"],["C'est moi !","Valider"],["Jouer à mon mini-jeu","Jouer au mini-jeu"],["Ton mini-jeu non joué","Le mini-jeu non joué"],["t'attend","vous attend"],["quand tu travailles","quand vous travaillez"],["Il te reste","Il vous reste"],["Bravo, séance terminée !","Séance terminée"],["À demain !","À demain"],["C'est fini pour aujourd'hui","Terminer pour aujourd'hui"],["Touche ici","Cliquez ici"],["J'ai fini pour aujourd'hui","Terminer pour aujourd'hui"],["Encore une séance","Une autre séance"]];
+const T=h=>C.adulte?VOUS.reduce((a,[x,y])=>a.split(x).join(y),h):h;
+const sansJeu=p=>!!(C.jeuOptionnel&&p&&p.off);
+function verif(){
+ if(!C.profils&&!D.p.length){D.p.push(nouveau('Moi',COULS[4]));D.a=D.p[0].id;save()}
+ const p=prof();if(p&&p.jour!==auj()){p.jour=auj();p.trav=0;p.seance=0;p.fini=0;save()}
+ return p}
+let last=Date.now(),jeu=null,ouvert=null,repos=false;
+['pointerdown','keydown','input','wheel'].forEach(t=>addEventListener(t,()=>{last=Date.now()},{capture:true,passive:true}));
+
+const pill=document.createElement('button');pill.type='button';pill.className='rc-pill';pill.setAttribute('aria-label','Ma séance et mon mini-jeu');
+document.body.append(pill);pill.onclick=()=>panneau();
+function majPill(){const p=prof();
+ if(!p){pill.innerHTML=T(`<span class="rc-av" style="background:#5b5bd6">?</span><span>Qui travaille ?<small>Touche ici</small></span>`);return}
+ const f=Math.min(1,p.seance/(D.obj*60)),r=19,L=2*Math.PI*r;
+ pill.classList.toggle('gagne',!sansJeu(p)&&p.banque>=10);
+ pill.innerHTML=`<span class="rc-av" style="background:${p.c}"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="${r}" fill="none" stroke="rgb(255 255 255/.25)" stroke-width="3"/><circle cx="22" cy="22" r="${r}" fill="none" stroke="#ffd23f" stroke-width="3" stroke-linecap="round" stroke-dasharray="${L*f} ${L}"/></svg>${esc(p.n.slice(0,1).toUpperCase())}</span><span>Séance ${Math.floor(p.seance/60)} / ${D.obj} min<small>${sansJeu(p)?'Mini-jeu désactivé':'Mini-jeu gagné : '+mmss(p.banque)}</small></span>`}
+
+setInterval(()=>{const p=verif();
+ let pause=false;try{pause=!!(C.pause&&C.pause())}catch(e){}
+ if(p&&!pause&&!jeu&&!ouvert&&!repos&&!document.hidden&&Date.now()-last<60000){
+  p.trav++;p.seance++;if(!sansJeu(p))p.banque=Math.min(C.max,p.banque+1/C.ratio);
+  if(window.RP_SEC)RP_SEC();
+  if(!p.fini&&p.seance>=D.obj*60){p.fini=1;save();finSeance()}
+  else if(p.seance%5===0)save()}
+ majPill()},1000);
+
+function fenetre(html,bloque){fermer();const o=document.createElement('div');o.className='rc-ov';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
+ o.innerHTML=`<div class="rc-box">${T(WT(html))}</div>`;document.body.append(o);ouvert=o;
+ if(!bloque)o.addEventListener('click',e=>{if(e.target===o)fermer()});
+ const b=o.querySelector('button,input');if(b)try{b.focus({preventScroll:true})}catch(e){}
+ return o}
+function fermer(){if(ouvert){ouvert.remove();ouvert=null}majPill()}
+
+function panneau(){const p=verif();
+ if(!p)return choisirProfil();
+ const o=fenetre(`<h2>${esc(p.n)}</h2>
+  <p>Séance : <b>${Math.floor(p.seance/60)} min</b> sur ${D.obj} min · aujourd'hui : ${Math.floor(p.trav/60)} min de travail</p>
+  <div class="rc-bar"><i style="width:${Math.min(100,p.seance/(D.obj*60)*100)}%"></i></div>
+  ${sansJeu(p)?'<p class="rc-note">Le temps compte seulement quand vous travaillez sur la page.</p>':`<p class="rc-note">${D.obj} min de travail = ${mmss(D.obj*60/C.ratio)} de mini-jeu. Le temps compte seulement quand tu travailles sur la page.</p>
+  <div class="rc-big">${mmss(p.banque)}</div><p>de mini-jeu gagné</p>`}
+  <div class="rc-row">${sansJeu(p)?'':`<button class="rc-btn go" id="rc-jouer" ${p.banque<10?'disabled':''}>Jouer maintenant</button>`}<button class="rc-btn" id="rc-fin">Finir la séance</button><button class="rc-btn" id="rc-x">Retour au travail</button></div>
+  <h3>Durée d'une séance</h3><div class="rc-row" id="rc-durees">${[10,15,20,30].map(m=>`<button class="rc-btn" data-m="${m}" aria-pressed="${m===D.obj}">${m} min</button>`).join('')}</div>
+  ${C.jeuOptionnel?`<h3>Mini-jeu de récompense</h3><div class="rc-row"><button class="rc-btn" id="rc-off" aria-pressed="${!p.off}">${p.off?'Désactivé : l\'activer':'Activé : le désactiver'}</button></div>`:''}
+  ${CP?`<h3>Parent</h3><div class="rc-row"><button class="rc-btn" id="rc-par">Espace parent</button></div>`:''}
+  ${C.profils?`<h3>Profil</h3><div class="rc-row"><button class="rc-btn" id="rc-chg">Changer de profil</button></div>`:''}${CP?'':svHtml()}`);
+ const bj=o.querySelector('#rc-jouer');if(bj)bj.onclick=jouer;
+ const bo=o.querySelector('#rc-off');if(bo)bo.onclick=()=>{p.off=!p.off;save();panneau()};
+ o.querySelector('#rc-x').onclick=fermer;
+ o.querySelector('#rc-fin').onclick=()=>{p.fini=1;save();finSeance(true)};
+ o.querySelector('#rc-durees').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;D.obj=+b.dataset.m;save();panneau()};
+ const c=o.querySelector('#rc-chg');if(c)c.onclick=choisirProfil;
+ const pa=o.querySelector('#rc-par');if(pa)pa.onclick=()=>espaceParent();
+ if(!CP)svBind(o);
+}
+
+function choisirProfil(){let coul=COULS[(D.p.length*3)%COULS.length];
+ const o=fenetre(`<h2>Qui travaille ?</h2>
+  ${D.p.length?`<div class="rc-row">${D.p.map(x=>`<button class="rc-btn" data-p="${x.id}" aria-pressed="${x.id===D.a}"><span class="rc-av" style="display:inline-grid;width:26px;height:26px;font-size:13px;vertical-align:middle;margin-right:6px;background:${x.c}">${esc(x.n.slice(0,1).toUpperCase())}</span>${esc(x.n)}</button>`).join('')}</div><h3>Nouveau profil</h3>`:''}
+  <label for="rc-n" class="rc-note">Choisis un surnom (un pseudo, pas ton vrai nom)</label>
+  <input class="rc-in" id="rc-n" maxlength="12" autocomplete="off" placeholder="${esc(C.exemple)}">
+  <div class="rc-cols" id="rc-cols">${COULS.map(c=>`<button class="rc-col" data-c="${c}" style="background:${c}" aria-label="Couleur" aria-pressed="${c===coul}"></button>`).join('')}</div>
+  <div class="rc-row"><button class="rc-btn go" id="rc-ok">C'est moi !</button>${prof()?'<button class="rc-btn" id="rc-x">Annuler</button>':''}</div>`,!prof());
+ o.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{D.a=b.dataset.p;save();fermer()});
+ o.querySelector('#rc-cols').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;coul=b.dataset.c;o.querySelectorAll('.rc-col').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+ const ok=()=>{const n=o.querySelector('#rc-n').value.trim().replace(/\s+/g,' ');if(!n){o.querySelector('#rc-n').focus();return}
+  const p=nouveau(n,coul);D.p.push(p);D.a=p.id;save();fermer()};
+ o.querySelector('#rc-ok').onclick=ok;o.querySelector('#rc-n').onkeydown=e=>{if(e.key==='Enter')ok()};
+ const x=o.querySelector('#rc-x');if(x)x.onclick=fermer;
+}
+
+function finSeance(avant){const p=prof();if(!p)return;
+ const fun=C.fin.length?C.fin[Math.floor(Math.random()*C.fin.length)]:'';
+ const o=fenetre(`<h2>${avant?'Séance terminée':'Bravo, séance terminée !'}</h2>
+  <p>Tu as travaillé <b>${Math.floor(p.seance/60)} min</b> (aujourd'hui : ${Math.floor(p.trav/60)} min).</p>
+  ${sansJeu(p)?'':`<div class="rc-big">${mmss(p.banque)}</div><p>de mini-jeu à jouer</p>`}
+  ${fun?`<div class="rc-fun">${fun}</div>`:''}
+  ${bilanP()}
+  <div class="rc-row">${sansJeu(p)?'':`<button class="rc-btn go" id="rc-jouer" ${p.banque<10?'disabled':''}>Jouer à mon mini-jeu</button>`}<button class="rc-btn${sansJeu(p)?' go':''}" id="rc-stop">J'ai fini pour aujourd'hui</button><button class="rc-btn" id="rc-encore">Encore une séance</button></div>`,true);
+ {const b=o.querySelector('#rc-jouer');if(b)b.onclick=jouer}
+ o.querySelector('#rc-encore').onclick=()=>{p.seance=0;p.fini=0;save();fermer()};
+ o.querySelector('#rc-stop').onclick=finJour;
+ bilanBind(o);
+}
+function finJour(){const p=prof();repos=true;
+ const o=fenetre(`<h2>À demain !</h2><p>Tu as travaillé <b>${Math.floor((p?p.trav:0)/60)} min</b> aujourd'hui. ${sansJeu(p)||!p||p.banque<10?'':`Ton mini-jeu non joué (${mmss(p?p.banque:0)}) t'attend pour la prochaine fois.`}</p>
+  <div class="rc-row"><button class="rc-btn" id="rc-rep">Reprendre une séance</button></div>`,true);
+ o.querySelector('#rc-rep').onclick=()=>{repos=false;if(p){p.seance=0;p.fini=0;save()}fermer()};
+}
+
+/* ---------- Mini-jeux : W x H logiques, touches + toucher ---------- */
+const W=360,H=540;
+const R=(a,b)=>a+Math.random()*(b-a);
+function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+const JEUX=[
+ {id:'voiture',nom:'La petite voiture',aide:'Évite les obstacles : flèches gauche / droite, ou touche à gauche / à droite de la route.',
+  init(){return {l:1,x:180,obs:[],t:0,sp:0.9,v:230,dash:0,score:0,inv:0}},
+  tap(s,x){s.l=Math.max(0,Math.min(2,s.l+(x<W/2?-1:1)))},
+  key(s,k){if(k==='g')s.l=Math.max(0,s.l-1);if(k==='d')s.l=Math.min(2,s.l+1)},
+  step(s,dt,T){s.v=Math.min(470,230+T*5);s.dash=(s.dash+s.v*dt)%60;s.x+=(70+s.l*110-s.x)*Math.min(1,dt*14);s.inv=Math.max(0,s.inv-dt);
+   s.t-=dt;if(s.t<=0){const l=Math.floor(Math.random()*3);s.obs.push({l,y:-40,k:Math.floor(Math.random()*3)});if(Math.random()<.25&&T>20)s.obs.push({l:(l+1+Math.floor(Math.random()*2))%3,y:-40,k:0});s.t=Math.max(.45,1.1-T*.012)*R(.8,1.2)}
+   for(const o of s.obs){o.y+=s.v*dt;const ox=70+o.l*110;if(!o.p&&o.y>470){o.p=1;s.score++}
+    if(!o.h&&s.inv<=0&&Math.abs(ox-s.x)<40&&o.y>420&&o.y<510){o.h=1;s.inv=1.2;s.score=Math.max(0,s.score-2)}}
+   s.obs=s.obs.filter(o=>o.y<H+50)},
+  draw(g,s){g.fillStyle='#3fae4f';g.fillRect(0,0,W,H);g.fillStyle='#4b4f5c';g.fillRect(14,0,W-28,H);
+   g.fillStyle='#fff';for(let i=1;i<3;i++)for(let y=-60+s.dash;y<H;y+=60)g.fillRect(14+i*110.6-3,y,6,30);
+   g.fillStyle='#2f8a3d';for(let y=-60+s.dash;y<H;y+=60){g.beginPath();g.arc(6,y+10,8,0,7);g.arc(W-6,y+40,8,0,7);g.fill()}
+   for(const o of s.obs){const x=70+o.l*110;
+    if(o.k===0){g.fillStyle='#ff7a1a';g.beginPath();g.moveTo(x,o.y-26);g.lineTo(x+20,o.y+20);g.lineTo(x-20,o.y+20);g.fill();g.fillStyle='#fff';g.fillRect(x-11,o.y-2,22,6)}
+    else if(o.k===1){g.fillStyle='#8d8f99';g.beginPath();g.ellipse(x,o.y,26,20,0,0,7);g.fill();g.fillStyle='#a9abb4';g.beginPath();g.ellipse(x-6,o.y-6,10,7,0,0,7);g.fill()}
+    else{g.fillStyle='#5d3b1e';rr(g,x-30,o.y-12,60,24,6);g.fill();g.fillStyle='#ffd23f';g.fillRect(x-24,o.y-4,10,8);g.fillRect(x+14,o.y-4,10,8)}}
+   if(s.inv>0&&Math.floor(s.inv*10)%2)return;
+   const x=s.x,y=470;g.fillStyle='#111';[[-24,-24],[16,-24],[-24,14],[16,14]].forEach(([a,b])=>{rr(g,x+a,y+b,8,16,3);g.fill()});
+   g.fillStyle='#e5484d';rr(g,x-20,y-34,40,66,12);g.fill();g.fillStyle='#bfe3ff';rr(g,x-14,y-22,28,14,4);g.fill();rr(g,x-14,y+12,28,10,4);g.fill();g.fillStyle='#ffd23f';g.fillRect(x-14,y-34,8,4);g.fillRect(x+6,y-34,8,4)}},
+ {id:'monstre',nom:'Le petit monstre sauteur',aide:'Saute par-dessus les obstacles : espace ou flèche du haut, ou touche l\'écran.',
+  init(){return {y:0,vy:0,obs:[],t:1,score:0,inv:0,cl:[R(0,W),R(0,W),R(0,W)],bl:0}},
+  tap(s){if(s.y>=0){s.vy=-640;s.y=-0.01}},key(s,k){if(k==='h')this.tap(s)},
+  step(s,dt,T){const v=Math.min(430,230+T*4.5);s.inv=Math.max(0,s.inv-dt);s.bl=(s.bl+dt)%4;
+   if(s.y<0){s.vy+=1800*dt;s.y+=s.vy*dt;if(s.y>=0){s.y=0;s.vy=0}}
+   s.cl=s.cl.map((c,i)=>{c-=v*dt*.2*(i+1)/2;return c<-80?W+60:c});
+   s.t-=dt;if(s.t<=0){const h=R(26,52),w=R(22,40);s.obs.push({x:W+20,w,h,k:Math.random()<.5});s.t=R(.85,1.7)*Math.max(.65,1-T*.006)}
+   for(const o of s.obs){o.x-=v*dt;if(!o.p&&o.x+o.w<70){o.p=1;s.score++}
+    const my=400+s.y;if(!o.h&&s.inv<=0&&o.x<92&&o.x+o.w>50&&my>430-o.h){o.h=1;s.inv=1.2;s.score=Math.max(0,s.score-2)}}
+   s.obs=s.obs.filter(o=>o.x>-60)},
+  draw(g,s){const sk=g.createLinearGradient(0,0,0,H);sk.addColorStop(0,'#7cc6ff');sk.addColorStop(1,'#d9f0ff');g.fillStyle=sk;g.fillRect(0,0,W,H);
+   g.fillStyle='#fff';s.cl.forEach((c,i)=>{const y=60+i*55;g.beginPath();g.arc(c,y,18,0,7);g.arc(c+20,y-8,22,0,7);g.arc(c+42,y,16,0,7);g.fill()});
+   g.fillStyle='#8fd18a';g.beginPath();g.ellipse(80,440,160,70,0,Math.PI,0);g.ellipse(300,440,140,90,0,Math.PI,0);g.fill();
+   g.fillStyle='#5aa844';g.fillRect(0,430,W,H-430);g.fillStyle='#7a5230';g.fillRect(0,460,W,H-460);
+   for(const o of s.obs){if(o.k){g.fillStyle='#2e8b57';rr(g,o.x,430-o.h,o.w,o.h,8);g.fill();g.fillStyle='#246b44';g.fillRect(o.x+o.w/2-2,430-o.h+6,4,o.h-10)}
+    else{g.fillStyle='#8d8f99';g.beginPath();g.moveTo(o.x,430);g.lineTo(o.x+o.w*.3,430-o.h);g.lineTo(o.x+o.w*.75,430-o.h*.8);g.lineTo(o.x+o.w,430);g.fill()}}
+   if(s.inv>0&&Math.floor(s.inv*10)%2)return;
+   const x=70,y=410+s.y;g.fillStyle='#8e4ec6';g.beginPath();g.ellipse(x,y,24,22,0,0,7);g.fill();
+   g.fillStyle='#6d34a3';g.beginPath();g.moveTo(x-16,y-16);g.lineTo(x-10,y-34);g.lineTo(x-4,y-20);g.moveTo(x+4,y-20);g.lineTo(x+12,y-34);g.lineTo(x+16,y-14);g.fill();
+   g.fillRect(x-16,y+16,10,10);g.fillRect(x+6,y+16,10,10);
+   g.fillStyle='#fff';const ey=s.bl<.15?2:7;g.beginPath();g.ellipse(x-8,y-4,7,ey,0,0,7);g.ellipse(x+10,y-4,7,ey,0,0,7);g.fill();
+   g.fillStyle='#111';if(ey>2){g.beginPath();g.arc(x-6,y-3,3,0,7);g.arc(x+12,y-3,3,0,7);g.fill()}
+   g.strokeStyle='#111';g.lineWidth=2;g.beginPath();g.arc(x+2,y+6,7,.2,Math.PI-.2);g.stroke()}},
+ {id:'etoiles',nom:'Attrape-étoiles',aide:'Attrape les étoiles, évite les nuages d\'orage : flèches gauche / droite, ou fais glisser ton doigt.',
+  init(){return {x:180,tx:180,it:[],t:0,score:0,inv:0,mv:0}},
+  tap(s,x){s.tx=x},drag(s,x){s.tx=x},key(s,k){s.mv=k==='g'?-1:k==='d'?1:0},keyup(s){s.mv=0},
+  step(s,dt,T){if(s.mv)s.tx=Math.max(30,Math.min(W-30,s.x+s.mv*60));s.x+=(Math.max(30,Math.min(W-30,s.tx))-s.x)*Math.min(1,dt*12);s.inv=Math.max(0,s.inv-dt);
+   s.t-=dt;if(s.t<=0){s.it.push({x:R(25,W-25),y:-20,b:Math.random()<Math.min(.35,.12+T*.004),v:R(150,220)+T*3,a:R(0,6)});s.t=R(.35,.75)}
+   for(const o of s.it){o.y+=o.v*dt;o.a+=dt*3;if(!o.d&&o.y>440&&o.y<490&&Math.abs(o.x-s.x)<38){o.d=1;if(o.b){if(s.inv<=0){s.inv=1;s.score=Math.max(0,s.score-2)}}else s.score++}}
+   s.it=s.it.filter(o=>o.y<H+30&&!o.d)},
+  draw(g,s){const sk=g.createLinearGradient(0,0,0,H);sk.addColorStop(0,'#0b1546');sk.addColorStop(1,'#3a2a7a');g.fillStyle=sk;g.fillRect(0,0,W,H);
+   g.fillStyle='rgba(255,255,255,.6)';for(let i=0;i<30;i++){g.fillRect((i*97)%W,(i*53)%440,2,2)}
+   for(const o of s.it){if(o.b){g.fillStyle='#6b7088';g.beginPath();g.arc(o.x-10,o.y,12,0,7);g.arc(o.x+6,o.y-6,14,0,7);g.arc(o.x+16,o.y+2,10,0,7);g.fill();g.fillStyle='#ffd23f';g.beginPath();g.moveTo(o.x,o.y+8);g.lineTo(o.x-6,o.y+22);g.lineTo(o.x+1,o.y+20);g.lineTo(o.x-3,o.y+32);g.lineTo(o.x+8,o.y+16);g.lineTo(o.x+2,o.y+17);g.fill()}
+    else{g.save();g.translate(o.x,o.y);g.rotate(o.a);g.fillStyle='#ffd23f';g.beginPath();for(let i=0;i<10;i++){const r=i%2?7:16,a=i*Math.PI/5;g.lineTo(Math.sin(a)*r,-Math.cos(a)*r)}g.fill();g.restore()}}
+   g.fillStyle='#2b2160';g.fillRect(0,500,W,40);
+   if(s.inv>0&&Math.floor(s.inv*10)%2)return;
+   const x=s.x;g.fillStyle='#f76b15';rr(g,x-36,462,72,30,10);g.fill();g.fillStyle='#ffb27a';g.fillRect(x-36,462,72,8);
+   g.fillStyle='#fff';g.beginPath();g.arc(x-12,480,5,0,7);g.arc(x+12,480,5,0,7);g.fill();g.fillStyle='#111';g.beginPath();g.arc(x-12,481,2.5,0,7);g.arc(x+12,481,2.5,0,7);g.fill()}}
+];
+
+function jouer(){const p=prof();if(!p||p.banque<10)return;fermer();try{document.activeElement&&document.activeElement.blur()}catch(e){}
+ const dern=p.dernier;const choix=JEUX.filter(j=>j.id!==dern);const J=choix[Math.floor(Math.random()*choix.length)];p.dernier=J.id;save();
+ const o=document.createElement('div');o.className='rc-game';o.setAttribute('role','dialog');o.setAttribute('aria-label','Mini-jeu');
+ o.innerHTML=`<div class="rc-hud" style="width:100%;max-width:420px"><span>${J.nom}</span><span>Temps <b id="rc-t"></b></span><span>Score <b id="rc-s">0</b></span></div><canvas id="rc-c"></canvas><p>${J.aide}</p><button class="rc-btn" id="rc-gard">Arrêter et garder le reste</button>`;
+ document.body.append(o);
+ const cv=o.querySelector('#rc-c'),g=cv.getContext('2d'),dpr=Math.min(2,window.devicePixelRatio||1);
+ cv.width=W*dpr;cv.height=H*dpr;
+ const taille=()=>{const k=Math.max(.4,Math.min((innerWidth-16)/W,(innerHeight-130)/H));cv.style.width=W*k+'px';cv.style.height=H*k+'px'};taille();addEventListener('resize',taille);
+ const s=J.init();let T=0,prev=performance.now(),fini=false,raf=0;
+ jeu={J,s};
+ const lx=e=>{const r=cv.getBoundingClientRect();return (e.clientX-r.left)/r.width*W};
+ let bas=false;
+ cv.addEventListener('pointerdown',e=>{e.preventDefault();bas=true;if(!fini)J.tap(s,lx(e))});
+ cv.addEventListener('pointermove',e=>{if(bas&&J.drag&&!fini)J.drag(s,lx(e))});
+ addEventListener('pointerup',()=>{bas=false});
+ const kd=e=>{const k={ArrowLeft:'g',a:'g',q:'g',ArrowRight:'d',d:'d',ArrowUp:'h',' ':'h',w:'h',z:'h'}[e.key];if(k&&!fini){e.preventDefault();J.key(s,k)}};
+ const ku=e=>{if(J.keyup)J.keyup(s)};
+ addEventListener('keydown',kd);addEventListener('keyup',ku);
+ const stop=(fin)=>{if(fini)return;fini=true;cancelAnimationFrame(raf);removeEventListener('keydown',kd);removeEventListener('keyup',ku);removeEventListener('resize',taille);
+  const best=Math.max(p.best[J.id]||0,s.score),rec=s.score>(p.best[J.id]||0)&&s.score>0;p.best[J.id]=best;save();
+  o.remove();jeu=null;last=Date.now();
+  const f=fenetre(`<h2>${fin?'Temps écoulé !':'Mini-jeu en pause'}</h2><p>${J.nom} : <b>${s.score}</b> point${s.score>1?'s':''}${rec?' : nouveau record !':` (record ${best})`}</p>
+   ${p.fini?`<p>La séance du jour est faite (${D.obj} min). Le mieux : s'arrêter là et revenir demain, la mémoire travaille entre les séances.</p>`:fin?`<p>Retour au travail. Encore ${D.obj} min de travail pour gagner ${mmss(D.obj*60/C.ratio)} de jeu.</p>`:`<p>Il te reste ${mmss(p.banque)} de jeu pour plus tard.</p>`}
+   <div class="rc-row">${p.fini?`<button class="rc-btn go" id="rc-dem">C'est fini pour aujourd'hui</button><button class="rc-btn" id="rc-x">Encore une séance</button>`:`<button class="rc-btn go" id="rc-x">Retour au travail</button>`}</div>`,true);
+  f.querySelector('#rc-x').onclick=()=>{if(p.fini&&p.seance>=D.obj*60){p.seance=0;p.fini=0;save()}fermer()};
+  {const d=f.querySelector('#rc-dem');if(d)d.onclick=finJour}
+ };
+ o.querySelector('#rc-gard').onclick=()=>stop(false);
+ const tT=o.querySelector('#rc-t'),tS=o.querySelector('#rc-s');
+ const boucle=now=>{const dt=Math.min(.05,(now-prev)/1000);prev=now;
+  if(!document.hidden){T+=dt;p.banque=Math.max(0,p.banque-dt);J.step(s,dt,T)}
+  g.setTransform(dpr,0,0,dpr,0,0);J.draw(g,s);
+  tT.textContent=mmss(Math.ceil(p.banque));tS.textContent=s.score;
+  if(p.banque<=0){p.banque=0;save();stop(true);return}
+  raf=requestAnimationFrame(boucle)};
+ raf=requestAnimationFrame(boucle);
+}
+
+/* ---------- Espace parent (v. 12-12) : pourquoi l'erreur, bilan de fin de seance, moment ensemble, veille education ----------
+   Reglages de la page (window.RPARENT avant ce bloc) : app, types {id:{nom,enfant,astuce,ensemble,pourquoi,aider,eviter}},
+   defaut = type utilise si l'appli ne sait pas classer, moments = activites a deux, astuces = astuces generales.
+   L'appli appelle RP.juste(), RP.explique(type, exemple) (renvoie le html « Pourquoi ? »), RP.remarque(type), RP.toast(html). */
+const CP=window.RPARENT||null;
+const KP='rparent-v1-'+C.app;
+let BP={};try{BP=JSON.parse(localStorage.getItem(KP))||{}}catch(e){BP={}}
+const saveP=()=>{try{localStorage.setItem(KP,JSON.stringify(BP))}catch(e){}};
+const PP=()=>{const id=(prof()||{}).id||'invite';return BP[id]||(BP[id]={e:{},s:{e:{},ok:0,n:0},ok:0,n:0,vu:'',ens:[],debut:auj()})};
+const hj=p=>{p.h=p.h||{};const d=auj();return p.h[d]||(p.h[d]={sec:0,ok:0,n:0,s:0})};
+const ecart=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
+const TYP=CP?CP.types:{};
+const hasardP=a=>a[Math.floor(Math.random()*a.length)];
+const n30=e=>Object.values(e.j||{}).reduce((a,b)=>a+b,0);
+const semaine=p=>p.ens.filter(d=>ecart(d,auj())<7).length;
+const rappelDu=p=>p.n>0&&(!p.vu||ecart(p.vu,auj())>=7);
+function noteErr(t,ex,faute){const p=PP(),e=p.e[t]||(p.e[t]={j:{},ex:[]}),d=auj();e.j[d]=(e.j[d]||0)+1;
+ for(const k in e.j)if(ecart(k,d)>30)delete e.j[k];
+ if(ex){const x=String(ex).replace(/\s+/g,' ').trim().slice(0,90);e.ex=[x,...e.ex.filter(y=>y!==x)].slice(0,3)}
+ p.s.e[t]=(p.s.e[t]||0)+1;if(faute){p.s.n++;p.n++;hj(p).n++}saveP();majTab()}
+let toastT=null,toastEl=null;
+function toastP(html){if(!toastEl){toastEl=document.createElement('div');toastEl.className='rp-toast';toastEl.setAttribute('role','status');toastEl.onclick=()=>{toastEl.hidden=true};document.body.append(toastEl)}
+ toastEl.innerHTML=html;toastEl.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{toastEl.hidden=true},7000)}
+window.RP_SEC=()=>{if(!CP)return;const p=PP(),h=hj(p);h.sec++;if(h.sec%10===0)saveP()};
+window.RP=CP?{
+ juste(){const p=PP();p.ok++;p.n++;p.s.ok++;p.s.n++;const h=hj(p);h.ok++;h.n++;saveP()},
+ explique(t,ex){if(!TYP[t])t=CP.defaut;if(!TYP[t])return '';noteErr(t,ex,true);return `<div class="rp-pq"><b>Pourquoi ?</b> ${TYP[t].enfant}</div>`},
+ remarque(t,ex){if(!TYP[t])return '';noteErr(t,ex,false);return `<div class="rp-pq"><b>Petit conseil :</b> ${TYP[t].enfant}</div>`},
+ toast:toastP,
+ ouvrir:()=>espaceParent()
+}:null;
+
+/* Bilan de fin de seance : 3 lignes + moment avec un parent */
+function bilanP(){if(!CP)return '';const p=PP(),s=p.s;
+ const top=Object.entries(s.e).filter(x=>TYP[x[0]]).sort((a,b)=>b[1]-a[1])[0],tt=top?top[0]:null;
+ const bien=s.n?(s.ok/s.n>=.8?`${s.ok} bonnes réponses sur ${s.n} : c'est solide.`:`${s.ok} bonne${s.ok>1?'s':''} réponse${s.ok>1?'s':''} sur ${s.n}, et chaque erreur comprise compte aussi.`):`Tu as pris le temps de t'entraîner : c'est comme ça qu'on progresse.`;
+ const rev=!tt?'aucune. Bravo !':top[1]>=2?`${TYP[tt].nom} (${top[1]} fois).`:`rien ne revient vraiment (une fois : ${TYP[tt].nom.toLowerCase()}).`;
+ const ast=tt?TYP[tt].astuce:hasardP(CP.astuces);
+ const mom=tt&&TYP[tt].ensemble?TYP[tt].ensemble:hasardP(CP.moments);
+ const sem=semaine(p);
+ return WT(`<div class="rp-bilan"><p><b>Ce qui va bien :</b> ${bien}</p><p><b>L'erreur qui revient :</b> ${rev}</p><p><b>Astuce :</b> ${ast}</p></div>
+ <div class="rp-ens"><h3>Moment avec un parent (2 min)</h3><p>${mom}</p><div class="rc-row"><button class="rc-btn" id="rp-fait">Fait ensemble (le parent valide)</button></div><p class="rc-note" id="rp-sem">${sem?`Moments ensemble cette semaine : ${sem}`:''}</p></div>
+ ${rappelDu(p)?`<p class="rp-rap">Pour le parent : un coup d'œil à l'<button type="button" class="rp-lien" id="rp-ouv">Espace parent</button> cette semaine ? Erreurs fréquentes et idées de 5 minutes.</p>`:''}`)}
+function bilanBind(o){if(!CP)return;const p=PP();p.s={e:{},ok:0,n:0};hj(p).s++;saveP();
+ const f=o.querySelector('#rp-fait');if(f)f.onclick=()=>{p.ens.push(auj());p.ens=p.ens.slice(-60);saveP();f.disabled=true;f.textContent='Noté, merci !';o.querySelector('#rp-sem').textContent=WT(`Moments ensemble cette semaine : ${semaine(p)}`)};
+ const b=o.querySelector('#rp-ouv');if(b)b.onclick=()=>espaceParent()}
+
+/* Veille education : fiches courtes, sources reelles, a relire avant diffusion */
+const VEILLE=[
+ {t:'Réviser souvent, en espaçant',idee:'On retient mieux en revoyant une notion plusieurs fois, à quelques jours d\'intervalle, qu\'en la travaillant longtemps d\'un seul coup. C\'est l\'un des effets les plus solides de la recherche sur la mémoire.',faire:'Quinze minutes par jour valent mieux qu\'une heure la veille du test. Reprendre la veille, puis 3 jours après, puis la semaine suivante.',src:'Cepeda, Pashler, Vul, Wixted et Rohrer (2006), Psychological Bulletin 132(3) ; Dunlosky et al. (2013), Psychological Science in the Public Interest 14(1).'},
+ {t:'Se tester plutôt que relire',idee:'Chercher la réponse de mémoire (quiz, cartes, réciter sans regarder) fixe mieux les connaissances que relire sa leçon, même quand on se trompe.',faire:'Plutôt que « tu as relu ? », demander : « explique-moi » ou « pose-moi 3 questions sur ta leçon ».',src:'Roediger et Karpicke (2006), Psychological Science 17(3) ; Dunlosky et al. (2013).'},
+ {t:'L\'erreur fait partie de l\'apprentissage',idee:'Se tromper puis recevoir la correction aide à apprendre, à condition que l\'erreur soit expliquée et que l\'enfant n\'ait pas peur de se tromper.',faire:'Demander « comment tu as fait ? » avant de corriger. Souvent, l\'enfant trouve seul où ça a glissé.',src:'Metcalfe (2017), « Learning from errors », Annual Review of Psychology 68.'},
+ {t:'Un retour utile dit quoi faire ensuite',idee:'Le retour le plus efficace explique ce qui est réussi, ce qui manque, et la prochaine étape. Un simple « bien » ou « faux » aide peu.',faire:'Une phrase en trois temps : « Ça c\'est juste. Là, il manque… La prochaine fois, essaie… ».',src:'Hattie et Timperley (2007), « The power of feedback », Review of Educational Research 77(1).'},
+ {t:'Féliciter l\'effort et la méthode',idee:'Dire à un enfant qu\'on peut progresser en s\'entraînant (état d\'esprit de progression) peut aider, surtout les élèves en difficulté passagère. Les effets mesurés sont réels mais modestes : ce n\'est pas une recette miracle.',faire:'« Tu as trouvé une bonne méthode » plutôt que « tu es doué ». Ajouter « pas encore » : « tu ne sais pas encore ».',src:'Dweck (2006), Mindset ; Yeager et al. (2019), Nature 573 ; Sisk et al. (2018), Psychological Science 29(4) (méta-analyse, effets modestes).'},
+ {t:'Récompenses : légères et ponctuelles',idee:'Les récompenses matérielles promises à l\'avance peuvent diminuer l\'envie de faire l\'activité pour elle-même. Les encouragements sincères qui disent ce qui est réussi ont plutôt l\'effet inverse.',faire:'Le mini-jeu doit rester un petit bonus. L\'essentiel : le plaisir de réussir et votre intérêt pour ce qu\'il a appris.',src:'Deci, Koestner et Ryan (1999), Psychological Bulletin 125(6) ; Ryan et Deci (2000), American Psychologist 55(1).'},
+ {t:'Accompagner les devoirs sans faire à la place',idee:'L\'aide des parents est la plus utile quand elle soutient l\'autonomie : cadre calme, horaire régulier, intérêt et encouragements. Contrôler ou faire à la place aide moins, et peut créer des tensions.',faire:'Être disponible à côté plutôt que derrière. Laisser l\'enfant essayer d\'abord, puis demander ce qui bloque.',src:'Patall, Cooper et Robinson (2008), « Parent involvement in homework », Review of Educational Research 78(4).'},
+ {t:'Temps d\'écran : cadre et accompagnement',idee:'Les recommandations actuelles insistent sur le cadre (pas d\'écran au coucher ni pendant les repas), la qualité des contenus et la présence de l\'adulte, plus que sur un chiffre unique.',faire:'Séances courtes avec une fin claire (c\'est le rôle de la pastille), pas d\'écran dans la chambre le soir, et un moment pour en parler ensemble.',src:'Commission d\'experts « Enfants et écrans. À la recherche du temps perdu » (France, avril 2024) ; plateforme nationale Jeunes et médias (OFAS, Suisse), jeunesetmedias.ch.'},
+ {t:'Écrire à la main aide à reconnaître les lettres',idee:'Former les lettres à la main aide les jeunes enfants à mieux les reconnaître que les taper au clavier. Le geste se construit lentement : la forme d\'abord, la vitesse ensuite.',faire:'Peu mais souvent : quelques lignes soignées par jour. Vérifier la tenue du crayon et la posture, sans reprendre chaque lettre.',src:'Longcamp, Zerbato-Poudou et Velay (2005), Acta Psychologica 119(1) ; Plan d\'études romand (CIIP), plandetudes.ch ; ressources Eduscol (ministère de l\'Éducation nationale, France).'},
+ {t:'Dire à voix haute pour mieux retenir',idee:'Prononcer un mot ou une phrase à voix haute le rend plus facile à retenir que le lire en silence (effet de production). Très utile en langues.',faire:'Faire répéter le mot à voix haute, ou mieux : que l\'enfant vous l\'apprenne.',src:'MacLeod, Gopie, Hourihan, Neary et Ozubko (2010), Journal of Experimental Psychology : Learning, Memory, and Cognition 36(3).'}
+];
+
+/* ---- Suivi : courbes simples + un conseil prudent tire des donnees ---- */
+const BLEU='#257de0',GRIS='#666666',LIGNE='#e6e8ef';
+const jourDe=(n)=>{const d=new Date();d.setDate(d.getDate()-n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const JS=['di','lu','ma','me','je','ve','sa'];
+function serie(p,nb){const h=p.h||{},r=[];for(let i=nb-1;i>=0;i--){const d=jourDe(i),x=h[d]||{sec:0,ok:0,n:0,s:0};r.push({d,...x,j:JS[new Date(d+'T12:00').getDay()]})}return r}
+function colonnes(vals,lab,titre,unite){const W=320,H=120,b=H-20,n=vals.length,pas=W/n,bw=Math.min(16,pas*.62),mx=Math.max(1,...vals.map(v=>v.v));
+ return `<svg viewBox="0 0 ${W} ${H}" class="rp-svg" role="img" aria-label="${titre}"><line x1="0" y1="${b}" x2="${W}" y2="${b}" stroke="${LIGNE}" stroke-width="1"/>
+ ${vals.map((v,i)=>{const h=v.v/mx*(b-16),x=i*pas+(pas-bw)/2,y=b-h;const r=Math.min(4,h);
+  return `<g><title>${v.t} : ${v.v} ${unite}</title><rect x="${i*pas}" y="0" width="${pas}" height="${H}" fill="transparent"/>${v.v>0?`<path d="M${x} ${b}V${y+r}a${r} ${r} 0 0 1 ${r}-${r}h${bw-2*r}a${r} ${r} 0 0 1 ${r} ${r}V${b}Z" fill="${BLEU}"/>`:''}${(i===n-1||v.v===mx)&&v.v>0?`<text x="${x+bw/2}" y="${y-4}" text-anchor="middle" class="rp-val">${v.v}</text>`:''}<text x="${x+bw/2}" y="${H-5}" text-anchor="middle" class="rp-ax">${lab(v,i)}</text></g>`}).join('')}</svg>`}
+function courbe(pts,titre){const W=320,H=120,b=H-20,n=pts.length,pas=(W-40)/Math.max(1,n-1),y=v=>b-v/100*(b-14);
+ const ok=pts.map((v,i)=>v.v==null?null:[20+i*pas,y(v.v),v]).filter(Boolean);
+ return `<svg viewBox="0 0 ${W} ${H}" class="rp-svg" role="img" aria-label="${titre}"><line x1="0" y1="${b}" x2="${W}" y2="${b}" stroke="${LIGNE}"/><line x1="0" y1="${y(50)}" x2="${W}" y2="${y(50)}" stroke="${LIGNE}" stroke-dasharray="3 4"/><text x="${W}" y="${y(50)-3}" text-anchor="end" class="rp-ax">50 %</text>
+ ${ok.length>1?`<polyline points="${ok.map(q=>q[0]+','+q[1]).join(' ')}" fill="none" stroke="${BLEU}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`:''}
+ ${ok.map((q,i)=>`<g><title>${q[2].t} : ${q[2].v} % de réussite (${q[2].n} réponses)</title><circle cx="${q[0]}" cy="${q[1]}" r="12" fill="transparent"/><circle cx="${q[0]}" cy="${q[1]}" r="4.5" fill="${BLEU}" stroke="#fff" stroke-width="2"/>${i===ok.length-1?`<text x="${q[0]}" y="${q[1]-9}" text-anchor="middle" class="rp-val">${q[2].v} %</text>`:''}</g>`).join('')}
+ ${pts.map((v,i)=>`<text x="${i===n-1?W-2:20+i*pas}" y="${H-5}" text-anchor="${i===n-1?'end':'middle'}" class="rp-ax">${v.l}</text>`).join('')}</svg>`}
+function suiviHtml(p){const s14=serie(p,14),s7=s14.slice(7),a7=s14.slice(0,7);
+ const min=x=>Math.round(x.sec/60),somme=(a,k)=>a.reduce((t,x)=>t+x[k],0);
+ const minSem=Math.round(somme(s7,'sec')/60),actifs=s7.filter(x=>x.sec>=60).length,actifsAv=a7.filter(x=>x.sec>=60).length;
+ const tx=a=>{const n=somme(a,'n');return n>=5?Math.round(somme(a,'ok')/n*100):null};
+ const t7=tx(s7),tAv=tx(a7);
+ /* reussite par semaine (6 semaines) */
+ const s42=serie(p,42),sem=[];for(let k=0;k<6;k++){const a=s42.slice(k*7,k*7+7),n=somme(a,'n');sem.push({v:n>=5?Math.round(somme(a,'ok')/n*100):null,n,l:k===5?'cette sem.':`S-${5-k}`,t:k===5?'Cette semaine':`Il y a ${5-k} semaine${5-k>1?'s':''}`})}
+ if(!somme(s42,'sec')&&!somme(s42,'n'))return `<p>Le suivi apparaîtra après les premières séances : temps de travail, réussite et erreurs qui reviennent.</p>`;
+ /* conseils : regles explicites et prudentes */
+ let cTemps;
+ if(actifs>=5)cTemps='Belle régularité : de courtes séances presque chaque jour, c\'est exactement ce qui fait progresser. Dites-le-lui.';
+ else if(actifs<3&&actifsAv>=3)cTemps='La régularité baisse un peu cette semaine. Une habitude courte et fixe (15 minutes, toujours au même moment) marche mieux qu\'une longue séance de rattrapage.';
+ else if(minSem>0&&actifs<=2)cTemps='Peu de jours actifs : visez 15 minutes la plupart des jours plutôt qu\'une longue séance. La mémoire aime la répétition espacée.';
+ else cTemps='Rythme correct. Pour aller plus loin : gardez des séances courtes et un jour de repos par semaine.';
+ const jsN=s14.filter(x=>x.n>=5),der3=jsN.slice(-3);
+ let cReus;
+ if(der3.length===3&&der3.every(x=>x.ok/x.n>.9))cReus='Plus de 90 % de réussite trois séances de suite : c\'est le moment de proposer un niveau ou un objectif un peu plus difficile.';
+ else if(t7!=null&&t7<60&&minSem>=45)cReus='Beaucoup de temps mais une réussite encore basse : la notion est peut-être trop difficile pour le moment. Proposez une pause, ou faites la prochaine séance ensemble.';
+ else if(t7!=null&&tAv!=null&&t7<tAv-15)cReus='La réussite baisse par rapport à la semaine dernière : souvent le signe d\'une notion nouvelle. C\'est normal ; regardez ensemble l\'erreur qui revient.';
+ else if(t7!=null&&tAv!=null&&t7>tAv+10)cReus='La réussite monte par rapport à la semaine dernière : félicitez l\'effort et la méthode, pas le « talent ».';
+ else cReus=t7==null?'Pas encore assez de réponses cette semaine pour un conseil fiable.':'Réussite stable. Entre 70 et 90 %, l\'exercice est au bon niveau : assez facile pour encourager, assez difficile pour apprendre.';
+ const ty=Object.entries(p.e||{}).filter(([t])=>TYP[t]).map(([t,e])=>{let a=0,b=0;for(const d in e.j){const k=ecart(d,auj());if(k<7)a+=e.j[d];else if(k<14)b+=e.j[d]}return [t,a,b]}).filter(x=>x[1]||x[2]).sort((x,y)=>y[1]-x[1]);
+ let cErr='Aucune erreur enregistrée ces deux dernières semaines.',lien='';
+ const haut=ty.find(x=>x[1]>=3),bas=ty.find(x=>x[2]>=3&&x[1]<x[2]/2);
+ if(haut){cErr=`« ${TYP[haut[0]].nom} » revient ${haut[1]} fois cette semaine. La fiche « comment l'aider en 5 min » est prête.`;lien=haut[0]}
+ else if(bas)cErr=`« ${TYP[bas[0]].nom} » est en nette baisse (${bas[2]} → ${bas[1]}) : dites-lui qu'il a progressé là-dessus.`;
+ else if(ty.length)cErr='Pas d\'erreur qui revient vraiment cette semaine : les erreurs sont variées, c\'est normal en apprenant.';
+ const fl=(a,b)=>a>b?`<span class="rp-up">↑ ${a}</span>`:a<b?`<span class="rp-down">↓ ${a}</span>`:`<span>= ${a}</span>`;
+ return `<div class="rp-tiles"><div><b>${minSem} min</b><span>de travail sur 7 jours</span></div><div><b>${actifs} / 7</b><span>jours actifs</span></div><div><b>${t7==null?'–':t7+' %'}</b><span>de réussite sur 7 jours</span></div></div>
+ <div class="rp-carte"><h3>Temps de travail par jour</h3><p class="rc-note">14 derniers jours, en minutes</p>${colonnes(s14.map(x=>({v:min(x),t:x.d.split('-').reverse().join('.')})),(v,i)=>i%2?'':s14[i].j,'Minutes de travail par jour','min')}<p class="rp-cons"><b>Conseil :</b> ${cTemps}</p></div>
+ <div class="rp-carte"><h3>Réussite par semaine</h3><p class="rc-note">Part des bonnes réponses (semaines d'au moins 5 réponses)</p>${courbe(sem,'Réussite par semaine')}<p class="rp-cons"><b>Conseil :</b> ${cReus}</p></div>
+ <div class="rp-carte"><h3>Erreurs qui montent ou qui baissent</h3><p class="rc-note">Cette semaine, avec la flèche par rapport à la semaine d'avant</p>
+  ${ty.length?`<ul class="rp-ul rp-err">${ty.slice(0,5).map(([t,a,b])=>`<li><span>${esc(TYP[t].nom)}</span>${fl(a,b)}</li>`).join('')}</ul>`:''}
+  <p class="rp-cons"><b>Conseil :</b> ${cErr}${lien?` <button type="button" class="rp-lien" data-fiche="${lien}">Voir la fiche</button>`:''}</p></div>
+ <details class="rp-f"><summary>Voir les chiffres en tableau</summary><table class="rp-tab2"><tr><th>Jour</th><th>Minutes</th><th>Réponses</th><th>Justes</th></tr>${s14.slice().reverse().map(x=>`<tr><td>${x.j} ${x.d.slice(8)}.${x.d.slice(5,7)}</td><td>${min(x)}</td><td>${x.n}</td><td>${x.ok}</td></tr>`).join('')}</table></details>
+ <p class="rc-note">Ces courbes décrivent l'entraînement, pas l'enfant : elles servent à choisir le bon moment pour encourager, aider ou changer de niveau.</p>`}
+
+/* ---- Comprendre l'apprentissage en 1 minute (schemas illustratifs, pas des donnees) ---- */
+const SCH={
+ oubli:`<svg viewBox="0 0 200 70" class="rp-mini" aria-hidden="true"><path d="M8 8 C30 40 50 52 90 58" fill="none" stroke="${GRIS}" stroke-width="2" stroke-dasharray="4 3"/><path d="M8 8 C20 22 30 26 40 28 L40 10 C55 24 65 27 80 28 L80 10 C100 20 120 22 150 23 L150 10 C165 14 180 15 196 15" fill="none" stroke="${BLEU}" stroke-width="2"/><text x="92" y="68" class="rp-ax">sans révision</text><text x="120" y="8" class="rp-ax">avec révisions</text></svg>`,
+ test:`<svg viewBox="0 0 200 70" class="rp-mini" aria-hidden="true"><rect x="30" y="34" width="22" height="26" rx="3" fill="#cfd5e3"/><rect x="120" y="14" width="22" height="46" rx="3" fill="${BLEU}"/><line x1="10" y1="60" x2="190" y2="60" stroke="${LIGNE}"/><text x="41" y="69" text-anchor="middle" class="rp-ax">relire</text><text x="131" y="69" text-anchor="middle" class="rp-ax">se tester</text></svg>`,
+ erreur:`<svg viewBox="0 0 200 70" class="rp-mini" aria-hidden="true"><circle cx="30" cy="35" r="14" fill="#fde5e6"/><text x="30" y="40" text-anchor="middle" font-size="14" fill="#b42318">✗</text><path d="M50 35h30" stroke="${GRIS}" stroke-width="2"/><text x="100" y="40" text-anchor="middle" class="rp-ax">pourquoi ?</text><path d="M122 35h30" stroke="${GRIS}" stroke-width="2"/><circle cx="172" cy="35" r="14" fill="#e2f4e9"/><text x="172" y="40" text-anchor="middle" font-size="14" fill="#137a3f">✓</text></svg>`,
+ petit:`<svg viewBox="0 0 200 70" class="rp-mini" aria-hidden="true">${[0,1,2,3,4,5,6].map(i=>`<rect x="${14+i*26}" y="${i===6?60:40}" width="14" height="${i===6?0:20}" rx="3" fill="${BLEU}"/>`).join('')}<line x1="8" y1="60" x2="192" y2="60" stroke="${LIGNE}"/><text x="100" y="20" text-anchor="middle" class="rp-ax">15 min par jour, un jour de repos</text></svg>`,
+ coach:`<svg viewBox="0 0 200 70" class="rp-mini" aria-hidden="true"><circle cx="70" cy="26" r="11" fill="#cfd5e3"/><rect x="58" y="40" width="24" height="22" rx="8" fill="#cfd5e3"/><circle cx="130" cy="30" r="9" fill="${BLEU}"/><rect x="120" y="42" width="20" height="20" rx="7" fill="${BLEU}"/><path d="M86 30 q22 -14 34 0" fill="none" stroke="${GRIS}" stroke-width="2"/><text x="100" y="12" text-anchor="middle" class="rp-ax">« montre-moi »</text></svg>`};
+const IDEES=[
+ {s:'oubli',t:'On oublie vite… sauf ce qu\'on revoit',x:'Sans révision, une grande partie de ce qu\'on apprend s\'efface en quelques jours. Chaque révision espacée ralentit l\'oubli : c\'est pour cela que l\'appli fait revenir les erreurs.',src:'Ebbinghaus (1885), Über das Gedächtnis ; Murre et Dros (2015), PLOS ONE 10(7) ; Cepeda et al. (2006), Psychological Bulletin 132(3).'},
+ {s:'test',t:'Se tester plutôt que relire',x:'Chercher la réponse de mémoire fixe mieux que relire, même quand on se trompe. Chaque question de l\'appli est un petit test.',src:'Roediger et Karpicke (2006), Psychological Science 17(3).'},
+ {s:'erreur',t:'L\'erreur fait apprendre',x:'Une erreur suivie d\'une explication est une occasion d\'apprendre. Ce qui compte : comprendre pourquoi, sans peur d\'être jugé.',src:'Metcalfe (2017), Annual Review of Psychology 68.'},
+ {s:'petit',t:'Petites séances régulières',x:'Quinze minutes par jour valent mieux qu\'une heure d\'un coup : la mémoire travaille entre les séances.',src:'Cepeda et al. (2006) ; Dunlosky et al. (2013), Psychological Science in the Public Interest 14(1).'},
+ {s:'coach',t:'Le parent, un coach',x:'Le plus utile : un cadre régulier, de l\'intérêt et des encouragements sur la méthode. L\'enfant essaie d\'abord, vous aidez ensuite.',src:'Patall, Cooper et Robinson (2008), Review of Educational Research 78(4) ; Hattie et Timperley (2007), Review of Educational Research 77(1).'}];
+const comprendreHtml=()=>`<p class="rp-avert">À relire (pas encore validé). Les schémas sont des illustrations, pas des mesures.</p>
+ <div class="rp-idees">${IDEES.map(i=>`<div class="rp-idee">${SCH[i.s]}<h3>${i.t}</h3><p>${i.x}</p><p class="rc-note">Sources : ${i.src}</p></div>`).join('')}</div>`;
+
+let ongletP='suivi',ficheOuverte=null;
+const TUT=[["Tu as pris le temps de t'entraîner : c'est comme ça qu'on progresse.","Vous avez pris le temps de vous entraîner : c'est comme ça qu'on progresse."],['Moments ensemble cette semaine','Points avec le tuteur cette semaine'],['Moment avec un parent (2 min)','Point avec le tuteur (2 min)'],['Fait ensemble (le parent valide)','Fait (le tuteur valide)'],['Pour le parent :','Pour le tuteur :'],['Espace parent','Espace tuteur'],['Moments ensemble','Points avec le tuteur'],['Erreurs et comment aider','Erreurs et comment progresser'],["Les explications données à l'enfant après chaque erreur sont regroupées ici.","Les explications données après chaque erreur sont regroupées ici."],["Ces courbes décrivent l'entraînement, pas l'enfant","Ces courbes décrivent l'entraînement, pas la personne"],["Ses erreurs fréquentes","Erreurs fréquentes"],["Autres erreurs courantes dans cette matière","Autres erreurs courantes sur ce thème"],['<h3>Parent</h3>','<h3>Tuteur</h3>'],["Un coup d'œil à l'","Un coup d'œil à l'"]];
+function WT(h){return CP&&CP.adulte?TUT.reduce((x,[a,b])=>x.split(a).join(b),h):h}
+function svHtml(){return window.RC_CLES?`<details class="rp-f"><summary><b>Sauvegarder ou reprendre la progression</b></summary><p class="rc-note">La progression reste dans cet appareil. Pour changer d'appareil ou garder une copie : enregistrez un fichier, puis ouvrez-le sur l'autre appareil.</p><div class="rc-row"><button class="rc-btn" id="rp-exp">Enregistrer un fichier</button><label class="rc-btn" style="cursor:pointer">Reprendre un fichier<input type="file" id="rp-imp" accept=".json,application/json" hidden></label></div><p class="rc-note" id="rp-sv"></p></details>`:''}
+function svBind(o){if(!window.RC_CLES||!o.querySelector('#rp-exp'))return;const cles=()=>[K,KP].concat(window.RC_CLES);
+  o.querySelector('#rp-exp').onclick=()=>{const d={appli:C.app,date:new Date().toISOString(),cles:{}};cles().forEach(k=>{const v=localStorage.getItem(k);if(v!==null)d.cles[k]=v});
+   const u=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='progression-'+C.app+'-'+d.date.slice(0,10)+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);o.querySelector('#rp-sv').textContent='Fichier enregistré (dossier Téléchargements).'};
+  o.querySelector('#rp-imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const sv=o.querySelector('#rp-sv');try{const d=JSON.parse(r.result);if(!d||d.appli!==C.app||typeof d.cles!=='object')throw 0;
+    if(!confirm('Remplacer la progression de cet appareil par celle du fichier du '+String(d.date).slice(0,10)+' ?'))return;const ok=cles();Object.keys(d.cles).forEach(k=>{if(ok.includes(k)&&typeof d.cles[k]==='string')localStorage.setItem(k,d.cles[k])});location.reload()}catch(_){sv.textContent="Ce fichier n'est pas une sauvegarde de cette appli."}};r.readAsText(f)}}
+function espaceParent(){if(!CP)return;const p=PP();p.vu=auj();saveP();majTab();
+ const L=Object.entries(p.e).map(([t,e])=>[t,n30(e),e]).filter(x=>TYP[x[0]]&&x[1]>0).sort((a,b)=>b[1]-a[1]);
+ const autres=Object.keys(TYP).filter(t=>!L.some(x=>x[0]===t));
+ const fiche=(t,n,e,ouvre)=>`<details class="rp-f" id="rp-fi-${t}"${ouvre||ficheOuverte===t?' open':''}><summary><b>${esc(TYP[t].nom)}</b>${n?` <span class="rp-n">${n} fois en 30 jours</span>`:''}</summary>
+  ${e&&e.ex.length?`<p class="rc-note">Exemples récents : ${e.ex.map(esc).join(' · ')}</p>`:''}
+  <p><b>Pourquoi cette erreur :</b> ${TYP[t].pourquoi}</p><p><b>Comment aider en 5 min :</b> ${TYP[t].aider}</p><p><b>À éviter de dire :</b> ${TYP[t].eviter}</p></details>`;
+ const corps=ongletP==='suivi'?suiviHtml(p):ongletP==='src'?(CP.sources||''):ongletP==='comp'?comprendreHtml():ongletP==='err'?`<p>${p.n?`Depuis le début : <b>${p.ok}</b> bonne${p.ok>1?'s':''} réponse${p.ok>1?'s':''} sur <b>${p.n}</b>.`:'Pas encore de réponse enregistrée pour ce profil.'} Moments ensemble cette semaine : <b>${semaine(p)}</b>.</p>
+   ${L.length?`<h3>Ses erreurs fréquentes (30 derniers jours)</h3>${L.map(([t,n,e],i)=>fiche(t,n,e,i===0)).join('')}`:'<p>Aucune erreur enregistrée ces 30 derniers jours.</p>'}
+   ${autres.length?`<h3>Autres erreurs courantes dans cette matière</h3>${autres.map(t=>fiche(t,0,null,false)).join('')}`:''}`
+  :ongletP==='ens'&&CP.adulte?`<p>${CP.ensIntro||''}</p><h3>Idées de points de 2 minutes</h3><ul class="rp-ul">${CP.moments.map(m=>`<li>${m}</li>`).join('')}</ul><p class="rc-note">Le bouton « Fait » en fin de séance compte ces points.</p>`
+  :ongletP==='ens'?`<p>L'appli entraîne, le parent accompagne : deux minutes à deux après la séance valent plus qu'un quart d'heure de plus seul devant l'écran. L'enfant voit que ce qu'il apprend vous intéresse.</p>
+   <h3>Idées pour cette matière</h3><ul class="rp-ul">${CP.moments.map(m=>`<li>${m}</li>`).join('')}</ul>
+   <h3>Trois réflexes qui marchent</h3><ul class="rp-ul"><li>Demander « montre-moi ce que tu as appris » plutôt que « c'était bien ? ».</li><li>Devant une erreur : « comment tu as fait ? » avant de corriger.</li><li>Finir sur une réussite, même petite.</li></ul>
+   <p class="rc-note">Le bouton « Fait ensemble » en fin de séance compte ces moments (aucun code, c'est une affaire de confiance).</p>`
+  :`<p class="rp-avert">Fiches courtes à relire (pas encore validées). Les sources sont citées pour pouvoir vérifier.</p>${VEILLE.map(v=>`<details class="rp-f"><summary><b>${v.t}</b></summary><p>${v.idee}</p><p><b>En pratique :</b> ${v.faire}</p><p class="rc-note">Sources : ${v.src}</p></details>`).join('')}`;
+ const o=fenetre(WT(`<h2>Espace parent</h2><p class="rc-note">Profil : <b>${esc((prof()||{n:'invité'}).n)}</b>. Les explications données à l'enfant après chaque erreur sont regroupées ici.</p>
+  <div class="rc-row" id="rp-tabs">${(CP.adulte?[['suivi','Suivi'],['err','Erreurs et comment aider'],['ens','Moments ensemble'],['src','Sources']]:[['suivi','Suivi'],['err','Erreurs et comment aider'],['ens','Moments ensemble'],['comp','Apprendre en 1 minute'],['veille','Veille éducation']]).map(([k,n])=>`<button class="rc-btn" data-o="${k}" aria-pressed="${k===ongletP}">${n}</button>`).join('')}</div>
+  <div class="rp-corps">${corps}</div>${svHtml()}<div class="rc-row"><button class="rc-btn go" id="rp-x">Fermer</button></div>`));
+ o.querySelector('.rc-box').classList.add('rp-box');
+ o.querySelector('#rp-tabs').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;ongletP=b.dataset.o;espaceParent()};
+ o.querySelector('#rp-x').onclick=fermer;
+ svBind(o);
+ o.querySelectorAll('[data-fiche]').forEach(b=>b.onclick=()=>{ongletP='err';ficheOuverte=b.dataset.fiche;espaceParent();const f=document.getElementById('rp-fi-'+ficheOuverte);ficheOuverte=null;if(f)try{f.scrollIntoView({block:'center'})}catch(e){}});
+ if(ongletP==='err'&&ficheOuverte===null){}}
+let tabP=null;
+function majTab(){if(!tabP)return;tabP.classList.toggle('du',rappelDu(PP()))}
+if(CP){tabP=document.createElement('button');tabP.type='button';tabP.className='rp-tab';tabP.textContent=CP.onglet||'Parent';tabP.setAttribute('aria-label','Espace parent');tabP.onclick=()=>espaceParent();document.body.append(tabP);majTab()}
+
+majPill();
+if(!verif()&&C.profils)setTimeout(choisirProfil,600);
+}
+</script>
+<!--RECOMP-FIN-->
+
+</body>
+</html>
