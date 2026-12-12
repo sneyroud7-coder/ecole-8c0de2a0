@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TS Multiples, diviseurs et divisions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--line:#e2eaf7;--ink:#162050;--mute:#4f5a85;--sun:#ffcc2e;--card:#fff;--chip:#eef2fb;--bd:#c9d3ec;--ok:#11743c;--okbg:#e2f5e9;--ko:#c3201f;--kobg:#fde8e6;--blue:#2449b8;--c1:#2449b8;--c2:#d62828;--c3:#7a35e0;--c4:#b85f00}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e1530;--line:#18224a;--ink:#eef1ff;--mute:#aab3da;--sun:#f0b90b;--card:#141d3d;--chip:#1f2a56;--bd:#33427a;--ok:#62d895;--okbg:#113622;--ko:#ff7a6e;--kobg:#3b1716;--blue:#8fb0ff;--c1:#8fb0ff;--c2:#ff7a6e;--c3:#c4a0ff;--c4:#ffb35c}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e1530;--line:#18224a;--ink:#eef1ff;--mute:#aab3da;--sun:#f0b90b;--card:#141d3d;--chip:#1f2a56;--bd:#33427a;--ok:#62d895;--okbg:#113622;--ko:#ff7a6e;--kobg:#3b1716;--blue:#8fb0ff;--c1:#8fb0ff;--c2:#ff7a6e;--c3:#c4a0ff;--c4:#ffb35c}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background-color:var(--bg);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:22px 22px;color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Baloo 2',Nunito,system-ui,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+header{background:var(--sun);color:#162050;padding:22px max(4vw,16px) 18px}
+.hw{max-width:1000px;margin:auto;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+h1{font-size:clamp(30px,6vw,48px);font-weight:800}
+header p{margin:6px 0 0;font-size:16px;max-width:60ch}
+.tot{background:#162050;color:#ffcc2e;border-radius:18px;padding:8px 18px;text-align:center;font-family:'Baloo 2',sans-serif;line-height:1.1}
+.tot b{display:block;font-size:34px}
+.tot span{font-size:14px;color:#fff}
+nav{padding:12px max(4vw,16px) 4px}
+.tabs{max-width:1000px;margin:auto;display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x proximity}
+.tab{flex:none;scroll-snap-align:start;min-height:56px;display:flex;flex-direction:column;justify-content:center;padding:6px 14px;border-radius:14px;background:var(--card);border:2px solid var(--bd);color:var(--ink);text-decoration:none;font-weight:800;font-size:15px;line-height:1.2}
+.tab small{font-size:14px;color:var(--sun);letter-spacing:1px}
+.tab small i{font-style:normal;color:var(--bd)}
+.tab.on{background:#162050;color:#fff;border-color:#162050}
+.tab.ts{border-color:var(--c2)}
+main{padding:8px max(4vw,16px) 28px}
+.card{max-width:1000px;margin:auto;background:var(--card);border:2px solid var(--bd);border-radius:22px;padding:clamp(16px,3vw,28px);box-shadow:0 6px 0 var(--bd)}
+.top{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;align-items:flex-start}
+h2{font-size:clamp(26px,4.5vw,36px)}
+#goal{margin:4px 0 0;color:var(--mute);font-size:16px}
+.st{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:15px;color:var(--mute)}
+.st b{color:var(--ink)}
+.stars{font-size:26px;color:var(--sun);letter-spacing:2px}
+.stars i{font-style:normal;color:var(--bd)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.tool{min-height:44px;padding:6px 16px;border-radius:12px;border:2px solid var(--bd);background:var(--chip);font-weight:700}
+.tool.on{background:#162050;color:#fff;border-color:#162050}
+.cd{font-weight:800;font-size:18px}
+.q{margin-top:18px}
+.pr{font-size:clamp(20px,3.6vw,26px);font-weight:700;margin:0 0 14px;line-height:1.35}
+.pr small{font-size:15px;font-weight:400;color:var(--mute)}
+.from{display:inline-block;font-size:14px;font-weight:800;background:var(--chip);border-radius:8px;padding:2px 10px;margin-bottom:6px;color:var(--mute)}
+.inrow{display:flex;align-items:center;gap:10px}
+input{font:800 28px Nunito,system-ui,sans-serif;width:min(220px,100%);min-height:56px;padding:6px 14px;border-radius:14px;border:3px solid var(--bd);background:var(--bg);color:var(--ink);text-align:center}
+input:disabled{opacity:.7}
+.ch{display:flex;flex-wrap:wrap;gap:12px}
+.mu{display:flex;flex-wrap:wrap;gap:10px}
+.mu.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px}
+.opt{min-height:56px;min-width:56px;padding:8px 18px;border-radius:14px;border:3px solid var(--bd);background:var(--chip);font-weight:800;font-size:20px}
+.mu.grid .opt{padding:4px;font-size:18px;min-height:48px;min-width:0}
+.opt[aria-pressed=true]{background:#162050;color:#fff;border-color:#162050}
+.opt.good,.slot.good{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.opt.bad,.slot.bad{background:var(--kobg);border-color:var(--ko);color:var(--ko);text-decoration:line-through}
+.opt.miss{border-style:dashed;border-color:var(--ok);color:var(--ok)}
+.opt:disabled{cursor:default}
+.act{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}
+.big{min-height:56px;padding:8px 26px;border-radius:16px;border:0;background:#162050;color:#fff;font-weight:800;font-size:19px}
+.big.go{background:var(--c2);color:#fff}
+.ghost{min-height:44px;padding:6px 14px;border-radius:12px;border:2px solid var(--bd);background:transparent;font-weight:700;margin-left:auto}
+.fb{margin-top:16px;padding:14px 16px;border-radius:16px;border:2px solid var(--bd);font-size:17px}
+.fb.ok{background:var(--okbg);border-color:var(--ok)}
+.fb.ko{background:var(--kobg);border-color:var(--ko)}
+.fb>b:first-child{display:block;font-family:'Baloo 2',sans-serif;font-size:24px;line-height:1.1;margin-bottom:4px}
+.fb.ok>b:first-child{color:var(--ok)}.fb.ko>b:first-child{color:var(--ko)}
+.cf{margin-top:14px;padding:14px;border-radius:16px;border:2px dashed var(--ko);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.cf p{margin:0;flex:1 1 100%;font-weight:700}
+.cf button{min-height:44px;padding:6px 14px;border-radius:12px;border:2px solid var(--bd);background:var(--chip);font-weight:700}
+.cf .del{background:var(--ko);color:#fff;border-color:var(--ko)}
+/* potence */
+.pot{display:inline-flex;align-items:flex-start;font:700 clamp(24px,6.5vw,34px)/1.3 ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;padding:8px 12px;background:var(--bg);border-radius:14px;border:2px solid var(--bd)}
+.pl{display:grid;grid-auto-rows:1.3em;padding-right:.3em}
+.pl i,.pd i{font-style:normal;text-align:center}
+.pl i{width:.8em}
+.pl i.u{border-bottom:3px solid currentColor}
+.pl i.dn{color:var(--blue)}
+.now{background:var(--sun);color:#162050!important;border-radius:6px}
+.pd{border-left:3px solid currentColor;display:grid;grid-auto-rows:1.3em}
+.pd i{padding:0 .35em;text-align:left}
+.pd i:first-child{border-bottom:3px solid currentColor}
+.k-dividende{color:var(--c1)}.k-diviseur{color:var(--c2)}.k-quotient{color:var(--c3)}.k-reste{color:var(--c4)}
+.colw{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}
+.side{flex:1 1 220px}
+.ask{display:block;font-weight:800;font-size:21px;margin-bottom:8px}
+.msg{margin:0 0 10px;font-size:17px}
+.okc{color:var(--ok);font-weight:800}.ko{color:var(--ko);font-weight:800}
+.words{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.chip{min-height:48px;padding:6px 16px;border-radius:24px;border:3px solid var(--bd);background:var(--chip);font-weight:800;font-size:18px}
+.chip.on{background:var(--sun);color:#162050;border-color:#162050}
+.chip.used{opacity:.45}
+.vrow{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}
+.slots{display:grid;gap:8px;flex:1 1 240px}
+.slot{min-height:52px;display:flex;align-items:center;gap:14px;padding:6px 14px;border-radius:14px;border:3px solid var(--bd);background:var(--chip);text-align:left;font-size:18px}
+.slot b{font:800 24px ui-monospace,Menlo,Consolas,monospace;min-width:3ch}
+.slot span{font-weight:700;color:var(--mute)}
+.slot.k-dividende b{color:var(--c1)}.slot.k-diviseur b{color:var(--c2)}.slot.k-quotient b{color:var(--c3)}.slot.k-reste b{color:var(--c4)}
+.slot.k-dividende,.slot.k-diviseur,.slot.k-quotient,.slot.k-reste{color:var(--ink)}
+.slot.good span{color:var(--ok)}.slot.bad span{color:var(--ko)}
+/* rappels */
+.memo{background:#162050;color:#eef1ff;padding:clamp(24px,4vw,48px) max(4vw,16px)}
+.memo>div{max-width:1000px;margin:auto}
+.memo h2{color:#ffcc2e;margin-bottom:16px}
+.mg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px}
+.mg section{background:#1f2c66;border-radius:18px;padding:16px}
+.mg h3{font-size:22px;color:#ffcc2e;margin-bottom:8px}
+.mg ul{margin:0;padding-left:18px}
+.mg li{margin:3px 0}
+.mg p{margin:6px 0}
+.mg .pot{background:#162050;border-color:#33427a;color:#eef1ff;font-size:24px}
+.mg .k-dividende{color:#8fb0ff}.mg .k-diviseur{color:#ff8a80}.mg .k-quotient{color:#c4a0ff}.mg .k-reste{color:#ffb35c}
+@media(max-width:600px){header{padding-top:14px;padding-bottom:12px}.hw{flex-wrap:nowrap;align-items:flex-start}header p{font-size:14px}.tot{padding:6px 10px;border-radius:14px}.tot b{font-size:24px}.tot span{font-size:12px}.st{font-size:14px}}
+footer{background:#162050;color:#aab3da;padding:0 max(4vw,16px) 24px;font-size:14px}
+footer div{max-width:1000px;margin:auto;border-top:1px solid #33427a;padding-top:12px}
+@media(prefers-reduced-motion:no-preference){.opt,.chip,.slot,.tab,.big{transition:background .15s,border-color .15s,transform .1s}.opt:active,.big:active,.chip:active{transform:scale(.97)}}
+</style>
+<meta name="robots" content="noindex,nofollow"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#2f6fd6">
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{}));</script>
+</head>
+<body>
+<header><div class="hw">
+ <div><h1>TS Multiples, diviseurs et divisions</h1>
+ <p>Choisis un objectif et gagne des étoiles. Sur tes 10 dernières réponses : 5 justes = ★, 8 = ★★, 10 = ★★★.</p></div>
+ <div class="tot" aria-live="polite"><b>★ <span id="tot" style="font-size:inherit;color:inherit">0</span></b><span>étoiles sur 27</span></div>
+</div></header>
+<nav aria-label="Objectifs"><div class="tabs" id="tabs"></div></nav>
+<main>
+<section class="card" id="card">
+ <div class="top">
+  <div><h2 id="mt">Livrets</h2><p id="goal"></p></div>
+  <div class="st" id="st"></div>
+ </div>
+ <div class="tools" id="tools" hidden></div>
+ <form id="f" autocomplete="off" novalidate>
+  <div class="q" id="q"></div>
+  <div class="act"><button class="big" id="ok">Valider</button></div>
+ </form>
+ <div class="fb" id="fb" role="status" hidden></div>
+ <div class="act"><button type="button" class="big go" id="nx" hidden>Question suivante</button><button type="button" class="ghost" id="rs">Recommencer</button></div>
+ <div class="cf" id="cf" hidden><p id="cfq"></p><button type="button" class="del" id="cfy">Oui, effacer cet objectif</button><button type="button" id="cfa">Tout effacer</button><button type="button" id="cfn">Non, garder</button></div>
+</section>
+</main>
+<section class="memo"><div>
+ <h2>Les rappels du TS</h2>
+ <div class="mg">
+  <section><h3>Critères de divisibilité</h3><ul>
+   <li><b>par 2</b> : se termine par 0, 2, 4, 6 ou 8</li>
+   <li><b>par 5</b> : se termine par 0 ou 5</li>
+   <li><b>par 10</b> : se termine par 0</li>
+   <li><b>par 100</b> : se termine par 00</li>
+   <li><b>par 3</b> : la somme des chiffres est dans la table de 3</li>
+   <li><b>par 9</b> : la somme des chiffres est dans la table de 9</li></ul></section>
+  <section><h3>Multiples et diviseurs</h3>
+   <p>M(6) = { 0 ; 6 ; 12 ; 18 ; … } : la liste ne finit jamais.</p>
+   <p>D(12) = { 1 ; 2 ; 3 ; 4 ; 6 ; 12 } : on cherche les paires 1 × 12, 2 × 6, 3 × 4.</p>
+   <p>Si 3 est un diviseur de 12, alors 12 est un multiple de 3.</p></section>
+  <section><h3>Vocabulaire</h3><div id="ex"></div>
+   <p><span class="k-dividende">87 dividende</span> · <span class="k-diviseur">4 diviseur</span> · <span class="k-quotient">21 quotient</span> · <span class="k-reste">3 reste</span></p></section>
+  <section><h3>Preuve</h3>
+   <p><b>quotient × diviseur + reste = dividende</b></p>
+   <p>21 × 4 + 3 = 84 + 3 = 87</p>
+   <p>Le reste est toujours <b>plus petit</b> que le diviseur.</p></section>
+ </div>
+</div></section>
+<footer><div>Les étoiles restent gardées dans ce navigateur, sur cet appareil.</div></footer>
+<script>
+{
+/*GEN*/
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[R(0,a.length-1)];
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const F=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const lcm=(a,b)=>a/gcd(a,b)*b;
+const divs=n=>{const r=[];for(let i=1;i<=n;i++)if(n%i==0)r.push(i);return r};
+const prs=n=>{const r=[];for(let i=1;i*i<=n;i++)if(n%i==0)r.push(`${i} × ${n/i}`);return r.join(' ; ')};
+const ens=a=>'{ '+a.join(' ; ')+' }';
+const pl=(n,w)=>n>1?w:w.replace(/s$/,'');
+
+function build(D,d){const s=String(D);let i=0,p=0;while(p<d){p=p*10+ +s[i];i++}
+ const st=[];for(;;){const q=Math.floor(p/d),pr=q*d,re=p-pr;st.push({p,col:i-1,q,pr,re});if(i>=s.length)break;p=re*10+ +s[i];i++}return st}
+
+function gTables(){const a=R(0,9)?R(3,12):R(1,12),b=R(0,9)?R(2,12):R(1,12),c=a*b;
+ if(R(1,10)<=3&&a>1)return {kind:'num',ans:b,text:`${a} × <b>?</b> = ${c}`,why:`${a} × ${b} = ${c}, donc le nombre caché est ${b}.`};
+ return {kind:'num',ans:c,text:`${a} × ${b} = <b>?</b>`,why:`${a} × ${b} = ${c}`+(b>1?` (astuce : ${a} × ${b-1} = ${a*(b-1)}, plus ${a}, ça fait ${c}).`:'.')};
+}
+
+function gMD(){
+ if(R(0,1)){let n;do{n=R(4,99)}while(divs(n).length<3&&R(0,5));
+  const D=divs(n),top=n<=40?n:Math.floor(n/2),opts=[];for(let i=1;i<=top;i++)opts.push(i);if(top<n)opts.push(n);
+  return {kind:'multi',grid:1,opts,ans:D,text:`Touche <b>tous</b> les diviseurs de <b>${n}</b>.`+(top<n?`<br><small>Entre ${top} et ${n}, il n'y a pas d'autre diviseur que ${n} lui-même : ces nombres ne sont pas dans la grille.</small>`:''),
+   why:D.length==2?`${n} n'a que deux diviseurs, 1 et ${n} : c'est un nombre premier. D(${n}) = ${ens(D)}.`:`On cherche les paires : ${prs(n)}. Donc D(${n}) = ${ens(D)}.`};
+ }
+ const k=R(2,12),s=new Set();
+ while(s.size<4)s.add(k*R(1,Math.floor(100/k)));
+ while(s.size<8){const x=R(2,100);if(x%k)s.add(x)}
+ const opts=[...s].sort((a,b)=>a-b),A=opts.filter(x=>x%k==0);
+ return {kind:'multi',opts,ans:A,text:`Touche tous les <b>multiples de ${k}</b>.`,why:`${A.map(x=>`${x} = ${k} × ${x/k}`).join(' ; ')}. Les autres ne sont pas dans la table de ${k}. M(${k}) = { 0 ; ${k} ; ${2*k} ; ${3*k} ; … }`};
+}
+
+const RULE={2:"Un nombre est divisible par 2 s'il se termine par 0, 2, 4, 6 ou 8.",3:'Un nombre est divisible par 3 si la somme de ses chiffres est dans la table de 3.',5:"Un nombre est divisible par 5 s'il se termine par 0 ou 5.",9:'Un nombre est divisible par 9 si la somme de ses chiffres est dans la table de 9.',10:"Un nombre est divisible par 10 s'il se termine par 0.",100:"Un nombre est divisible par 100 s'il se termine par 00."};
+function crit(n,d){const s=String(n),ok=n%d==0;
+ if(d==3||d==9){const ds=[...s].map(Number),t=ds.reduce((a,b)=>a+b,0);return `Par ${d} : somme des chiffres ${ds.join(' + ')} = ${t} ; ${t} ${t%d?"n'est pas":'est'} dans la table de ${d} → <b>${ok?'oui':'non'}</b>.`}
+ if(d==100)return `Par 100 : il se termine par ${s.slice(-2)} → <b>${ok?'oui':'non'}</b>.`;
+ return `Par ${d} : il se termine par ${s.slice(-1)} → <b>${ok?'oui':'non'}</b>.`;
+}
+function gCrit(){
+ if(R(0,1)){const d=pick([2,3,5,9,10,100]),yes=R(0,1);let n;
+  do{n=yes?d*R(Math.ceil(100/d),Math.floor(9999/d)):(d==9?3*R(34,3333):d==10?5*R(20,1999):d==100?10*R(10,999):R(100,9999))}while((n%d==0)!=!!yes);
+  return {kind:'choice',opts:['Oui','Non'],ans:yes?'Oui':'Non',text:`<b>${F(n)}</b> est-il divisible par <b>${d}</b> ?`,why:`${RULE[d]}<br>${crit(n,d)}`};
+ }
+ const b=pick([90,30,18,45,6,15,20,100,12,4,9]),n=R(0,4)?b*R(Math.ceil(100/b),Math.floor(9999/b)):R(100,9999),opts=[2,3,5,9,10,100];
+ return {kind:'multi',opts,lab:x=>'par '+x,ans:opts.filter(x=>n%x==0),text:`Par quels nombres <b>${F(n)}</b> est-il divisible ? Touche-les tous (ou aucun), puis valide.`,why:opts.map(d=>crit(n,d)).join('<br>')};
+}
+
+function gP4(){const t=R(0,4);
+ if(t==0){const [a,b]=pick([[4,6],[6,8],[6,9],[8,12],[10,15],[12,18],[15,20],[10,25],[12,15],[9,12],[20,30],[4,10],[6,10]]),L=lcm(a,b),ma=[],mb=[];
+  for(let x=a;x<=L;x+=a)ma.push(x);for(let x=b;x<=L;x+=b)mb.push(x);
+  return {kind:'num',ans:L,unit:'minutes',text:`Deux bus partent ensemble de la gare à 8 h 00. Le bus rouge repart toutes les ${a} minutes, le bus bleu toutes les ${b} minutes. Dans combien de minutes repartiront-ils <b>de nouveau ensemble</b> ?`,why:`Multiples de ${a} : ${ma.join(', ')}.<br>Multiples de ${b} : ${mb.join(', ')}.<br>Le premier multiple commun est ${L} : dans ${L} minutes.`};}
+ if(t==1){const g=R(2,12),[x,y]=pick([[2,3],[3,4],[2,5],[3,5],[4,5],[5,6],[3,7],[4,7],[5,7],[3,8],[5,8],[7,8],[2,7]]),a=g*x,b=g*y;if(b>96)return gP4();
+  return {kind:'num',ans:g,unit:'bouquets',text:`Un fleuriste a ${a} roses et ${b} tulipes. Il veut faire le <b>plus grand nombre</b> de bouquets tous pareils, en utilisant toutes les fleurs. Combien de bouquets peut-il faire ?`,why:`Le nombre de bouquets doit être un diviseur de ${a} et de ${b}.<br>D(${a}) = ${ens(divs(a))}<br>D(${b}) = ${ens(divs(b))}<br>Le plus grand diviseur commun est ${g} : ${g} bouquets de ${x} roses et ${y} tulipes.`};}
+ if(t==2){const k=R(3,9),yes=R(0,1);let n;do{n=R(20,99)}while((n%k==0)!=!!yes);const q=Math.floor(n/k),r=n%k;
+  return {kind:'choice',opts:['Oui','Non'],ans:yes?'Oui':'Non',text:`Un sac contient ${n} billes. Peut-on les partager entre ${k} enfants, pour que chacun en ait <b>autant</b>, sans qu'il en reste ?`,why:yes?`${n} = ${k} × ${q} : ${n} est un multiple de ${k}. Oui, chacun reçoit ${q} billes.`:`${n} = ${k} × ${q} + ${r} : il resterait ${r} ${pl(r,'billes')}. ${n} n'est pas un multiple de ${k}, donc non.`};}
+ if(t==3){const n=pick([12,16,18,20,24,28,30,32,36,40,42,48]),opts=[2,3,4,5,6,7,8,9,10,11,12].filter(x=>x<=n/2),A=opts.filter(x=>n%x==0);
+  return {kind:'multi',opts,ans:A,text:`La classe de gym compte ${n} élèves. On veut faire des équipes de même taille, sans élève de côté. Combien d'élèves peut-il y avoir <b>dans une équipe</b> ? Touche toutes les possibilités.`,why:`Il faut un diviseur de ${n} : ${A.map(x=>`${n/x} équipes de ${x}`).join(' ; ')}.`};}
+ const k=R(6,12),q=R(3,9),m=k*q,r1=R(1,k-2),r2=R(1,k-1-r1),lo=m-r1,hi=m+r2;
+ return {kind:'num',ans:m,unit:'œufs',text:`Un fermier range ses œufs dans des boîtes de ${k}. Toutes ses boîtes sont pleines et il a entre ${lo} et ${hi} œufs. Combien d'œufs a-t-il ?`,why:`Le nombre d'œufs est un multiple de ${k}. Entre ${lo} et ${hi}, le seul multiple de ${k} est ${m} = ${k} × ${q}.`};
+}
+
+const WORDS=['dividende','diviseur','quotient','reste'];
+const DEF={dividende:"le nombre que l'on partage",diviseur:'le nombre par lequel on divise',quotient:'le résultat de la division',reste:'ce qui reste ; il est toujours plus petit que le diviseur'};
+const Cap=w=>w[0].toUpperCase()+w.slice(1);
+function gVoc(){const d=R(3,9),q=R(12,99),r=R(1,d-1),D=d*q+r,V={dividende:D,diviseur:d,quotient:q,reste:r},t=R(0,3),eq=`${D} : ${d} = ${q} reste ${r}`;
+ if(t<2)return {kind:'vocab',D,d,V,place:{},sel:null,wo:shuf(WORDS),text:`Associe chaque mot à son nombre : touche un mot, puis sa case.`,why:`${eq}.<br>${WORDS.map(w=>`<b>${Cap(w)}</b> : ${DEF[w]}.`).join('<br>')}`};
+ const w=pick(WORDS);
+ if(t==2)return {kind:'choice',opts:shuf([D,d,q,r]).map(String),ans:String(V[w]),text:`${eq}<br>Quel nombre est le <b>${w}</b> ?`,why:`Le ${w}, c'est ${DEF[w]} : ${V[w]}.`};
+ return {kind:'choice',opts:WORDS.map(Cap),ans:Cap(w),text:`${eq}<br>Comment s'appelle le nombre <b>${V[w]}</b> ?`,why:`${V[w]} est le ${w} : ${DEF[w]}.`};
+}
+
+function gCol(lv){let d,D;
+ if(lv!=2){d=R(2,9);D=R(0,2)?R(1000,9999):R(100,999)}
+ else{d=R(0,2)?R(11,39):R(11,99);D=R(Math.max(d*10,100),9999)}
+ const steps=build(D,d),fields=[];steps.forEach((s,j)=>{fields.push({j,f:'q'});if(s.q)fields.push({j,f:'pr'},{j,f:'re'})});
+ return {kind:'col',D,d,steps,fields,k:0,err:0,t:0,msg:'',text:`Calcule en colonne : <b>${F(D)} : ${d}</b>`};
+}
+
+function gPreuve(){const d=R(0,2)?R(2,9):R(11,25),q=R(11,R(0,1)?99:250),r=R(0,d-1),D=d*q+r,t=R(0,2);
+ if(t<2)return {kind:'num',ans:D,text:t==0?`Fais la preuve de <b>${F(D)} : ${d} = ${q} reste ${r}</b>.<br>${q} × ${d} + ${r} = ?`:`Trouve le dividende :<br><b>? : ${d} = ${q} reste ${r}</b>`,
+  why:`${q} × ${d} = ${F(q*d)}, puis ${F(q*d)} + ${r} = ${F(D)}. `+(t==0?'On retrouve le dividende : la division est juste.':`Le dividende est ${F(D)}.`)};
+ let qq=q,rr=r;const v=R(0,1)?0:R(1,3);
+ if(v==1)rr=r+R(1,3);else if(v==2){qq=q-1;rr=r+d}else if(v==3)qq=q+1;
+ const val=qq*d+rr,ok=val===D&&rr<d;
+ return {kind:'choice',opts:['Juste','Faux'],ans:ok?'Juste':'Faux',text:`Cette division est-elle juste ?<br><b>${F(D)} : ${d} = ${qq} reste ${rr}</b>`,
+  why:`Preuve : ${qq} × ${d} + ${rr} = ${F(qq*d)} + ${rr} = ${F(val)}. `+(val!==D?`On devrait trouver ${F(D)} : c'est faux. La bonne réponse : ${q} reste ${r}.`:rr>=d?`On retrouve ${F(D)}, mais le reste ${rr} n'est pas plus petit que le diviseur ${d} : on pouvait mettre ${d} une fois de plus. C'est faux, la bonne réponse : ${q} reste ${r}.`:`On retrouve ${F(D)} et le reste ${rr} est plus petit que ${d} : c'est juste.`)};
+}
+
+const P8=[
+ [[8,9,12,15],[2,8],'up',(n,k)=>`${n} élèves partent en course d'école en minibus de ${k} places. Combien de minibus faut-il au minimum ?`,'élèves'],
+ [[6,10,12],[3,25],'down',(n,k)=>`Un fermier a ${n} œufs. Il les range dans des boîtes de ${k}. Combien de boîtes <b>pleines</b> peut-il remplir ?`,'œufs'],
+ [[6,10,12],[3,25],'rest',(n,k)=>`Un fermier a ${n} œufs. Il remplit des boîtes de ${k} œufs. Combien d'œufs <b>restent</b> hors des boîtes ?`,'œufs'],
+ [[3,4,5,6,7,8,9,12,15],[3,20],'down',(n,k)=>`Un ruban mesure ${n} cm. On y coupe des morceaux de ${k} cm. Combien de morceaux entiers obtient-on ?`,'cm'],
+ [[4,6,8,9],[3,20],'up',(n,k)=>`Il faut coller ${n} photos dans un album, ${k} photos par page. Combien de pages faut-il pour toutes les coller ?`,'photos'],
+ [[6,8,10],[3,12],'up',(n,k)=>`${n} invités viennent à la fête. Chaque table a ${k} places. Combien de tables faut-il installer ?`,'invités'],
+ [[4,5,6,7,8,9,12,15],[2,9],'down',(n,k)=>`Avec ${n} francs, combien de livres à ${k} francs peut-on acheter ?`,'francs'],
+ [[3,4,5,6,7,8,9],[3,15],'down',(n,k)=>`On partage ${n} bonbons équitablement entre ${k} enfants. Combien de bonbons reçoit chaque enfant ?`,'bonbons'],
+ [[3,4,5,6,7,8,9],[3,15],'rest',(n,k)=>`On partage ${n} bonbons équitablement entre ${k} enfants. Combien de bonbons reste-t-il ?`,'bonbons'],
+ [[8,12,15,20],[2,10],'up',(n,k)=>`La bibliothèque doit ranger ${n} livres, ${k} par étagère. Combien d'étagères faut-il ?`,'livres'],
+ [[4,6,8],[3,20],'up',(n,k)=>`${n} skieurs attendent la télécabine. Chaque cabine prend ${k} personnes. Combien de cabines faut-il pour tous les monter ?`,'skieurs']
+];
+function gP8(){const [ks,[a,b],m,t,w]=pick(P8),k=pick(ks),q=R(a,b),r=R(0,6)?R(1,k-1):0,n=k*q+r,ans=m=='rest'?r:(m=='up'&&r?q+1:q),div=`${n} : ${k} = ${q}`+(r?` reste ${r}`:', sans reste');
+ let why;
+ if(!r)why=`${div}. `+(m=='rest'?'Il ne reste rien : 0.':`Pas de reste : la réponse est ${q}.`);
+ else if(m=='up')why=`${div}. Avec ${q}, il reste encore ${r} ${pl(r,w)} : il en faut <b>un de plus</b>, donc ${q+1}. On arrondit au-dessus.`;
+ else if(m=='down')why=`${div}. Ce qui reste (${r} ${pl(r,w)}) ne suffit pas pour un de plus : on garde ${q}. On arrondit au-dessous.`;
+ else why=`${div}. La question demande ce qui reste : ${r}. Preuve : ${q} × ${k} + ${r} = ${n}.`;
+ return {kind:'num',ans,text:t(n,k),why,pq:q,pr:r};
+}
+/*END*/
+
+const MODES=[
+ {id:'livrets',name:'Livrets',goal:'Maîtriser le répertoire multiplicatif de 1 × 1 à 12 × 12.',gen:gTables},
+ {id:'multiples',name:'Multiples et diviseurs',goal:"Écrire l'ensemble des multiples et l'ensemble des diviseurs d'un nombre plus petit que 100.",gen:gMD},
+ {id:'criteres',name:'Critères',goal:'Connaître les critères de divisibilité par 2, 3, 5, 9, 10 et 100.',gen:gCrit},
+ {id:'problemes-md',name:'Problèmes M et D',goal:'Utiliser les multiples et les diviseurs pour résoudre des problèmes.',gen:gP4},
+ {id:'vocabulaire',name:'Vocabulaire',goal:'Connaître les mots de la division : dividende, diviseur, quotient, reste.',gen:gVoc},
+ {id:'colonne',name:'Division en colonne',goal:'Effectuer des divisions en colonne, pas à pas.',gen:()=>gCol(S.lvl)},
+ {id:'preuve',name:'Preuve',goal:'Prouver une division par la multiplication : quotient × diviseur + reste = dividende.',gen:gPreuve},
+ {id:'problemes-division',name:'Problèmes de division',goal:'Résoudre des problèmes de division et choisir quoi faire avec le reste.',gen:gP8},
+ {id:'entrainement',name:'Entraînement TS',goal:'Tous les objectifs mélangés, comme le jour du TS.',ts:1}
+];
+const BRAVO=['Bravo !','Super !','Exact !','Génial !','Bien joué !','Parfait !'];
+const KEY='ts-multiples-diviseurs-v1';
+const $=s=>document.querySelector(s);
+const load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.m)return s}catch(e){}return {m:{},lvl:1,chr:0}};
+let S=load(),M=MODES[0],Q=null,chrono=null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const stars=o=>{const c=o?o.last.reduce((a,b)=>a+b,0):0;return c>=10?3:c>=8?2:c>=5?1:0};
+const starHTML=n=>'★'.repeat(n)+`<i>${'★'.repeat(3-n)}</i>`;
+
+function pot(D,d,st,k,color){
+ const s=String(D),L=s.length,rows=[],row=()=>{const r=Array(L+1).fill(null);rows.push(r);return r};
+ const r0=row();[...s].forEach((c,i)=>r0[i+1]={c,x:color?'k-dividende':''});
+ let cur=r0,fi=0,qs='',now=0;
+ for(let j=0;j<st.length;j++){const S=st[j];
+  if(fi>=k){now=1;break}qs+=S.q;fi++;
+  if(S.q){const ps=String(S.pr),a=S.col-ps.length+1;
+   if(fi>=k){row()[S.col+1]={c:'?',x:'now'};break}
+   const r=row();r[a]={c:'−',x:'u'};[...ps].forEach((c,i)=>r[a+1+i]={c,x:'u'});fi++;
+   if(fi>=k){row()[S.col+1]={c:'?',x:'now'};break}
+   const rs=String(S.re),b=S.col-rs.length+1,r2=row();[...rs].forEach((c,i)=>r2[b+1+i]={c});cur=r2;fi++;
+  }
+  if(j+1<st.length)cur[S.col+2]={c:s[S.col+1],x:'dn'};
+ }
+ if(color&&cur!==r0)cur.forEach(c=>{if(c)c.x='k-reste'});
+ return `<div class="pot" aria-label="Division posée ${D} divisé par ${d}"><div class="pl" style="grid-template-columns:repeat(${L+1},.8em)">${rows.map(r=>r.map(c=>`<i class="${c&&c.x||''}">${c?c.c:''}</i>`).join('')).join('')}</div><div class="pd"><i class="${color?'k-diviseur':''}">${d}</i><i class="${color?'k-quotient':''}">${qs}${now?'<b class="now">?</b>':''}</i></div></div>`;
+}
+
+function body(){const q=Q;
+ if(q.kind=='num')return `<div class="inrow"><input id="in" inputmode="numeric" autocomplete="off" enterkeyhint="done" aria-label="Ta réponse">${q.unit?`<span>${q.unit}</span>`:''}</div>`;
+ if(q.kind=='choice')return `<div class="ch">${q.opts.map(o=>`<button type="button" class="opt" data-c="${o}">${o}</button>`).join('')}</div>`;
+ if(q.kind=='multi')return `<div class="mu${q.grid?' grid':''}">${q.opts.map(o=>`<button type="button" class="opt" data-m="${o}" aria-pressed="false">${q.lab?q.lab(o):o}</button>`).join('')}</div>`;
+ if(q.kind=='vocab'){const used=new Set(Object.values(q.place));
+  return `<div class="words">${q.wo.map(w=>`<button type="button" class="chip${q.sel==w?' on':''}${used.has(w)?' used':''}" data-w="${w}" aria-pressed="${q.sel==w}">${w}</button>`).join('')}</div><div class="vrow">${pot(q.D,q.d,build(q.D,q.d),1e9,true)}<div class="slots">${WORDS.map(w=>`<button type="button" class="slot k-${w}${q.res?(q.place[w]==w?' good':' bad'):''}" data-s="${w}"><b>${q.V[w]}</b><span>${q.place[w]||'…'}</span></button>`).join('')}</div></div>`}
+ if(q.kind=='col'){const f=q.fields[q.k];let ask='';
+  if(f){const s=q.steps[f.j];ask=f.f=='q'?`Combien de fois ${q.d} dans ${s.p} ?`:f.f=='pr'?`Multiplie : ${s.q} × ${q.d} = ?`:`Soustrais : ${s.p} − ${s.pr} = ?`}
+  return `<div class="colw">${pot(q.D,q.d,q.steps,q.k,false)}<div class="side">${q.msg?`<p class="msg">${q.msg}</p>`:''}${f?`<label for="in" class="ask">${ask}</label><div class="inrow"><input id="in" inputmode="numeric" autocomplete="off" enterkeyhint="done"></div>`:''}</div></div>`}
+ return '';
+}
+const rw=()=>{$('#w').innerHTML=body();focusIn()};
+const focusIn=()=>{const i=$('#in');if(i&&!Q.done)try{i.focus({preventScroll:true})}catch(e){}};
+
+function next(){
+ let gm=M;if(M.ts)gm=pick(MODES.filter(m=>!m.ts));
+ Q=gm.gen();Q.gid=gm.id;Q.mode=M.id;Q.from=M.ts?gm.name:'';Q.done=0;if(Q.kind=='multi')Q.pick=new Set();
+ $('#q').innerHTML=`<p class="pr">${Q.from?`<span class="from">${Q.from}</span><br>`:''}${Q.text}</p><div id="w">${body()}</div>`;
+ $('#fb').hidden=true;$('#nx').hidden=true;$('#ok').hidden=Q.kind=='choice';
+ focusIn();
+}
+function note(t){const f=$('#fb');f.className='fb';f.innerHTML=t;f.hidden=false}
+function fbShow(ok,html,title){const f=$('#fb');f.className='fb '+(ok?'ok':'ko');f.innerHTML=`<b>${title||(ok?pick(BRAVO):'Pas tout à fait…')}</b>${html}`;f.hidden=false}
+function record(id,ok){const o=S.m[id]||(S.m[id]={ok:0,tot:0,last:[],run:0,best:0});o.tot++;if(ok){o.ok++;o.run++;o.best=Math.max(o.best,o.run)}else o.run=0;o.last.push(ok?1:0);if(o.last.length>10)o.last.shift();save();stats()}
+const RP_TYPE={livrets:'livret',multiples:'diviseurs-oubli',criteres:'critere','problemes-md':'probleme-md',vocabulaire:'vocab-div',colonne:'col-calcul',preuve:'reste','problemes-division':'probleme-reste'};
+function finish(ok,html){Q.done=1;record(Q.mode,ok);
+ if(window.RP){if(ok)RP.juste();else html+=RP.explique(Q.rp||RP_TYPE[Q.gid],Q.text.replace(/<br>[\s\S]*$/,'').replace(/<[^>]+>/g,''))}
+ document.querySelectorAll('#q input,#q button').forEach(x=>x.disabled=true);$('#ok').hidden=true;
+ if(chrono){if(ok){chrono.n++;tick();next();note('<b class="okc">Juste !</b>')}else{fbShow(false,html);const id=chrono.id;setTimeout(()=>{if(chrono&&chrono.id==id)next()},1800)}return}
+ fbShow(ok,html);$('#nx').hidden=false;try{$('#nx').focus({preventScroll:true})}catch(e){}
+}
+const val=()=>{const i=$('#in');if(!i)return null;const s=i.value.replace(/[\s'’. ]/g,'');return /^\d{1,7}$/.test(s)?+s:null};
+
+function check(){if(!Q||Q.done)return;const q=Q;
+ if(q.kind=='num'){const v=val();if(v==null){note('Écris un nombre, puis valide.');focusIn();return}
+  if(q.gid==='problemes-division')q.rp=(v!==q.pq&&v!==q.pq+1&&v!==q.pr&&Math.abs(v-q.ans)<=2)?'col-calcul':'probleme-reste';
+  finish(v===q.ans,(v===q.ans?'':`Tu as écrit ${F(v)}. La réponse est <b>${F(q.ans)}</b>.<br>`)+q.why)}
+ else if(q.kind=='multi'){const A=new Set(q.ans),miss=q.ans.filter(x=>!q.pick.has(x)),extra=[...q.pick].filter(x=>!A.has(x));
+  document.querySelectorAll('#q [data-m]').forEach(b=>{const v=+b.dataset.m;b.classList.add(A.has(v)?(q.pick.has(v)?'good':'miss'):(q.pick.has(v)?'bad':'x'))});
+  const L=x=>q.lab?q.lab(x):x;
+  if(q.gid==='multiples'){const dv=/diviseurs/.test(q.text);q.rp=dv?(extra.length?'confusion-md':'diviseurs-oubli'):(extra.some(x=>{const k=+((q.text.match(/multiples de (\d+)/)||[])[1]||0);return k&&k%x===0})?'confusion-md':'livret')}
+  finish(!miss.length&&!extra.length,(miss.length?`Il manquait : ${miss.map(L).join(', ')}.<br>`:'')+(extra.length?`En trop : ${extra.map(L).join(', ')}.<br>`:'')+q.why)}
+ else if(q.kind=='vocab'){if(Object.keys(q.place).length<4){note('Place les quatre mots avant de valider.');return}
+  q.res=1;const ok=WORDS.every(w=>q.place[w]==w);rw();finish(ok,q.why)}
+ else if(q.kind=='col')colStep();
+}
+function colStep(){const q=Q,f=q.fields[q.k],s=q.steps[f.j],v=val();if(v==null){q.msg='Écris un nombre, puis valide.';rw();return}
+ const good=f.f=='q'?s.q:f.f=='pr'?s.pr:s.re;
+ if(v!==good){q.err++;q.t++;if(q.t===1){q.rpc=q.rpc||{};const ty=f.f=='q'?'col-quotient':'col-calcul';q.rpc[ty]=(q.rpc[ty]||0)+1}
+  if(q.t<2){q.msg='<span class="ko">Pas encore.</span> '+(f.f=='q'?(q.d<10?`Cherche dans le livret de ${q.d} le plus grand résultat qui ne dépasse pas ${s.p}.`:`Essaie ${q.d} × 2, ${q.d} × 3… sans dépasser ${s.p}.`):f.f=='pr'?`Calcule ${s.q} × ${q.d}.`:`Calcule ${s.p} − ${s.pr}. Le reste doit être plus petit que ${q.d}.`);rw();return}
+  q.msg=`<span class="ko">C'est ${good}.</span> `+(f.f=='q'?`${q.d} × ${s.q} = ${s.q*q.d} ne dépasse pas ${s.p}, mais ${q.d} × ${s.q+1} = ${(s.q+1)*q.d} dépasse.`:f.f=='pr'?`${s.q} × ${q.d} = ${s.pr}.`:`${s.p} − ${s.pr} = ${s.re}.`);
+ }else q.msg='<span class="okc">Oui !</span>';
+ q.t=0;q.k++;const nf=q.fields[q.k];
+ if(!nf||nf.j!==f.j){if(f.f=='q'&&s.q==0)q.msg+=` ${q.d} ne va pas dans ${s.p} : on écrit 0 au quotient.`;const ns=q.steps[f.j+1];if(ns)q.msg+=` On abaisse le ${String(q.D)[s.col+1]} : on obtient ${ns.p}.`}
+ rw();
+ if(!nf){if(q.rpc)q.rp=Object.entries(q.rpc).sort((a,b)=>b[1]-a[1])[0][0];const Qt=Math.floor(q.D/q.d),Rr=q.D%q.d;finish(q.err==0,`${F(q.D)} : ${q.d} = <b>${F(Qt)}</b> reste <b>${Rr}</b>.<br>Preuve : ${F(Qt)} × ${q.d} + ${Rr} = ${F(Qt*q.d)} + ${Rr} = ${F(q.D)}.`+(q.err?`<br>${q.err} erreur${q.err>1?'s':''} en route : essaie la suivante sans faute !`:''))}
+}
+
+function startChrono(){chrono={id:Date.now(),end:Date.now()+60000,n:0};chrono.iv=setInterval(tick,200);tools();next();tick()}
+function tick(){if(!chrono)return;const left=Math.max(0,Math.ceil((chrono.end-Date.now())/1000)),el=$('#cd');if(el)el.textContent=`${left} s · ${chrono.n} juste${chrono.n>1?'s':''}`;if(left<=0)stopChrono(1)}
+function stopChrono(end){if(!chrono)return;clearInterval(chrono.iv);const n=chrono.n;chrono=null;
+ if(end){S.chr=Math.max(S.chr||0,n);save();Q.done=1;document.querySelectorAll('#q input,#q button').forEach(x=>x.disabled=true);$('#ok').hidden=true;
+  fbShow(true,`${n} bonne${n>1?'s':''} réponse${n>1?'s':''} en une minute. Ton record : ${S.chr}.`,'Temps écoulé !');$('#nx').hidden=false}
+ tools()}
+function tools(){const t=$('#tools'),lv=S.lvl||1;
+ if(M.id=='livrets')t.innerHTML=chrono?`<button type="button" class="tool on" id="chs">Arrêter le chrono</button><span id="cd" class="cd"></span>`:`<button type="button" class="tool" id="ch">Chrono 1 minute</button><span class="cd">Record : ${S.chr||0}</span>`;
+ else if(M.id=='colonne')t.innerHTML=[1,2].map(l=>`<button type="button" class="tool${lv==l?' on':''}" data-l="${l}" aria-pressed="${lv==l}">Diviseur à ${l} chiffre${l>1?'s':''}</button>`).join('');
+ else t.innerHTML='';
+ t.hidden=!t.innerHTML;
+}
+function tabs(){$('#tabs').innerHTML=MODES.map(m=>`<a href="#${m.id}" class="tab${m===M?' on':''}${m.ts?' ts':''}" ${m===M?'aria-current="page"':''}><span>${m.name}</span><small>${starHTML(stars(S.m[m.id]))}</small></a>`).join('');
+ const a=$('.tab.on');if(a)try{a.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}}
+function stats(){const o=S.m[M.id]||{ok:0,tot:0,last:[],run:0,best:0},n=stars(S.m[M.id]);
+ $('#st').innerHTML=`<span class="stars" aria-label="${n} étoile${n>1?'s':''} sur 3">${starHTML(n)}</span><span><b>${o.ok}</b> juste${o.ok>1?'s':''} sur ${o.tot}</span><span>Série : <b>${o.run}</b> (record ${o.best})</span>`;
+ $('#tot').textContent=MODES.reduce((a,m)=>a+stars(S.m[m.id]),0);
+ $('#tabs').querySelectorAll('.tab small').forEach((s,i)=>s.innerHTML=starHTML(stars(S.m[MODES[i].id])));
+}
+function go(){const id=location.hash.slice(1);M=MODES.find(m=>m.id==id)||MODES[0];stopChrono(0);tabs();$('#mt').textContent=M.name;$('#goal').textContent=M.goal;$('#cf').hidden=true;tools();stats();next()}
+
+$('#f').addEventListener('submit',e=>{e.preventDefault();check()});
+$('#q').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||!Q||Q.done)return;
+ if(b.dataset.c!=null){const ok=b.dataset.c===Q.ans;b.classList.add(ok?'good':'bad');if(!ok)document.querySelectorAll('#q [data-c]').forEach(x=>{if(x.dataset.c===Q.ans)x.classList.add('good')});finish(ok,Q.why)}
+ else if(b.dataset.m!=null){const v=+b.dataset.m;Q.pick.has(v)?Q.pick.delete(v):Q.pick.add(v);b.setAttribute('aria-pressed',Q.pick.has(v))}
+ else if(b.dataset.w){Q.sel=Q.sel==b.dataset.w?null:b.dataset.w;rw()}
+ else if(b.dataset.s){const s=b.dataset.s;if(Q.sel){for(const k in Q.place)if(Q.place[k]==Q.sel)delete Q.place[k];Q.place[s]=Q.sel;Q.sel=null}else delete Q.place[s];rw()}
+});
+$('#nx').addEventListener('click',next);
+$('#tools').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='ch')startChrono();else if(b.id=='chs')stopChrono(0);else if(b.dataset.l){S.lvl=+b.dataset.l;save();tools();next()}});
+$('#rs').addEventListener('click',()=>{$('#cfq').textContent=`Effacer les justes et les étoiles de « ${M.name} » ?`;$('#cf').hidden=false});
+$('#cfn').addEventListener('click',()=>{$('#cf').hidden=true});
+$('#cfy').addEventListener('click',()=>{stopChrono(0);delete S.m[M.id];if(M.id=='livrets')S.chr=0;save();$('#cf').hidden=true;tools();stats();next()});
+$('#cfa').addEventListener('click',()=>{stopChrono(0);S={m:{},lvl:S.lvl||1,chr:0};save();$('#cf').hidden=true;tools();stats();next()});
+addEventListener('hashchange',go);
+$('#ex').innerHTML=pot(87,4,build(87,4),1e9,true);
+go();
+}
+</script>
+<script>window.RC_CLES=["ts-multiples-diviseurs-v1"];</script>
+<script>window.RECOMP={app:"ts",profils:true}</script>
+<script>window.RPARENT={app:'ts',defaut:'livret',
+astuces:['Avant de valider, refais le calcul dans l\'autre sens : c\'est la preuve.','Écris les étapes : on voit tout de suite où ça glisse.','Un livret difficile ? Pars d\'un résultat que tu connais.'],
+moments:['L\'enfant explique au parent comment on fait une division en colonne, sur un exemple qu\'il choisit. Le parent joue l\'élève qui pose des questions.','Le parent dit un nombre (ex. 36), l\'enfant trouve tous ses diviseurs ; puis on inverse les rôles.','Duel de livrets : 3 calculs chacun, celui qui répond peut poser le suivant.','Chercher ensemble un problème de la vie de tous les jours avec un reste (partager des biscuits, des places en voiture) et décider : on arrondit au-dessus ou au-dessous ?'],
+types:{
+livret:{nom:'Livret pas encore automatique',enfant:'Ce résultat du livret n\'est pas encore « par cœur ». Pas grave : retrouve-le à partir d\'un calcul connu, par exemple 7 × 8 = 7 × 7 + 7 = 56.',astuce:'Un livret difficile ? Pars d\'un résultat que tu connais et ajoute une fois de plus.',ensemble:'Duel de livrets : le parent pose 3 calculs, puis l\'enfant interroge le parent. Choisir les calculs « coriaces » de la séance.',pourquoi:'Tant qu\'un résultat n\'est pas mémorisé, l\'enfant recompte et se trompe souvent d\'une ligne (7 × 8 = 54 ou 63). C\'est normal : la mémorisation prend des semaines de petites répétitions.',aider:'Écrire 3 calculs coriaces sur un post-it, les redemander le soir et le lendemain matin. Montrer l\'astuce « je pars d\'un calcul que je connais ».',eviter:'« Tu devrais savoir ça depuis longtemps. » Faire réciter toute la table d\'un bloc.'},
+'confusion-md':{nom:'Multiples et diviseurs confondus',enfant:'Les diviseurs de 12 sont plus petits que 12 : ils « rentrent » dans 12 sans reste. Les multiples de 3 sont plus grands : on avance de 3 en 3 (3, 6, 9, 12…).',astuce:'Diviseur = rentre dedans. Multiple = dans la table.',ensemble:'Avec 12 objets (pâtes, Lego) : faire des paquets égaux. Les tailles de paquets possibles sont les diviseurs de 12.',pourquoi:'Les deux mots parlent de la même relation (12 = 3 × 4), vue dans un sens ou dans l\'autre. Beaucoup d\'élèves mélangent les deux, surtout au début.',aider:'Phrase clé à faire dire : « 3 est un diviseur de 12, donc 12 est un multiple de 3 ». Manipuler 12 objets en paquets égaux.',eviter:'« C\'est pourtant simple. » Donner seulement la définition sans exemple concret.'},
+'diviseurs-oubli':{nom:'Diviseurs oubliés',enfant:'Pour n\'en oublier aucun, cherche les paires : 1 × 12, 2 × 6, 3 × 4. Chaque paire donne deux diviseurs. Tu t\'arrêtes quand les paires se retournent.',astuce:'Cherche les diviseurs par paires, en commençant par 1 × le nombre.',pourquoi:'L\'enfant cherche au hasard au lieu d\'avoir une méthode : il en trouve quelques-uns, puis s\'arrête.',aider:'Faire écrire les paires dans un tableau à deux colonnes, en essayant 1, 2, 3… dans l\'ordre.',eviter:'Donner la liste toute faite.'},
+critere:{nom:'Critère de divisibilité',enfant:'Par 2, 5 et 10, on regarde seulement le dernier chiffre. Par 3 et 9, on additionne tous les chiffres et on regarde si la somme est dans la table.',astuce:'Dernier chiffre pour 2, 5, 10 ; somme des chiffres pour 3 et 9.',pourquoi:'Il y a deux familles de critères (dernier chiffre / somme des chiffres) et l\'enfant applique la mauvaise : par exemple « 27 finit par 7, donc pas divisible par 3 ».',aider:'Trier ensemble les 6 critères en deux familles sur une fiche. Tester avec des numéros de maison ou des prix.',eviter:'Faire apprendre les 6 critères par cœur sans les classer.'},
+'vocab-div':{nom:'Mots de la division',enfant:'Dividende = le nombre qu\'on partage. Diviseur = par combien on partage. Quotient = le résultat. Reste = ce qui reste, toujours plus petit que le diviseur.',astuce:'Dividende, c\'est le gâteau ; diviseur, le nombre de parts ; quotient, la part de chacun.',pourquoi:'Quatre mots nouveaux qui se ressemblent (dividende / diviseur). Sans image concrète, ils restent abstraits.',aider:'Raconter un partage réel (23 biscuits pour 4) et faire nommer chaque nombre.',eviter:'Corriger seulement le mot sans redonner l\'image du partage.'},
+'col-quotient':{nom:'Combien de fois dans la division en colonne',enfant:'Pour savoir combien de fois le diviseur entre, cherche dans le livret le plus grand résultat qui ne dépasse pas. Si tu dépasses, recule d\'un.',astuce:'Le plus grand résultat du livret qui ne dépasse pas.',pourquoi:'C\'est l\'étape la plus difficile : il faut estimer. L\'enfant prend souvent un chiffre trop grand (et la soustraction devient impossible) ou trop petit (le reste dépasse le diviseur).',aider:'Écrire la « liste du livret » du diviseur à côté de la division (×1, ×2, ×3…) : l\'estimation devient une lecture.',eviter:'Refaire la division à sa place.'},
+'col-calcul':{nom:'Petit calcul qui glisse',enfant:'Ta méthode est bonne : c\'est un petit calcul (multiplication ou soustraction) qui a glissé. Vérifie chaque étape avant d\'abaisser le chiffre suivant.',astuce:'Méthode bonne, calcul à vérifier : regarde chaque soustraction.',pourquoi:'Dans une longue division, l\'attention se partage entre la méthode et les calculs. Une erreur de livret ou de soustraction fausse tout le reste.',aider:'Féliciter la méthode d\'abord, puis chercher ensemble l\'étape exacte où ça a glissé.',eviter:'« Tout est faux. » La méthode est souvent juste.'},
+reste:{nom:'Reste et preuve',enfant:'Le reste doit toujours être plus petit que le diviseur, sinon le diviseur pouvait entrer une fois de plus. La preuve : quotient × diviseur + reste = dividende.',astuce:'Reste plus petit que le diviseur, et preuve à la fin.',pourquoi:'L\'enfant oublie l\'ordre de la preuve (multiplier, puis ajouter le reste) ou accepte un reste trop grand.',aider:'Faire la preuve d\'une division ensemble, avec la phrase « quotient fois diviseur, plus le reste ».',eviter:'Sauter la preuve « pour aller plus vite ».'},
+'probleme-reste':{nom:'Que faire du reste dans un problème',enfant:'Relis la question. S\'il faut transporter tout le monde, il faut un minibus de plus (on arrondit au-dessus). S\'il faut des boîtes pleines, on garde le quotient. Si on demande ce qui reste, c\'est le reste.',astuce:'Relis la question : tout le monde doit-il avoir une place ?',ensemble:'Inventer à deux un problème avec un reste (places en voiture, biscuits) et décider ensemble : on arrondit au-dessus ou au-dessous ?',pourquoi:'Le calcul est souvent juste, mais l\'enfant ne revient pas à l\'histoire pour interpréter le reste.',aider:'Faire dessiner la situation (les minibus, les boîtes) : le reste devient visible.',eviter:'« Tu n\'as pas lu la question. » Dire plutôt : « relis la question, qu\'est-ce qu\'on cherche ? ».'},
+'probleme-md':{nom:'Problème : multiple ou diviseur ?',enfant:'« Repartir ensemble » ou « en même temps » : on cherche un multiple commun. « Partager en groupes pareils » : on cherche un diviseur commun.',astuce:'Ensemble plus tard = multiple. Partager en parts égales = diviseur.',pourquoi:'L\'enfant connaît les multiples et les diviseurs, mais ne reconnaît pas lequel le problème demande.',aider:'Surligner ensemble les mots-clés de l\'énoncé et les associer à « multiple » ou « diviseur ».',eviter:'Donner l\'opération à faire.'}
+}};</script>
+<!--RECOMP-DEBUT : seance + recompense mini-jeu (1 min de jeu pour 15 min de travail, au prorata) -->
+<style>
+.rc-pill{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));z-index:9000;display:flex;align-items:center;gap:8px;padding:5px 14px 5px 5px;border-radius:999px;background:#1d2140;color:#fff;font:700 14px/1.15 system-ui,-apple-system,"Segoe UI",sans-serif;border:2px solid #fff;box-shadow:0 4px 14px rgb(0 0 0/.28);cursor:pointer;min-height:50px;text-align:left}
+.rc-pill:focus-visible,.rc-btn:focus-visible,.rc-col:focus-visible,.rc-in:focus-visible{outline:3px solid #ffb000;outline-offset:2px}
+.rc-av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:900 17px system-ui,sans-serif;color:#fff;flex:none;position:relative}
+.rc-av svg{position:absolute;inset:-3px;width:44px;height:44px;transform:rotate(-90deg)}
+.rc-pill small{display:block;font-weight:600;opacity:.85;font-size:12px}
+.rc-pill.gagne{background:#0d7a43}
+.rc-ov *,.rc-game *,.rc-pill *{box-sizing:border-box}
+.rc-ov{position:fixed;inset:0;z-index:9500;background:rgb(10 12 30/.72);display:grid;place-items:center;padding:16px;overflow:auto}
+.rc-box{background:#fff;color:#161a33;border-radius:22px;padding:22px clamp(16px,4vw,26px);max-width:460px;width:100%;font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 10px 40px rgb(0 0 0/.35)}
+.rc-box h2{font:900 clamp(24px,6vw,30px)/1.1 system-ui,sans-serif;margin:0 0 8px;color:#161a33}
+.rc-box h3{font:800 16px system-ui,sans-serif;margin:16px 0 6px;color:#161a33}
+.rc-box p{margin:6px 0}
+.rc-big{font:900 44px/1 system-ui,sans-serif;color:#0d7a43;margin:10px 0}
+.rc-btn{min-height:48px;padding:10px 18px;border-radius:14px;border:2px solid #c9cfe6;background:#eef1fb;color:#161a33;font:800 16px system-ui,sans-serif;cursor:pointer}
+.rc-btn.go{background:#ff5a36;border-color:#ff5a36;color:#fff}
+.rc-btn[disabled]{opacity:.45;cursor:default}
+.rc-btn[aria-pressed=true]{background:#161a33;border-color:#161a33;color:#fff}
+.rc-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.rc-cols{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.rc-col{width:44px;height:44px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #c9cfe6;cursor:pointer}
+.rc-col[aria-pressed=true]{box-shadow:0 0 0 3px #161a33}
+.rc-in{font:700 18px system-ui,sans-serif;padding:10px 12px;border-radius:12px;border:2px solid #c9cfe6;width:100%;min-height:48px;color:#161a33;background:#fff}
+.rc-bar{height:12px;border-radius:6px;background:#e3e7f4;overflow:hidden;margin:6px 0}.rc-bar i{display:block;height:100%;background:#0d7a43}
+.rc-note{font-size:14px;color:#4b5175}
+.rc-fun{background:#fff4d6;border-radius:14px;padding:10px 12px;margin-top:12px;font-weight:600}
+.rc-game{position:fixed;inset:0;z-index:9800;background:#0d1030;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px;touch-action:none;user-select:none;-webkit-user-select:none;font-family:system-ui,sans-serif}
+.rc-hud{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#fff;font:800 18px system-ui,sans-serif}
+.rc-hud b{font-size:24px;color:#ffd23f}
+.rc-game canvas{border-radius:16px;touch-action:none;display:block}
+.rc-game p{color:#c9cfee;margin:0;font:600 14px system-ui,sans-serif;text-align:center;max-width:420px}
+.rc-game .rc-btn{min-height:40px;padding:6px 12px;font-size:14px}
+@media print{.rc-pill,.rc-ov,.rc-game{display:none!important}}
+.rp-box{max-width:720px}
+.rp-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.rp-tiles div{background:#f3f6ff;border-radius:12px;padding:8px 10px}.rp-tiles b{display:block;font:900 22px/1.1 system-ui,sans-serif;color:#191919}.rp-tiles span{font-size:12px;color:#666}
+.rp-carte{border:1px solid #e6e8ef;border-radius:14px;padding:4px 12px 10px;margin:10px 0}
+.rp-carte h3{margin-top:10px}
+.rp-svg{width:100%;height:auto;display:block;margin-top:4px}
+.rp-ax{font:11px system-ui,sans-serif;fill:#666}.rp-val{font:700 12px system-ui,sans-serif;fill:#191919}
+.rp-cons{background:#f6f7fb;border-radius:10px;padding:8px 10px;font-size:15px}
+.rp-err li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #eef0f5;padding:3px 0;list-style:none}.rp-err{padding-left:0}
+.rp-up{color:#b42318;font-weight:800}.rp-down{color:#137a3f;font-weight:800}
+.rp-tab2{border-collapse:collapse;width:100%;font-size:14px}.rp-tab2 td,.rp-tab2 th{border-bottom:1px solid #eef0f5;padding:3px 6px;text-align:right}.rp-tab2 td:first-child,.rp-tab2 th:first-child{text-align:left}
+.rp-idees{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.rp-idee{border:1px solid #e6e8ef;border-radius:14px;padding:8px 12px}.rp-idee h3{margin:6px 0 2px}.rp-idee p{font-size:14px}
+.rp-mini{width:100%;height:auto;max-height:80px;display:block}
+.rp-box #rp-tabs .rc-btn{min-height:40px;padding:6px 12px;font-size:14px}
+.rp-pq{margin-top:8px;padding:8px 12px;border-radius:12px;background:#eef3ff;color:#1d2a55;font:500 15px/1.45 system-ui,sans-serif;text-align:left;display:block}
+.rp-bilan{background:#f3f6ff;border-radius:14px;padding:8px 12px;margin-top:12px;font-size:15px}
+.rp-ens{border:2px dashed #e0a000;border-radius:14px;padding:2px 12px 8px;margin-top:12px}
+.rp-ens h3{margin-top:10px}
+.rp-rap{background:#fff4d6;border-radius:12px;padding:8px 12px;margin-top:12px!important;font-size:15px}
+.rp-lien{background:none;border:0;padding:0;font:inherit;font-weight:800;text-decoration:underline;color:#1d2a55;cursor:pointer}
+.rp-tab{position:fixed;left:max(12px,env(safe-area-inset-left,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));z-index:9000;min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid #1d2140;background:#fff;color:#1d2140;font:800 14px system-ui,sans-serif;box-shadow:0 4px 14px rgb(0 0 0/.18);cursor:pointer}
+.rp-tab.du::after{content:"";position:absolute;top:-2px;right:-2px;width:12px;height:12px;border-radius:50%;background:#e5484d;border:2px solid #fff}
+.rp-tab:focus-visible,.rp-lien:focus-visible{outline:3px solid #ffb000;outline-offset:2px}
+.rp-f{border:1px solid #dfe3f2;border-radius:12px;padding:6px 12px;margin:8px 0}.rp-f summary{cursor:pointer;min-height:34px;padding-top:4px}
+.rp-f p{font-size:15px}
+.rp-n{color:#b42318;font-weight:700;font-size:14px;white-space:nowrap}
+.rp-ul{margin:4px 0;padding-left:20px}.rp-ul li{margin:4px 0}
+.rp-avert{background:#fff4d6;border-radius:10px;padding:6px 10px;font-weight:700;font-size:14px}
+.rp-toast{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:9400;width:min(520px,calc(100vw - 24px));box-sizing:border-box;background:#fff;color:#161a33;border-radius:14px;padding:10px 14px;box-shadow:0 8px 28px rgb(0 0 0/.3);font:15px/1.45 system-ui,sans-serif;border-left:6px solid #5b5bd6;cursor:pointer}
+.rp-toast[hidden]{display:none}
+@media print{.rp-tab,.rp-toast{display:none!important}}
+</style>
+<script>
+{
+/* Reglages de la page (window.RECOMP avant ce bloc) :
+   app = nom court (cle de sauvegarde), profils = choisir un pseudo (true) ou profil unique (false),
+   minutes = duree de seance proposee, ratio = secondes de travail pour 1 seconde de jeu (15 : 1 min pour 15 min),
+   max = reserve maximale de jeu en secondes, fin = phrases droles affichees en fin de seance,
+   pause = fonction qui renvoie true quand le temps ne doit pas compter (ex. onglet parent),
+   adulte = vouvoiement, jeuOptionnel = bouton pour desactiver le mini-jeu (par profil), exemple = exemples de surnoms. */
+const C=Object.assign({app:'app',profils:true,minutes:15,ratio:15,max:600,fin:[],jeuOptionnel:false,exemple:'ex. Fusée, Tigre, Ninja'},window.RECOMP||{});
+const K='recomp-v1-'+C.app;
+const COULS=['#e5484d','#f76b15','#c99400','#30a46c','#0090ff','#8e4ec6','#d6409f','#5b5bd6'];
+const auj=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mmss=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+let D=null;try{D=JSON.parse(localStorage.getItem(K))}catch(e){}
+if(!D||!Array.isArray(D.p))D={p:[],a:null,obj:C.minutes};
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}};
+const nouveau=(n,c)=>({id:'p'+Date.now().toString(36),n,c,banque:0,jour:auj(),trav:0,seance:0,fini:0,best:{}});
+const prof=()=>D.p.find(x=>x.id===D.a)||null;
+window.RC_COUL=()=>{const p=prof();return p?p.c:null};
+window.RC_PROFIL=()=>{const p=prof();return p?p.id:null};
+/* adulte : vouvoiement et ton sobre */
+const VOUS=[["Tu as travaillé","Vous avez travaillé"],["Choisis un surnom (un pseudo, pas ton vrai nom)","Choisissez un surnom (pas votre vrai nom)"],["C'est moi !","Valider"],["Jouer à mon mini-jeu","Jouer au mini-jeu"],["Ton mini-jeu non joué","Le mini-jeu non joué"],["t'attend","vous attend"],["quand tu travailles","quand vous travaillez"],["Il te reste","Il vous reste"],["Bravo, séance terminée !","Séance terminée"],["À demain !","À bientôt"],["Touche ici","Cliquez ici"],["J'ai fini pour aujourd'hui","Terminer pour aujourd'hui"],["Encore une séance","Une autre séance"]];
+const T=h=>C.adulte?VOUS.reduce((a,[x,y])=>a.split(x).join(y),h):h;
+const sansJeu=p=>!!(C.jeuOptionnel&&p&&p.off);
+function verif(){
+ if(!C.profils&&!D.p.length){D.p.push(nouveau('Moi',COULS[4]));D.a=D.p[0].id;save()}
+ const p=prof();if(p&&p.jour!==auj()){p.jour=auj();p.trav=0;p.seance=0;p.fini=0;save()}
+ return p}
+let last=Date.now(),jeu=null,ouvert=null,repos=false;
+['pointerdown','keydown','input','wheel'].forEach(t=>addEventListener(t,()=>{last=Date.now()},{capture:true,passive:true}));
+
+const pill=document.createElement('button');pill.type='button';pill.className='rc-pill';pill.setAttribute('aria-label','Ma séance et mon mini-jeu');
+document.body.append(pill);pill.onclick=()=>panneau();
+function majPill(){const p=prof();
+ if(!p){pill.innerHTML=T(`<span class="rc-av" style="background:#5b5bd6">?</span><span>Qui travaille ?<small>Touche ici</small></span>`);return}
+ const f=Math.min(1,p.seance/(D.obj*60)),r=19,L=2*Math.PI*r;
+ pill.classList.toggle('gagne',!sansJeu(p)&&p.banque>=10);
+ pill.innerHTML=`<span class="rc-av" style="background:${p.c}"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="${r}" fill="none" stroke="rgb(255 255 255/.25)" stroke-width="3"/><circle cx="22" cy="22" r="${r}" fill="none" stroke="#ffd23f" stroke-width="3" stroke-linecap="round" stroke-dasharray="${L*f} ${L}"/></svg>${esc(p.n.slice(0,1).toUpperCase())}</span><span>Séance ${Math.floor(p.seance/60)} / ${D.obj} min<small>${sansJeu(p)?'Mini-jeu désactivé':'Mini-jeu gagné : '+mmss(p.banque)}</small></span>`}
+
+setInterval(()=>{const p=verif();
+ let pause=false;try{pause=!!(C.pause&&C.pause())}catch(e){}
+ if(p&&!pause&&!jeu&&!ouvert&&!repos&&!document.hidden&&Date.now()-last<60000){
+  p.trav++;p.seance++;if(!sansJeu(p))p.banque=Math.min(C.max,p.banque+1/C.ratio);
+  if(window.RP_SEC)RP_SEC();
+  if(!p.fini&&p.seance>=D.obj*60){p.fini=1;save();finSeance()}
+  else if(p.seance%5===0)save()}
+ majPill()},1000);
+
+function fenetre(html,bloque){fermer();const o=document.createElement('div');o.className='rc-ov';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
+ o.innerHTML=`<div class="rc-box">${T(html)}</div>`;document.body.append(o);ouvert=o;
+ if(!bloque)o.addEventListener('click',e=>{if(e.target===o)fermer()});
+ const b=o.querySelector('button,input');if(b)try{b.focus({preventScroll:true})}catch(e){}
+ return o}
+function fermer(){if(ouvert){ouvert.remove();ouvert=null}majPill()}
+
+function panneau(){const p=verif();
+ if(!p)return choisirProfil();
+ const o=fenetre(`<h2>${esc(p.n)}</h2>
+  <p>Séance : <b>${Math.floor(p.seance/60)} min</b> sur ${D.obj} min · aujourd'hui : ${Math.floor(p.trav/60)} min de travail</p>
+  <div class="rc-bar"><i style="width:${Math.min(100,p.seance/(D.obj*60)*100)}%"></i></div>
+  ${sansJeu(p)?'<p class="rc-note">Le temps compte seulement quand vous travaillez sur la page.</p>':`<p class="rc-note">${D.obj} min de travail = ${mmss(D.obj*60/C.ratio)} de mini-jeu. Le temps compte seulement quand tu travailles sur la page.</p>
+  <div class="rc-big">${mmss(p.banque)}</div><p>de mini-jeu gagné</p>`}
+  <div class="rc-row">${sansJeu(p)?'':`<button class="rc-btn go" id="rc-jouer" ${p.banque<10?'disabled':''}>Jouer maintenant</button>`}<button class="rc-btn" id="rc-fin">Finir la séance</button><button class="rc-btn" id="rc-x">Retour au travail</button></div>
+  <h3>Durée d'une séance</h3><div class="rc-row" id="rc-durees">${[10,15,20,30].map(m=>`<button class="rc-btn" data-m="${m}" aria-pressed="${m===D.obj}">${m} min</button>`).join('')}</div>
+  ${C.jeuOptionnel?`<h3>Mini-jeu de récompense</h3><div class="rc-row"><button class="rc-btn" id="rc-off" aria-pressed="${!p.off}">${p.off?'Désactivé : l\'activer':'Activé : le désactiver'}</button></div>`:''}
+  ${CP?`<h3>Parent</h3><div class="rc-row"><button class="rc-btn" id="rc-par">Espace parent</button></div>`:''}
+  ${C.profils?`<h3>Profil</h3><div class="rc-row"><button class="rc-btn" id="rc-chg">Changer de profil</button></div>`:''}`);
+ const bj=o.querySelector('#rc-jouer');if(bj)bj.onclick=jouer;
+ const bo=o.querySelector('#rc-off');if(bo)bo.onclick=()=>{p.off=!p.off;save();panneau()};
+ o.querySelector('#rc-x').onclick=fermer;
+ o.querySelector('#rc-fin').onclick=()=>{p.fini=1;save();finSeance(true)};
+ o.querySelector('#rc-durees').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;D.obj=+b.dataset.m;save();panneau()};
+ const c=o.querySelector('#rc-chg');if(c)c.onclick=choisirProfil;
+ const pa=o.querySelector('#rc-par');if(pa)pa.onclick=()=>espaceParent();
+}
+
+function choisirProfil(){let coul=COULS[(D.p.length*3)%COULS.length];
+ const o=fenetre(`<h2>Qui travaille ?</h2>
+  ${D.p.length?`<div class="rc-row">${D.p.map(x=>`<button class="rc-btn" data-p="${x.id}" aria-pressed="${x.id===D.a}"><span class="rc-av" style="display:inline-grid;width:26px;height:26px;font-size:13px;vertical-align:middle;margin-right:6px;background:${x.c}">${esc(x.n.slice(0,1).toUpperCase())}</span>${esc(x.n)}</button>`).join('')}</div><h3>Nouveau profil</h3>`:''}
+  <label for="rc-n" class="rc-note">Choisis un surnom (un pseudo, pas ton vrai nom)</label>
+  <input class="rc-in" id="rc-n" maxlength="12" autocomplete="off" placeholder="${esc(C.exemple)}">
+  <div class="rc-cols" id="rc-cols">${COULS.map(c=>`<button class="rc-col" data-c="${c}" style="background:${c}" aria-label="Couleur" aria-pressed="${c===coul}"></button>`).join('')}</div>
+  <div class="rc-row"><button class="rc-btn go" id="rc-ok">C'est moi !</button>${prof()?'<button class="rc-btn" id="rc-x">Annuler</button>':''}</div>`,!prof());
+ o.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{D.a=b.dataset.p;save();fermer()});
+ o.querySelector('#rc-cols').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;coul=b.dataset.c;o.querySelectorAll('.rc-col').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+ const ok=()=>{const n=o.querySelector('#rc-n').value.trim().replace(/\s+/g,' ');if(!n){o.querySelector('#rc-n').focus();return}
+  const p=nouveau(n,coul);D.p.push(p);D.a=p.id;save();fermer()};
+ o.querySelector('#rc-ok').onclick=ok;o.querySelector('#rc-n').onkeydown=e=>{if(e.key==='Enter')ok()};
+ const x=o.querySelector('#rc-x');if(x)x.onclick=fermer;
+}
+
+function finSeance(avant){const p=prof();if(!p)return;
+ const fun=C.fin.length?C.fin[Math.floor(Math.random()*C.fin.length)]:'';
+ const o=fenetre(`<h2>${avant?'Séance terminée':'Bravo, séance terminée !'}</h2>
+  <p>Tu as travaillé <b>${Math.floor(p.seance/60)} min</b> (aujourd'hui : ${Math.floor(p.trav/60)} min).</p>
+  ${sansJeu(p)?'':`<div class="rc-big">${mmss(p.banque)}</div><p>de mini-jeu à jouer</p>`}
+  ${fun?`<div class="rc-fun">${fun}</div>`:''}
+  ${bilanP()}
+  <div class="rc-row">${sansJeu(p)?'':`<button class="rc-btn go" id="rc-jouer" ${p.banque<10?'disabled':''}>Jouer à mon mini-jeu</button>`}<button class="rc-btn" id="rc-encore">Encore une séance</button><button class="rc-btn" id="rc-stop">J'ai fini pour aujourd'hui</button></div>`,true);
+ {const b=o.querySelector('#rc-jouer');if(b)b.onclick=jouer}
+ o.querySelector('#rc-encore').onclick=()=>{p.seance=0;p.fini=0;save();fermer()};
+ o.querySelector('#rc-stop').onclick=finJour;
+ bilanBind(o);
+}
+function finJour(){const p=prof();repos=true;
+ const o=fenetre(`<h2>À demain !</h2><p>Tu as travaillé <b>${Math.floor((p?p.trav:0)/60)} min</b> aujourd'hui. ${sansJeu(p)?'':`Ton mini-jeu non joué (${mmss(p?p.banque:0)}) t'attend pour la prochaine fois.`}</p>
+  <div class="rc-row"><button class="rc-btn" id="rc-rep">Reprendre une séance</button></div>`,true);
+ o.querySelector('#rc-rep').onclick=()=>{repos=false;if(p){p.seance=0;p.fini=0;save()}fermer()};
+}
+
+/* ---------- Mini-jeux : W x H logiques, touches + toucher ---------- */
+const W=360,H=540;
+const R=(a,b)=>a+Math.random()*(b-a);
+function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+const JEUX=[
+ {id:'voiture',nom:'La petite voiture',aide:'Évite les obstacles : flèches gauche / droite, ou touche à gauche / à droite de la route.',
+  init(){return {l:1,x:180,obs:[],t:0,sp:0.9,v:230,dash:0,score:0,inv:0}},
+  tap(s,x){s.l=Math.max(0,Math.min(2,s.l+(x<W/2?-1:1)))},
+  key(s,k){if(k==='g')s.l=Math.max(0,s.l-1);if(k==='d')s.l=Math.min(2,s.l+1)},
+  step(s,dt,T){s.v=Math.min(470,230+T*5);s.dash=(s.dash+s.v*dt)%60;s.x+=(70+s.l*110-s.x)*Math.min(1,dt*14);s.inv=Math.max(0,s.inv-dt);
+   s.t-=dt;if(s.t<=0){const l=Math.floor(Math.random()*3);s.obs.push({l,y:-40,k:Math.floor(Math.random()*3)});if(Math.random()<.25&&T>20)s.obs.push({l:(l+1+Math.floor(Math.random()*2))%3,y:-40,k:0});s.t=Math.max(.45,1.1-T*.012)*R(.8,1.2)}
+   for(const o of s.obs){o.y+=s.v*dt;const ox=70+o.l*110;if(!o.p&&o.y>470){o.p=1;s.score++}
+    if(!o.h&&s.inv<=0&&Math.abs(ox-s.x)<40&&o.y>420&&o.y<510){o.h=1;s.inv=1.2;s.score=Math.max(0,s.score-2)}}
+   s.obs=s.obs.filter(o=>o.y<H+50)},
+  draw(g,s){g.fillStyle='#3fae4f';g.fillRect(0,0,W,H);g.fillStyle='#4b4f5c';g.fillRect(14,0,W-28,H);
+   g.fillStyle='#fff';for(let i=1;i<3;i++)for(let y=-60+s.dash;y<H;y+=60)g.fillRect(14+i*110.6-3,y,6,30);
+   g.fillStyle='#2f8a3d';for(let y=-60+s.dash;y<H;y+=60){g.beginPath();g.arc(6,y+10,8,0,7);g.arc(W-6,y+40,8,0,7);g.fill()}
+   for(const o of s.obs){const x=70+o.l*110;
+    if(o.k===0){g.fillStyle='#ff7a1a';g.beginPath();g.moveTo(x,o.y-26);g.lineTo(x+20,o.y+20);g.lineTo(x-20,o.y+20);g.fill();g.fillStyle='#fff';g.fillRect(x-11,o.y-2,22,6)}
+    else if(o.k===1){g.fillStyle='#8d8f99';g.beginPath();g.ellipse(x,o.y,26,20,0,0,7);g.fill();g.fillStyle='#a9abb4';g.beginPath();g.ellipse(x-6,o.y-6,10,7,0,0,7);g.fill()}
+    else{g.fillStyle='#5d3b1e';rr(g,x-30,o.y-12,60,24,6);g.fill();g.fillStyle='#ffd23f';g.fillRect(x-24,o.y-4,10,8);g.fillRect(x+14,o.y-4,10,8)}}
+   if(s.inv>0&&Math.floor(s.inv*10)%2)return;
+   const x=s.x,y=470;g.fillStyle='#111';[[-24,-24],[16,-24],[-24,14],[16,14]].forEach(([a,b])=>{rr(g,x+a,y+b,8,16,3);g.fill()});
+   g.fillStyle='#e5484d';rr(g,x-20,y-34,40,66,12);g.fill();g.fillStyle='#bfe3ff';rr(g,x-14,y-22,28,14,4);g.fill();rr(g,x-14,y+12,28,10,4);g.fill();g.fillStyle='#ffd23f';g.fillRect(x-14,y-34,8,4);g.fillRect(x+6,y-34,8,4)}},
+ {id:'monstre',nom:'Le petit monstre sauteur',aide:'Saute par-dessus les obstacles : espace ou flèche du haut, ou touche l\'écran.',
+  init(){return {y:0,vy:0,obs:[],t:1,score:0,inv:0,cl:[R(0,W),R(0,W),R(0,W)],bl:0}},
+  tap(s){if(s.y>=0){s.vy=-640;s.y=-0.01}},key(s,k){if(k==='h')this.tap(s)},
+  step(s,dt,T){const v=Math.min(430,230+T*4.5);s.inv=Math.max(0,s.inv-dt);s.bl=(s.bl+dt)%4;
+   if(s.y<0){s.vy+=1800*dt;s.y+=s.vy*dt;if(s.y>=0){s.y=0;s.vy=0}}
+   s.cl=s.cl.map((c,i)=>{c-=v*dt*.2*(i+1)/2;return c<-80?W+60:c});
+   s.t-=dt;if(s.t<=0){const h=R(26,52),w=R(22,40);s.obs.push({x:W+20,w,h,k:Math.random()<.5});s.t=R(.85,1.7)*Math.max(.65,1-T*.006)}
+   for(const o of s.obs){o.x-=v*dt;if(!o.p&&o.x+o.w<70){o.p=1;s.score++}
+    const my=400+s.y;if(!o.h&&s.inv<=0&&o.x<92&&o.x+o.w>50&&my>430-o.h){o.h=1;s.inv=1.2;s.score=Math.max(0,s.score-2)}}
+   s.obs=s.obs.filter(o=>o.x>-60)},
+  draw(g,s){const sk=g.createLinearGradient(0,0,0,H);sk.addColorStop(0,'#7cc6ff');sk.addColorStop(1,'#d9f0ff');g.fillStyle=sk;g.fillRect(0,0,W,H);
+   g.fillStyle='#fff';s.cl.forEach((c,i)=>{const y=60+i*55;g.beginPath();g.arc(c,y,18,0,7);g.arc(c+20,y-8,22,0,7);g.arc(c+42,y,16,0,7);g.fill()});
+   g.fillStyle='#8fd18a';g.beginPath();g.ellipse(80,440,160,70,0,Math.PI,0);g.ellipse(300,440,140,90,0,Math.PI,0);g.fill();
+   g.fillStyle='#5aa844';g.fillRect(0,430,W,H-430);g.fillStyle='#7a5230';g.fillRect(0,460,W,H-460);
+   for(const o of s.obs){if(o.k){g.fillStyle='#2e8b57';rr(g,o.x,430-o.h,o.w,o.h,8);g.fill();g.fillStyle='#246b44';g.fillRect(o.x+o.w/2-2,430-o.h+6,4,o.h-10)}
+    else{g.fillStyle='#8d8f99';g.beginPath();g.moveTo(o.x,430);g.lineTo(o.x+o.w*.3,430-o.h);g.lineTo(o.x+o.w*.75,430-o.h*.8);g.lineTo(o.x+o.w,430);g.fill()}}
+   if(s.inv>0&&Math.floor(s.inv*10)%2)return;
+   const x=70,y=410+s.y;g.fillStyle='#8e4ec6';g.beginPath();g.ellipse(x,y,24,22,0,0,7);g.fill();
+   g.fillStyle='#6d34a3';g.beginPath();g.moveTo(x-16,y-16);g.lineTo(x-10,y-34);g.lineTo(x-4,y-20);g.moveTo(x+4,y-20);g.lineTo(x+12,y-34);g.lineTo(x+16,y-14);g.fill();
+   g.fillRect(x-16,y+16,10,10);g.fillRect(x+6,y+16,10,10);
+   g.fillStyle='#fff';const ey=s.bl<.15?2:7;g.beginPath();g.ellipse(x-8,y-4,7,ey,0,0,7);g.ellipse(x+10,y-4,7,ey,0,0,7);g.fill();
+   g.fillStyle='#111';if(ey>2){g.beginPath();g.arc(x-6,y-3,3,0,7);g.arc(x+12,y-3,3,0,7);g.fill()}
+   g.strokeStyle='#111';g.lineWidth=2;g.beginPath();g.arc(x+2,y+6,7,.2,Math.PI-.2);g.stroke()}},
+ {id:'etoiles',nom:'Attrape-étoiles',aide:'Attrape les étoiles, évite les nuages d\'orage : flèches gauche / droite, ou fais glisser ton doigt.',
+  init(){return {x:180,tx:180,it:[],t:0,score:0,inv:0,mv:0}},
+  tap(s,x){s.tx=x},drag(s,x){s.tx=x},key(s,k){s.mv=k==='g'?-1:k==='d'?1:0},keyup(s){s.mv=0},
+  step(s,dt,T){if(s.mv)s.tx=Math.max(30,Math.min(W-30,s.x+s.mv*60));s.x+=(Math.max(30,Math.min(W-30,s.tx))-s.x)*Math.min(1,dt*12);s.inv=Math.max(0,s.inv-dt);
+   s.t-=dt;if(s.t<=0){s.it.push({x:R(25,W-25),y:-20,b:Math.random()<Math.min(.35,.12+T*.004),v:R(150,220)+T*3,a:R(0,6)});s.t=R(.35,.75)}
+   for(const o of s.it){o.y+=o.v*dt;o.a+=dt*3;if(!o.d&&o.y>440&&o.y<490&&Math.abs(o.x-s.x)<38){o.d=1;if(o.b){if(s.inv<=0){s.inv=1;s.score=Math.max(0,s.score-2)}}else s.score++}}
+   s.it=s.it.filter(o=>o.y<H+30&&!o.d)},
+  draw(g,s){const sk=g.createLinearGradient(0,0,0,H);sk.addColorStop(0,'#0b1546');sk.addColorStop(1,'#3a2a7a');g.fillStyle=sk;g.fillRect(0,0,W,H);
+   g.fillStyle='rgba(255,255,255,.6)';for(let i=0;i<30;i++){g.fillRect((i*97)%W,(i*53)%440,2,2)}
+   for(const o of s.it){if(o.b){g.fillStyle='#6b7088';g.beginPath();g.arc(o.x-10,o.y,12,0,7);g.arc(o.x+6,o.y-6,14,0,7);g.arc(o.x+16,o.y+2,10,0,7);g.fill();g.fillStyle='#ffd23f';g.beginPath();g.moveTo(o.x,o.y+8);g.lineTo(o.x-6,o.y+22);g.lineTo(o.x+1,o.y+20);g.lineTo(o.x-3,o.y+32);g.lineTo(o.x+8,o.y+16);g.lineTo(o.x+2,o.y+17);g.fill()}
+    else{g.save();g.translate(o.x,o.y);g.rotate(o.a);g.fillStyle='#ffd23f';g.beginPath();for(let i=0;i<10;i++){const r=i%2?7:16,a=i*Math.PI/5;g.lineTo(Math.sin(a)*r,-Math.cos(a)*r)}g.fill();g.restore()}}
+   g.fillStyle='#2b2160';g.fillRect(0,500,W,40);
+   if(s.inv>0&&Math.floor(s.inv*10)%2)return;
+   const x=s.x;g.fillStyle='#f76b15';rr(g,x-36,462,72,30,10);g.fill();g.fillStyle='#ffb27a';g.fillRect(x-36,462,72,8);
+   g.fillStyle='#fff';g.beginPath();g.arc(x-12,480,5,0,7);g.arc(x+12,480,5,0,7);g.fill();g.fillStyle='#111';g.beginPath();g.arc(x-12,481,2.5,0,7);g.arc(x+12,481,2.5,0,7);g.fill()}}
+];
+
+function jouer(){const p=prof();if(!p||p.banque<10)return;fermer();try{document.activeElement&&document.activeElement.blur()}catch(e){}
+ const dern=p.dernier;const choix=JEUX.filter(j=>j.id!==dern);const J=choix[Math.floor(Math.random()*choix.length)];p.dernier=J.id;save();
+ const o=document.createElement('div');o.className='rc-game';o.setAttribute('role','dialog');o.setAttribute('aria-label','Mini-jeu');
+ o.innerHTML=`<div class="rc-hud" style="width:100%;max-width:420px"><span>${J.nom}</span><span>Temps <b id="rc-t"></b></span><span>Score <b id="rc-s">0</b></span></div><canvas id="rc-c"></canvas><p>${J.aide}</p><button class="rc-btn" id="rc-gard">Arrêter et garder le reste</button>`;
+ document.body.append(o);
+ const cv=o.querySelector('#rc-c'),g=cv.getContext('2d'),dpr=Math.min(2,window.devicePixelRatio||1);
+ cv.width=W*dpr;cv.height=H*dpr;
+ const taille=()=>{const k=Math.max(.4,Math.min((innerWidth-16)/W,(innerHeight-130)/H));cv.style.width=W*k+'px';cv.style.height=H*k+'px'};taille();addEventListener('resize',taille);
+ const s=J.init();let T=0,prev=performance.now(),fini=false,raf=0;
+ jeu={J,s};
+ const lx=e=>{const r=cv.getBoundingClientRect();return (e.clientX-r.left)/r.width*W};
+ let bas=false;
+ cv.addEventListener('pointerdown',e=>{e.preventDefault();bas=true;if(!fini)J.tap(s,lx(e))});
+ cv.addEventListener('pointermove',e=>{if(bas&&J.drag&&!fini)J.drag(s,lx(e))});
+ addEventListener('pointerup',()=>{bas=false});
+ const kd=e=>{const k={ArrowLeft:'g',a:'g',q:'g',ArrowRight:'d',d:'d',ArrowUp:'h',' ':'h',w:'h',z:'h'}[e.key];if(k&&!fini){e.preventDefault();J.key(s,k)}};
+ const ku=e=>{if(J.keyup)J.keyup(s)};
+ addEventListener('keydown',kd);addEventListener('keyup',ku);
+ const stop=(fin)=>{if(fini)return;fini=true;cancelAnimationFrame(raf);removeEventListener('keydown',kd);removeEventListener('keyup',ku);removeEventListener('resize',taille);
+  const best=Math.max(p.best[J.id]||0,s.score),rec=s.score>(p.best[J.id]||0)&&s.score>0;p.best[J.id]=best;save();
+  o.remove();jeu=null;last=Date.now();
+  const f=fenetre(`<h2>${fin?'Temps écoulé !':'Mini-jeu en pause'}</h2><p>${J.nom} : <b>${s.score}</b> point${s.score>1?'s':''}${rec?' : nouveau record !':` (record ${best})`}</p>
+   ${fin?`<p>Retour au travail. Encore ${D.obj} min de travail pour gagner ${mmss(D.obj*60/C.ratio)} de jeu.</p>`:`<p>Il te reste ${mmss(p.banque)} de jeu pour plus tard.</p>`}
+   <div class="rc-row"><button class="rc-btn go" id="rc-x">Retour au travail</button></div>`,true);
+  f.querySelector('#rc-x').onclick=()=>{if(p.fini&&p.seance>=D.obj*60){p.seance=0;p.fini=0;save()}fermer()};
+ };
+ o.querySelector('#rc-gard').onclick=()=>stop(false);
+ const tT=o.querySelector('#rc-t'),tS=o.querySelector('#rc-s');
+ const boucle=now=>{const dt=Math.min(.05,(now-prev)/1000);prev=now;
+  if(!document.hidden){T+=dt;p.banque=Math.max(0,p.banque-dt);J.step(s,dt,T)}
+  g.setTransform(dpr,0,0,dpr,0,0);J.draw(g,s);
+  tT.textContent=mmss(Math.ceil(p.banque));tS.textContent=s.score;
+  if(p.banque<=0){p.banque=0;save();stop(true);return}
+  raf=requestAnimationFrame(boucle)};
+ raf=requestAnimationFrame(boucle);
+}
+
+/* ---------- Espace parent (v. 12-12) : pourquoi l'erreur, bilan de fin de seance, moment ensemble, veille education ----------
+   Reglages de la page (window.RPARENT avant ce bloc) : app, types {id:{nom,enfant,astuce,ensemble,pourquoi,aider,eviter}},
+   defaut = type utilise si l'appli ne sait pas classer, moments = activites a deux, astuces = astuces generales.
+   L'appli appelle RP.juste(), RP.explique(type, exemple) (renvoie le html « Pourquoi ? »), RP.remarque(type), RP.toast(html). */
+const CP=window.RPARENT||null;
+const KP='rparent-v1-'+C.app;
+let BP={};try{BP=JSON.parse(localStorage.getItem(KP))||{}}catch(e){BP={}}
+const saveP=()=>{try{localStorage.setItem(KP,JSON.stringify(BP))}catch(e){}};
+const PP=()=>{const id=(prof()||{}).id||'invite';return BP[id]||(BP[id]={e:{},s:{e:{},ok:0,n:0},ok:0,n:0,vu:'',ens:[],debut:auj()})};
+const hj=p=>{p.h=p.h||{};const d=auj();return p.h[d]||(p.h[d]={sec:0,ok:0,n:0,s:0})};
+const ecart=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
+const TYP=CP?CP.types:{};
+const hasardP=a=>a[Math.floor(Math.random()*a.length)];
+const n30=e=>Object.values(e.j||{}).reduce((a,b)=>a+b,0);
+const semaine=p=>p.ens.filter(d=>ecart(d,auj())<7).length;
+const rappelDu=p=>p.n>0&&(!p.vu||ecart(p.vu,auj())>=7);
+function noteErr(t,ex,faute){const p=PP(),e=p.e[t]||(p.e[t]={j:{},ex:[]}),d=auj();e.j[d]=(e.j[d]||0)+1;
+ for(const k in e.j)if(ecart(k,d)>30)delete e.j[k];
+ if(ex){const x=String(ex).replace(/\s+/g,' ').trim().slice(0,90);e.ex=[x,...e.ex.filter(y=>y!==x)].slice(0,3)}
+ p.s.e[t]=(p.s.e[t]||0)+1;if(faute){p.s.n++;p.n++;hj(p).n++}saveP();majTab()}
+let toastT=null,toastEl=null;
+function toastP(html){if(!toastEl){toastEl=document.createElement('div');toastEl.className='rp-toast';toastEl.setAttribute('role','status');toastEl.onclick=()=>{toastEl.hidden=true};document.body.append(toastEl)}
+ toastEl.innerHTML=html;toastEl.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{toastEl.hidden=true},7000)}
+window.RP_SEC=()=>{if(!CP)return;const p=PP(),h=hj(p);h.sec++;if(h.sec%10===0)saveP()};
+window.RP=CP?{
+ juste(){const p=PP();p.ok++;p.n++;p.s.ok++;p.s.n++;const h=hj(p);h.ok++;h.n++;saveP()},
+ explique(t,ex){if(!TYP[t])t=CP.defaut;if(!TYP[t])return '';noteErr(t,ex,true);return `<div class="rp-pq"><b>Pourquoi ?</b> ${TYP[t].enfant}</div>`},
+ remarque(t,ex){if(!TYP[t])return '';noteErr(t,ex,false);return `<div class="rp-pq"><b>Petit conseil :</b> ${TYP[t].enfant}</div>`},
+ toast:toastP,
+ ouvrir:()=>espaceParent()
+}:null;
+
+/* Bilan de fin de seance : 3 lignes + moment avec un parent */
+function bilanP(){if(!CP)return '';const p=PP(),s=p.s;
+ const top=Object.entries(s.e).filter(x=>TYP[x[0]]).sort((a,b)=>b[1]-a[1])[0],tt=top?top[0]:null;
+ const bien=s.n?(s.ok/s.n>=.8?`${s.ok} bonnes réponses sur ${s.n} : c'est solide.`:`${s.ok} bonne${s.ok>1?'s':''} réponse${s.ok>1?'s':''} sur ${s.n}, et chaque erreur comprise compte aussi.`):`Tu as pris le temps de t'entraîner : c'est comme ça qu'on progresse.`;
+ const rev=!tt?'aucune. Bravo !':top[1]>=2?`${TYP[tt].nom} (${top[1]} fois).`:`rien ne revient vraiment (une fois : ${TYP[tt].nom.toLowerCase()}).`;
+ const ast=tt?TYP[tt].astuce:hasardP(CP.astuces);
+ const mom=tt&&TYP[tt].ensemble?TYP[tt].ensemble:hasardP(CP.moments);
+ const sem=semaine(p);
+ return `<div class="rp-bilan"><p><b>Ce qui va bien :</b> ${bien}</p><p><b>L'erreur qui revient :</b> ${rev}</p><p><b>Astuce :</b> ${ast}</p></div>
+ <div class="rp-ens"><h3>Moment avec un parent (2 min)</h3><p>${mom}</p><div class="rc-row"><button class="rc-btn" id="rp-fait">Fait ensemble (le parent valide)</button></div><p class="rc-note" id="rp-sem">${sem?`Moments ensemble cette semaine : ${sem}`:''}</p></div>
+ ${rappelDu(p)?`<p class="rp-rap">Pour le parent : un coup d'œil à l'<button type="button" class="rp-lien" id="rp-ouv">Espace parent</button> cette semaine ? Erreurs fréquentes et idées de 5 minutes.</p>`:''}`}
+function bilanBind(o){if(!CP)return;const p=PP();p.s={e:{},ok:0,n:0};hj(p).s++;saveP();
+ const f=o.querySelector('#rp-fait');if(f)f.onclick=()=>{p.ens.push(auj());p.ens=p.ens.slice(-60);saveP();f.disabled=true;f.textContent='Noté, merci !';o.querySelector('#rp-sem').textContent=`Moments ensemble cette semaine : ${semaine(p)}`};
+ const b=o.querySelector('#rp-ouv');if(b)b.onclick=()=>espaceParent()}
+
+/* Veille education : fiches courtes, sources reelles, a relire avant diffusion */
+const VEILLE=[
+ {t:'Réviser souvent, en espaçant',idee:'On retient mieux en revoyant une notion plusieurs fois, à quelques jours d\'intervalle, qu\'en la travaillant longtemps d\'un seul coup. C\'est l\'un des effets les plus solides de la recherche sur la mémoire.',faire:'Dix minutes par jour valent mieux qu\'une heure la veille du test. Reprendre la veille, puis 3 jours après, puis la semaine suivante.',src:'Cepeda, Pashler, Vul, Wixted et Rohrer (2006), Psychological Bulletin 132(3) ; Dunlosky et al. (2013), Psychological Science in the Public Interest 14(1).'},
+ {t:'Se tester plutôt que relire',idee:'Chercher la réponse de mémoire (quiz, cartes, réciter sans regarder) fixe mieux les connaissances que relire sa leçon, même quand on se trompe.',faire:'Plutôt que « tu as relu ? », demander : « explique-moi » ou « pose-moi 3 questions sur ta leçon ».',src:'Roediger et Karpicke (2006), Psychological Science 17(3) ; Dunlosky et al. (2013).'},
+ {t:'L\'erreur fait partie de l\'apprentissage',idee:'Se tromper puis recevoir la correction aide à apprendre, à condition que l\'erreur soit expliquée et que l\'enfant n\'ait pas peur de se tromper.',faire:'Demander « comment tu as fait ? » avant de corriger. Souvent, l\'enfant trouve seul où ça a glissé.',src:'Metcalfe (2017), « Learning from errors », Annual Review of Psychology 68.'},
+ {t:'Un retour utile dit quoi faire ensuite',idee:'Le retour le plus efficace explique ce qui est réussi, ce qui manque, et la prochaine étape. Un simple « bien » ou « faux » aide peu.',faire:'Une phrase en trois temps : « Ça c\'est juste. Là, il manque… La prochaine fois, essaie… ».',src:'Hattie et Timperley (2007), « The power of feedback », Review of Educational Research 77(1).'},
+ {t:'Féliciter l\'effort et la méthode',idee:'Dire à un enfant qu\'on peut progresser en s\'entraînant (état d\'esprit de progression) peut aider, surtout les élèves en difficulté passagère. Les effets mesurés sont réels mais modestes : ce n\'est pas une recette miracle.',faire:'« Tu as trouvé une bonne méthode » plutôt que « tu es doué ». Ajouter « pas encore » : « tu ne sais pas encore ».',src:'Dweck (2006), Mindset ; Yeager et al. (2019), Nature 573 ; Sisk et al. (2018), Psychological Science 29(4) (méta-analyse, effets modestes).'},
+ {t:'Récompenses : légères et ponctuelles',idee:'Les récompenses matérielles promises à l\'avance peuvent diminuer l\'envie de faire l\'activité pour elle-même. Les encouragements sincères qui disent ce qui est réussi ont plutôt l\'effet inverse.',faire:'Le mini-jeu doit rester un petit bonus. L\'essentiel : le plaisir de réussir et votre intérêt pour ce qu\'il a appris.',src:'Deci, Koestner et Ryan (1999), Psychological Bulletin 125(6) ; Ryan et Deci (2000), American Psychologist 55(1).'},
+ {t:'Accompagner les devoirs sans faire à la place',idee:'L\'aide des parents est la plus utile quand elle soutient l\'autonomie : cadre calme, horaire régulier, intérêt et encouragements. Contrôler ou faire à la place aide moins, et peut créer des tensions.',faire:'Être disponible à côté plutôt que derrière. Laisser l\'enfant essayer d\'abord, puis demander ce qui bloque.',src:'Patall, Cooper et Robinson (2008), « Parent involvement in homework », Review of Educational Research 78(4).'},
+ {t:'Temps d\'écran : cadre et accompagnement',idee:'Les recommandations actuelles insistent sur le cadre (pas d\'écran au coucher ni pendant les repas), la qualité des contenus et la présence de l\'adulte, plus que sur un chiffre unique.',faire:'Séances courtes avec une fin claire (c\'est le rôle de la pastille), pas d\'écran dans la chambre le soir, et un moment pour en parler ensemble.',src:'Commission d\'experts « Enfants et écrans. À la recherche du temps perdu » (France, avril 2024) ; plateforme nationale Jeunes et médias (OFAS, Suisse), jeunesetmedias.ch.'},
+ {t:'Écrire à la main aide à reconnaître les lettres',idee:'Former les lettres à la main aide les jeunes enfants à mieux les reconnaître que les taper au clavier. Le geste se construit lentement : la forme d\'abord, la vitesse ensuite.',faire:'Peu mais souvent : quelques lignes soignées par jour. Vérifier la tenue du crayon et la posture, sans reprendre chaque lettre.',src:'Longcamp, Zerbato-Poudou et Velay (2005), Acta Psychologica 119(1) ; Plan d\'études romand (CIIP), plandetudes.ch ; ressources Eduscol (ministère de l\'Éducation nationale, France).'},
+ {t:'Dire à voix haute pour mieux retenir',idee:'Prononcer un mot ou une phrase à voix haute le rend plus facile à retenir que le lire en silence (effet de production). Très utile en langues.',faire:'Faire répéter le mot à voix haute, ou mieux : que l\'enfant vous l\'apprenne.',src:'MacLeod, Gopie, Hourihan, Neary et Ozubko (2010), Journal of Experimental Psychology : Learning, Memory, and Cognition 36(3).'}
+];
+
+/* ---- Suivi : courbes simples + un conseil prudent tire des donnees ---- */
+const BLEU='#257de0',GRIS='#666666',LIGNE='#e6e8ef';
+const jourDe=(n)=>{const d=new Date();d.setDate(d.getDate()-n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const JS=['di','lu','ma','me','je','ve','sa'];
+function serie(p,nb){const h=p.h||{},r=[];for(let i=nb-1;i>=0;i--){const d=jourDe(i),x=h[d]||{sec:0,ok:0,n:0,s:0};r.push({d,...x,j:JS[new Date(d+'T12:00').getDay()]})}return r}
+function colonnes(vals,lab,titre,unite){const W=320,H=120,b=H-20,n=vals.length,pas=W/n,bw=Math.min(16,pas*.62),mx=Math.max(1,...vals.map(v=>v.v));
+ return `<svg viewBox="0 0 ${W} ${H}" class="rp-svg" role="img" aria-label="${titre}"><line x1="0" y1="${b}" x2="${W}" y2="${b}" stroke="${LIGNE}" stroke-width="1"/>
+ ${vals.map((v,i)=>{const h=v.v/mx*(b-16),x=i*pas+(pas-bw)/2,y=b-h;const r=Math.min(4,h);
+  return `<g><title>${v.t} : ${v.v} ${unite}</title><rect x="${i*pas}" y="0" width="${pas}" height="${H}" fill="transparent"/>${v.v>0?`<path d="M${x} ${b}V${y+r}a${r} ${r} 0 0 1 ${r}-${r}h${bw-2*r}a${r} ${r} 0 0 1 ${r} ${r}V${b}Z" fill="${BLEU}"/>`:''}${(i===n-1||v.v===mx)&&v.v>0?`<text x="${x+bw/2}" y="${y-4}" text-anchor="middle" class="rp-val">${v.v}</text>`:''}<text x="${x+bw/2}" y="${H-5}" text-anchor="middle" class="rp-ax">${lab(v,i)}</text></g>`}).join('')}</svg>`}
+function courbe(pts,titre){const W=320,H=120,b=H-20,n=pts.length,pas=(W-40)/Math.max(1,n-1),y=v=>b-v/100*(b-14);
+ const ok=pts.map((v,i)=>v.v==null?null:[20+i*pas,y(v.v),v]).filter(Boolean);
+ return `<svg viewBox="0 0 ${W} ${H}" class="rp-svg" role="img" aria-label="${titre}"><line x1="0" y1="${b}" x2="${W}" y2="${b}" stroke="${LIGNE}"/><line x1="0" y1="${y(50)}" x2="${W}" y2="${y(50)}" stroke="${LIGNE}" stroke-dasharray="3 4"/><text x="${W}" y="${y(50)-3}" text-anchor="end" class="rp-ax">50 %</text>
+ ${ok.length>1?`<polyline points="${ok.map(q=>q[0]+','+q[1]).join(' ')}" fill="none" stroke="${BLEU}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`:''}
+ ${ok.map((q,i)=>`<g><title>${q[2].t} : ${q[2].v} % de réussite (${q[2].n} réponses)</title><circle cx="${q[0]}" cy="${q[1]}" r="12" fill="transparent"/><circle cx="${q[0]}" cy="${q[1]}" r="4.5" fill="${BLEU}" stroke="#fff" stroke-width="2"/>${i===ok.length-1?`<text x="${q[0]}" y="${q[1]-9}" text-anchor="middle" class="rp-val">${q[2].v} %</text>`:''}</g>`).join('')}
+ ${pts.map((v,i)=>`<text x="${i===n-1?W-2:20+i*pas}" y="${H-5}" text-anchor="${i===n-1?'end':'middle'}" class="rp-ax">${v.l}</text>`).join('')}</svg>`}
+function suiviHtml(p){const s14=serie(p,14),s7=s14.slice(7),a7=s14.slice(0,7);
+ const min=x=>Math.round(x.sec/60),somme=(a,k)=>a.reduce((t,x)=>t+x[k],0);
+ const minSem=Math.round(somme(s7,'sec')/60),actifs=s7.filter(x=>x.sec>=60).length,actifsAv=a7.filter(x=>x.sec>=60).length;
+ const tx=a=>{const n=somme(a,'n');return n>=5?Math.round(somme(a,'ok')/n*100):null};
+ const t7=tx(s7),tAv=tx(a7);
+ /* reussite par semaine (6 semaines) */
+ const s42=serie(p,42),sem=[];for(let k=0;k<6;k++){const a=s42.slice(k*7,k*7+7),n=somme(a,'n');sem.push({v:n>=5?Math.round(somme(a,'ok')/n*100):null,n,l:k===5?'cette sem.':`S-${5-k}`,t:k===5?'Cette semaine':`Il y a ${5-k} semaine${5-k>1?'s':''}`})}
+ if(!somme(s42,'sec')&&!somme(s42,'n'))return `<p>Le suivi apparaîtra après les premières séances : temps de travail, réussite et erreurs qui reviennent.</p>`;
+ /* conseils : regles explicites et prudentes */
+ let cTemps;
+ if(actifs>=5)cTemps='Belle régularité : de courtes séances presque chaque jour, c\'est exactement ce qui fait progresser. Dites-le-lui.';
+ else if(actifs<3&&actifsAv>=3)cTemps='La régularité baisse un peu cette semaine. Une habitude courte et fixe (10 minutes, toujours au même moment) marche mieux qu\'une longue séance de rattrapage.';
+ else if(minSem>0&&actifs<=2)cTemps='Peu de jours actifs : visez 10 minutes la plupart des jours plutôt qu\'une longue séance. La mémoire aime la répétition espacée.';
+ else cTemps='Rythme correct. Pour aller plus loin : gardez des séances courtes et un jour de repos par semaine.';
+ const jsN=s14.filter(x=>x.n>=5),der3=jsN.slice(-3);
+ let cReus;
+ if(der3.length===3&&der3.every(x=>x.ok/x.n>.9))cReus='Plus de 90 % de réussite trois séances de suite : c\'est le moment de proposer un niveau ou un objectif un peu plus difficile.';
+ else if(t7!=null&&t7<60&&minSem>=45)cReus='Beaucoup de temps mais une réussite encore basse : la notion est peut-être trop difficile pour le moment. Proposez une pause, ou faites la prochaine séance ensemble.';
+ else if(t7!=null&&tAv!=null&&t7<tAv-15)cReus='La réussite baisse par rapport à la semaine dernière : souvent le signe d\'une notion nouvelle. C\'est normal ; regardez ensemble l\'erreur qui revient.';
+ else if(t7!=null&&tAv!=null&&t7>tAv+10)cReus='La réussite monte par rapport à la semaine dernière : félicitez l\'effort et la méthode, pas le « talent ».';
+ else cReus=t7==null?'Pas encore assez de réponses cette semaine pour un conseil fiable.':'Réussite stable. Entre 70 et 90 %, l\'exercice est au bon niveau : assez facile pour encourager, assez difficile pour apprendre.';
+ const ty=Object.entries(p.e||{}).filter(([t])=>TYP[t]).map(([t,e])=>{let a=0,b=0;for(const d in e.j){const k=ecart(d,auj());if(k<7)a+=e.j[d];else if(k<14)b+=e.j[d]}return [t,a,b]}).filter(x=>x[1]||x[2]).sort((x,y)=>y[1]-x[1]);
+ let cErr='Aucune erreur enregistrée ces deux dernières semaines.',lien='';
+ const haut=ty.find(x=>x[1]>=3),bas=ty.find(x=>x[2]>=3&&x[1]<x[2]/2);
+ if(haut){cErr=`« ${TYP[haut[0]].nom} » revient ${haut[1]} fois cette semaine. La fiche « comment l'aider en 5 min » est prête.`;lien=haut[0]}
+ else if(bas)cErr=`« ${TYP[bas[0]].nom} » est en nette baisse (${bas[2]} → ${bas[1]}) : dites-lui qu'il a progressé là-dessus.`;
+ else if(ty.length)cErr='Pas d\'erreur qui revient vraiment cette semaine : les erreurs sont variées, c\'est normal en apprenant.';
+ const fl=(a,b)=>a>b?`<span class="rp-up">↑ ${a}</span>`:a<b?`<span class="rp-down">↓ ${a}</span>`:`<span>= ${a}</span>`;
+ return `<div class="rp-tiles"><div><b>${minSem} min</b><span>de travail sur 7 jours</span></div><div><b>${actifs} / 7</b><span>jours actifs</span></div><div><b>${t7==null?'–':t7+' %'}</b><span>de réussite sur 7 jours</span></div></div>
+ <div class="rp-carte"><h3>Temps de travail par jour</h3><p class="rc-note">14 derniers jours, en minutes</p>${colonnes(s14.map(x=>({v:min(x),t:x.d.split('-').reverse().join('.')})),(v,i)=>i%2?'':s14[i].j,'Minutes de travail par jour','min')}<p class="rp-cons"><b>Conseil :</b> ${cTemps}</p></div>
+ <div class="rp-carte"><h3>Réussite par semaine</h3><p class="rc-note">Part des bonnes réponses (semaines d'au moins 5 réponses)</p>${courbe(sem,'Réussite par semaine')}<p class="rp-cons"><b>Conseil :</b> ${cReus}</p></div>
+ <div class="rp-carte"><h3>Erreurs qui montent ou qui baissent</h3><p class="rc-note">Cette semaine, avec la flèche par rapport à la semaine d'avant</p>
+  ${ty.length?`<ul class="rp-ul rp-err">${ty.slice(0,5).map(([t,a,b])=>`<li><span>${esc(TYP[t].nom)}</span>${fl(a,b)}</li>`).join('')}</ul>`:''}
+  <p class="rp-cons"><b>Conseil :</b> ${cErr}${lien?` <button type="button" class="rp-lien" data-fiche="${lien}">Voir la fiche</button>`:''}</p></div>
+ <details class="rp-f"><summary>Voir les chiffres en tableau</summary><table class="rp-tab2"><tr><th>Jour</th><th>Minutes</th><th>Réponses</th><th>Justes</th></tr>${s14.slice().reverse().map(x=>`<tr><td>${x.j} ${x.d.slice(8)}.${x.d.slice(5,7)}</td><td>${min(x)}</td><td>${x.n}</td><td>${x.ok}</td></tr>`).join('')}</table></details>
+ <p class="rc-note">Ces courbes décrivent l'entraînement, pas l'enfant : elles servent à choisir le bon moment pour encourager, aider ou changer de niveau.</p>`}
+
+/* ---- Comprendre l'apprentissage en 1 minute (schemas illustratifs, pas des donnees) ---- */
+const SCH={
+ oubli:`<svg viewBox="0 0 200 70" class="rp-mini" aria-hidden="true"><path d="M8 8 C30 40 50 52 90 58" fill="none" stroke="${GRIS}" stroke-width="2" stroke-dasharray="4 3"/><path d="M8 8 C20 22 30 26 40 28 L40 10 C55 24 65 27 80 28 L80 10 C100 20 120 22 150 23 L150 10 C165 14 180 15 196 15" fill="none" stroke="${BLEU}" stroke-width="2"/><text x="92" y="68" class="rp-ax">sans révision</text><text x="120" y="8" class="rp-ax">avec révisions</text></svg>`,
+ test:`<svg viewBox="0 0 200 70" class="rp-mini" aria-hidden="true"><rect x="30" y="34" width="22" height="26" rx="3" fill="#cfd5e3"/><rect x="120" y="14" width="22" height="46" rx="3" fill="${BLEU}"/><line x1="10" y1="60" x2="190" y2="60" stroke="${LIGNE}"/><text x="41" y="69" text-anchor="middle" class="rp-ax">relire</text><text x="131" y="69" text-anchor="middle" class="rp-ax">se tester</text></svg>`,
+ erreur:`<svg viewBox="0 0 200 70" class="rp-mini" aria-hidden="true"><circle cx="30" cy="35" r="14" fill="#fde5e6"/><text x="30" y="40" text-anchor="middle" font-size="14" fill="#b42318">✗</text><path d="M50 35h30" stroke="${GRIS}" stroke-width="2"/><text x="100" y="40" text-anchor="middle" class="rp-ax">pourquoi ?</text><path d="M122 35h30" stroke="${GRIS}" stroke-width="2"/><circle cx="172" cy="35" r="14" fill="#e2f4e9"/><text x="172" y="40" text-anchor="middle" font-size="14" fill="#137a3f">✓</text></svg>`,
+ petit:`<svg viewBox="0 0 200 70" class="rp-mini" aria-hidden="true">${[0,1,2,3,4,5,6].map(i=>`<rect x="${14+i*26}" y="${i===6?60:40}" width="14" height="${i===6?0:20}" rx="3" fill="${BLEU}"/>`).join('')}<line x1="8" y1="60" x2="192" y2="60" stroke="${LIGNE}"/><text x="100" y="20" text-anchor="middle" class="rp-ax">10 min par jour, un jour de repos</text></svg>`,
+ coach:`<svg viewBox="0 0 200 70" class="rp-mini" aria-hidden="true"><circle cx="70" cy="26" r="11" fill="#cfd5e3"/><rect x="58" y="40" width="24" height="22" rx="8" fill="#cfd5e3"/><circle cx="130" cy="30" r="9" fill="${BLEU}"/><rect x="120" y="42" width="20" height="20" rx="7" fill="${BLEU}"/><path d="M86 30 q22 -14 34 0" fill="none" stroke="${GRIS}" stroke-width="2"/><text x="100" y="12" text-anchor="middle" class="rp-ax">« montre-moi »</text></svg>`};
+const IDEES=[
+ {s:'oubli',t:'On oublie vite… sauf ce qu\'on revoit',x:'Sans révision, une grande partie de ce qu\'on apprend s\'efface en quelques jours. Chaque révision espacée ralentit l\'oubli : c\'est pour cela que l\'appli fait revenir les erreurs.',src:'Ebbinghaus (1885), Über das Gedächtnis ; Murre et Dros (2015), PLOS ONE 10(7) ; Cepeda et al. (2006), Psychological Bulletin 132(3).'},
+ {s:'test',t:'Se tester plutôt que relire',x:'Chercher la réponse de mémoire fixe mieux que relire, même quand on se trompe. Chaque question de l\'appli est un petit test.',src:'Roediger et Karpicke (2006), Psychological Science 17(3).'},
+ {s:'erreur',t:'L\'erreur fait apprendre',x:'Une erreur suivie d\'une explication est une occasion d\'apprendre. Ce qui compte : comprendre pourquoi, sans peur d\'être jugé.',src:'Metcalfe (2017), Annual Review of Psychology 68.'},
+ {s:'petit',t:'Petites séances régulières',x:'Dix minutes par jour valent mieux qu\'une heure d\'un coup : la mémoire travaille entre les séances.',src:'Cepeda et al. (2006) ; Dunlosky et al. (2013), Psychological Science in the Public Interest 14(1).'},
+ {s:'coach',t:'Le parent, un coach',x:'Le plus utile : un cadre régulier, de l\'intérêt et des encouragements sur la méthode. L\'enfant essaie d\'abord, vous aidez ensuite.',src:'Patall, Cooper et Robinson (2008), Review of Educational Research 78(4) ; Hattie et Timperley (2007), Review of Educational Research 77(1).'}];
+const comprendreHtml=()=>`<p class="rp-avert">À relire (pas encore validé). Les schémas sont des illustrations, pas des mesures.</p>
+ <div class="rp-idees">${IDEES.map(i=>`<div class="rp-idee">${SCH[i.s]}<h3>${i.t}</h3><p>${i.x}</p><p class="rc-note">Sources : ${i.src}</p></div>`).join('')}</div>`;
+
+let ongletP='suivi',ficheOuverte=null;
+function espaceParent(){if(!CP)return;const p=PP();p.vu=auj();saveP();majTab();
+ const L=Object.entries(p.e).map(([t,e])=>[t,n30(e),e]).filter(x=>TYP[x[0]]&&x[1]>0).sort((a,b)=>b[1]-a[1]);
+ const autres=Object.keys(TYP).filter(t=>!L.some(x=>x[0]===t));
+ const fiche=(t,n,e,ouvre)=>`<details class="rp-f" id="rp-fi-${t}"${ouvre||ficheOuverte===t?' open':''}><summary><b>${esc(TYP[t].nom)}</b>${n?` <span class="rp-n">${n} fois en 30 jours</span>`:''}</summary>
+  ${e&&e.ex.length?`<p class="rc-note">Exemples récents : ${e.ex.map(esc).join(' · ')}</p>`:''}
+  <p><b>Pourquoi cette erreur :</b> ${TYP[t].pourquoi}</p><p><b>Comment aider en 5 min :</b> ${TYP[t].aider}</p><p><b>À éviter de dire :</b> ${TYP[t].eviter}</p></details>`;
+ const corps=ongletP==='suivi'?suiviHtml(p):ongletP==='comp'?comprendreHtml():ongletP==='err'?`<p>${p.n?`Depuis le début : <b>${p.ok}</b> bonne${p.ok>1?'s':''} réponse${p.ok>1?'s':''} sur <b>${p.n}</b>.`:'Pas encore de réponse enregistrée pour ce profil.'} Moments ensemble cette semaine : <b>${semaine(p)}</b>.</p>
+   ${L.length?`<h3>Ses erreurs fréquentes (30 derniers jours)</h3>${L.map(([t,n,e],i)=>fiche(t,n,e,i===0)).join('')}`:'<p>Aucune erreur enregistrée ces 30 derniers jours.</p>'}
+   ${autres.length?`<h3>Autres erreurs courantes dans cette matière</h3>${autres.map(t=>fiche(t,0,null,false)).join('')}`:''}`
+  :ongletP==='ens'?`<p>L'appli entraîne, le parent accompagne : deux minutes à deux après la séance valent plus qu'un quart d'heure de plus seul devant l'écran. L'enfant voit que ce qu'il apprend vous intéresse.</p>
+   <h3>Idées pour cette matière</h3><ul class="rp-ul">${CP.moments.map(m=>`<li>${m}</li>`).join('')}</ul>
+   <h3>Trois réflexes qui marchent</h3><ul class="rp-ul"><li>Demander « montre-moi ce que tu as appris » plutôt que « c'était bien ? ».</li><li>Devant une erreur : « comment tu as fait ? » avant de corriger.</li><li>Finir sur une réussite, même petite.</li></ul>
+   <p class="rc-note">Le bouton « Fait ensemble » en fin de séance compte ces moments (aucun code, c'est une affaire de confiance).</p>`
+  :`<p class="rp-avert">Fiches courtes à relire (pas encore validées). Les sources sont citées pour pouvoir vérifier.</p>${VEILLE.map(v=>`<details class="rp-f"><summary><b>${v.t}</b></summary><p>${v.idee}</p><p><b>En pratique :</b> ${v.faire}</p><p class="rc-note">Sources : ${v.src}</p></details>`).join('')}`;
+ const o=fenetre(`<h2>Espace parent</h2><p class="rc-note">Profil : <b>${esc((prof()||{n:'invité'}).n)}</b>. Les explications données à l'enfant après chaque erreur sont regroupées ici.</p>
+  <div class="rc-row" id="rp-tabs">${[['suivi','Suivi'],['err','Erreurs et comment aider'],['ens','Moments ensemble'],['comp','Apprendre en 1 minute'],['veille','Veille éducation']].map(([k,n])=>`<button class="rc-btn" data-o="${k}" aria-pressed="${k===ongletP}">${n}</button>`).join('')}</div>
+  <div class="rp-corps">${corps}</div>${window.RC_CLES?`<details class="rp-f"><summary><b>Sauvegarder ou reprendre la progression</b></summary><p class="rc-note">La progression reste dans cet appareil. Pour changer d'appareil ou garder une copie : enregistrez un fichier, puis ouvrez-le sur l'autre appareil.</p><div class="rc-row"><button class="rc-btn" id="rp-exp">Enregistrer un fichier</button><label class="rc-btn" style="cursor:pointer">Reprendre un fichier<input type="file" id="rp-imp" accept=".json,application/json" hidden></label></div><p class="rc-note" id="rp-sv"></p></details>`:''}<div class="rc-row"><button class="rc-btn go" id="rp-x">Fermer</button></div>`);
+ o.querySelector('.rc-box').classList.add('rp-box');
+ o.querySelector('#rp-tabs').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;ongletP=b.dataset.o;espaceParent()};
+ o.querySelector('#rp-x').onclick=fermer;
+ if(window.RC_CLES){const cles=()=>[K,KP].concat(window.RC_CLES);
+  o.querySelector('#rp-exp').onclick=()=>{const d={appli:C.app,date:new Date().toISOString(),cles:{}};cles().forEach(k=>{const v=localStorage.getItem(k);if(v!==null)d.cles[k]=v});
+   const u=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='progression-'+C.app+'-'+d.date.slice(0,10)+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);o.querySelector('#rp-sv').textContent='Fichier enregistré (dossier Téléchargements).'};
+  o.querySelector('#rp-imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const sv=o.querySelector('#rp-sv');try{const d=JSON.parse(r.result);if(!d||d.appli!==C.app||typeof d.cles!=='object')throw 0;
+    if(!confirm('Remplacer la progression de cet appareil par celle du fichier du '+String(d.date).slice(0,10)+' ?'))return;const ok=cles();Object.keys(d.cles).forEach(k=>{if(ok.includes(k)&&typeof d.cles[k]==='string')localStorage.setItem(k,d.cles[k])});location.reload()}catch(_){sv.textContent="Ce fichier n'est pas une sauvegarde de cette appli."}};r.readAsText(f)}}
+ o.querySelectorAll('[data-fiche]').forEach(b=>b.onclick=()=>{ongletP='err';ficheOuverte=b.dataset.fiche;espaceParent();const f=document.getElementById('rp-fi-'+ficheOuverte);ficheOuverte=null;if(f)try{f.scrollIntoView({block:'center'})}catch(e){}});
+ if(ongletP==='err'&&ficheOuverte===null){}}
+let tabP=null;
+function majTab(){if(!tabP)return;tabP.classList.toggle('du',rappelDu(PP()))}
+if(CP){tabP=document.createElement('button');tabP.type='button';tabP.className='rp-tab';tabP.textContent=CP.onglet||'Parent';tabP.setAttribute('aria-label','Espace parent');tabP.onclick=()=>espaceParent();document.body.append(tabP);majTab()}
+
+majPill();
+if(!verif()&&C.profils)setTimeout(choisirProfil,600);
+}
+</script>
+<!--RECOMP-FIN-->
+
+</body>
+</html>
