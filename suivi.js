@@ -33,8 +33,8 @@ const lire=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return nu
 const C=window.RECOMP,TOUS=lire('suivi-membres')||[];if(!TOUS.length)return;
 if(location.pathname.includes('/login/'))return;
 /* espace de chaque appli ; un parent voit tout */
-const ESP={ts:'7P',ecriture:'7P','course-calculs':'5P',cantons:'5P',anglais:'5P','anglais-adultes':'parent',soudure:'soudure',allemand:'allemand'},
- DOS={'ts/':'7P','ecriture/':'7P','calculs/':'5P','cantons/':'5P','anglais-5p/':'5P','anglais-adultes/':'parent','soudure/':'soudure','allemand':'allemand'};
+const ESP={ts:'7P',ecriture:'7P',logo:'7P','course-calculs':'5P',cantons:'5P',anglais:'5P','anglais-adultes':'parent',soudure:'soudure',allemand:'allemand'},
+ DOS={'ts/':'7P','ecriture/':'7P','logo/':'7P','calculs/':'5P','cantons/':'5P','anglais-5p/':'5P','anglais-adultes/':'parent','soudure/':'soudure','allemand':'allemand'};
 const app=C?C.app:(location.pathname.includes('/allemand-')?'allemand':null),esp=m=>m.esp||'parent';
 const L=app?TOUS.filter(m=>esp(m)==='parent'||esp(m)===ESP[app]):TOUS;if(!L.length)return;
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));

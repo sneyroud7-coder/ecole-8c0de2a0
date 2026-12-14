@@ -6,7 +6,7 @@ button{font:inherit;padding:12px 18px;border:0;border-radius:10px;background:#2f
 small{color:#5a6278}h2{font-size:20px;margin:0 0 6px}h3{font-size:16px;margin:14px 0 4px}svg{display:block}table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:4px;border-bottom:1px solid #e3e6ee;text-align:left}summary{padding:10px 0;color:#2f6fd6}p{margin:8px 0 2px}#m{color:#b3261e}button.bl{background:#b3261e}button.bl.on{background:#1f9a6a}</style></head><body><main>
 <p><a href="../">← Accueil</a></p><h1>Espace adultes</h1><p id="m" role="alert"></p><div id="e"></div></main><script>
 const URL_S='https://script.google.com/macros/s/AKfycbyvE3CjyngqNrMF-1g8c-ayHWJ7tHIFXqViT8qhHcvfmFrL1Lkq1H5BMLIOmdrCXZUnNg/exec';
-const NOMS={ts:'TS maths',ecriture:'Écriture','course-calculs':'Calculs',cantons:'Cantons',anglais:'Anglais 5P','anglais-adultes':'Anglais adultes',soudure:'Soudure',allemand:'Allemand'};
+const NOMS={ts:'TS maths',ecriture:'Écriture',logo:'Logo','course-calculs':'Calculs',cantons:'Cantons',anglais:'Anglais 5P','anglais-adultes':'Anglais adultes',soudure:'Soudure',allemand:'Allemand'};
 const $=s=>document.querySelector(s),E=$('#e'),msg=t=>{$('#m').textContent=t||''};
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const api=async c=>(await fetch(URL_S,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(c)})).json();
