@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Espace adultes</title>
+<style>body{margin:0;font:16px/1.4 system-ui,sans-serif;background:#f4f6fb;color:#1c2233}main{max-width:560px;margin:0 auto;padding:20px 16px 40px}
+.c{background:#fff;border-radius:14px;padding:14px;margin:10px 0;box-shadow:0 1px 3px rgba(0,0,0,.08)}label{display:block;margin:8px 0 4px}
+input{width:100%;box-sizing:border-box;font:inherit;padding:12px;border:1px solid #c5cbda;border-radius:10px}
+button{font:inherit;padding:12px 18px;border:0;border-radius:10px;background:#2f6fd6;color:#fff;margin-top:12px}button.l{background:none;color:#2f6fd6;padding:12px 0;text-decoration:underline}
+small{color:#5a6278}h2{font-size:18px;margin:0 0 6px}#m{color:#b3261e}</style></head><body><main>
+<p><a href="../">← Accueil</a></p><h1>Espace adultes</h1><p id="m" role="alert"></p><div id="e"></div></main><script>
+const URL_S='https://script.google.com/macros/s/AKfycbyvE3CjyngqNrMF-1g8c-ayHWJ7tHIFXqViT8qhHcvfmFrL1Lkq1H5BMLIOmdrCXZUnNg/exec';
+const NOMS={ts:'TS maths',ecriture:'Écriture','course-calculs':'Calculs',cantons:'Cantons',anglais:'Anglais 5P','anglais-adultes':'Anglais adultes',soudure:'Soudure',allemand:'Allemand'};
+const $=s=>document.querySelector(s),E=$('#e'),msg=t=>{$('#m').textContent=t||''};
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const api=async c=>(await fetch(URL_S,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(c)})).json();
+const sur=f=>async ev=>{ev&&ev.preventDefault();msg('');try{await f()}catch(e){msg('Pas de connexion. Réessayez.')}};
+function login(){E.innerHTML=`<form class="c"><label for="c">Code</label><input type="password" id="c" autocomplete="current-password" required><button>Entrer</button><br><button type="button" class="l" id="o">Code oublié ?</button></form>`;
+ E.querySelector('form').onsubmit=sur(()=>ouvrir($('#c').value.trim()));$('#o').onclick=oubli}
+function oubli(){msg('');E.innerHTML=`<div class="c"><p>Un code provisoire sera envoyé sur les mails des adultes.</p><button id="env">Envoyer le code</button><br><button type="button" class="l" id="r">Retour</button></div>`;
+ $('#r').onclick=login;$('#env').onclick=sur(async()=>{const j=await api({action:'oubli'});if(j.ok)return nouveau();msg(j.raison==='attendre'?'Un code vient d\'être envoyé. Attendez 2 minutes.':'Envoi impossible.')})}
+function nouveau(){E.innerHTML=`<form class="c"><p>Regardez vos mails (valable 15 minutes).</p><label for="p">Code reçu par mail</label><input id="p" inputmode="numeric" autocomplete="one-time-code" required><label for="n">Nouveau code (4 caractères au moins)</label><input type="password" id="n" minlength="4" autocomplete="new-password" required><label for="n2">Encore une fois</label><input type="password" id="n2" autocomplete="new-password" required><button>Changer le code</button></form>`;
+ E.querySelector('form').onsubmit=sur(async()=>{const n=$('#n').value.trim();if(n.length<4)return msg('Au moins 4 caractères.');if(n!==$('#n2').value.trim())return msg('Les deux codes sont différents.');
+  const j=await api({action:'reinit',provisoire:$('#p').value.trim(),nouveau:n});if(!j.ok)return msg(j.raison==='expire'?'Code provisoire expiré : recommencez.':'Code provisoire faux.');
+  majLocal(n);await ouvrir(n)})}
+/* l'appli allemand de cet appareil garde aussi le code : on le remplace */
+function majLocal(n){try{const k='allde1:doc:config/profil',p=JSON.parse(localStorage.getItem(k));if(p&&p.codeParent){p.codeParent=n;localStorage.setItem(k,JSON.stringify(p))}
+ for(const q of ['allde1:codeServeur','allde1:codeParentDistant'])if(localStorage.getItem(q))localStorage.setItem(q,JSON.stringify(n))}catch(e){}}
+async function ouvrir(code){const j=await api({action:'tous',code});if(!j.ok){msg(j.raison==='code'?'Ce n\'est pas le bon code.':'Le suivi n\'est pas encore activé dans Google.');return}tableau(j.lignes)}
+function tableau(L){const jour=n=>new Date(Date.now()-n*864e5).toLocaleDateString('sv-SE'),dep=jour(6),g={};
+ for(const l of L)(g[l.cle]||(g[l.cle]={app:l.app,pseudo:l.pseudo,l:[]})).l.push(l);
+ E.innerHTML=Object.values(g).sort((a,b)=>a.app.localeCompare(b.app)).map(x=>{const s=x.l.filter(l=>l.date>=dep),t=k=>s.reduce((a,l)=>a+(+l[k]||0),0),dern=x.l.map(l=>l.date).sort().pop(),
+  err={};s.forEach(l=>{if(l.erreur)err[l.erreur]=(err[l.erreur]||0)+1});const top=Object.keys(err).sort((a,b)=>err[b]-err[a])[0];
+  return `<div class="c"><h2>${esc(NOMS[x.app]||x.app)}${x.app==='allemand'?'':' · '+esc(x.pseudo)}</h2>7 jours : <b>${t('minutes')} min</b>, ${s.filter(l=>+l.minutes||+l.n).length} jours, ${t('n')?Math.round(t('ok')/t('n')*100)+' % de réussite':'pas de réponses'}<br><small>Dernière séance : ${esc(dern.split('-').reverse().join('.'))}${top?' · Erreur fréquente : '+esc(top):''}</small></div>`}).join('')||'<div class="c">Rien reçu pour l\'instant.</div>'}
+if(location.hash==='#oubli')oubli();else login();
+</script></body></html>
