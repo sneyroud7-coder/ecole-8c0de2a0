@@ -16,10 +16,10 @@ function ideal(){const t=ep,a=Math.min(Math.round(t*4)*10,250);
  return {a:I,gaz:proc==='alu'?9:I<80?6:I<140?7:I<230?8:9,pg:[[25,4],[50,8],[75,9],[100,10],[125,11],[150,13],[200,15],[250,25]].find(x=>I<=x[0])[1],ev:3,bal:75,freq:120}}
 /* curseurs : [clé, nom, min, max, pas, départ, unité] */
 function curseurs(){const c=[];
- if(proc==='mag')c.push(['vf','Vitesse de fil',2,14,.5,4,'m/min'],['u','Tension (écart au tableau du poste)',-5,5,1,0,''],['gaz','Gaz',0,25,1,0,'L/min']);
- else if(proc==='mig')c.push(['pui','Puissance (50 = tableau du poste)',0,100,5,30,''],['u','Tension (écart au tableau)',-5,5,1,0,''],['gaz','Gaz',0,25,1,0,'L/min']);
+ if(proc==='mag')c.push(['vf','Vitesse de fil',2,14,.5,4,'m/min'],['u','Tension (écart au tableau du poste)',-5,5,1,0,''],['gaz','Gaz (débit au détendeur)',0,25,1,0,'L/min']);
+ else if(proc==='mig')c.push(['pui','Puissance (50 = tableau du poste)',0,100,5,30,''],['u','Tension (écart au tableau)',-5,5,1,0,''],['gaz','Gaz (débit au détendeur)',0,25,1,0,'L/min']);
  else if(proc==='arc')c.push(['a','Intensité',30,200,5,50,'A']);
- else{c.push(['a','Intensité',10,260,5,50,'A'],['gaz','Gaz',0,20,1,0,'L/min'],['ev','Évanouissement',0,10,1,0,'s'],['pg','Post-gaz',0,25,1,2,'s']);
+ else{c.push(['a','Intensité',10,260,5,50,'A'],['gaz','Gaz (débit au détendeur)',0,20,1,0,'L/min'],['ev','Évanouissement',0,10,1,0,'s'],['pg','Post-gaz',0,25,1,2,'s']);
   if(proc==='alu')c.push(['bal','Balance AC (% négatif)',50,90,1,60,'%'],['freq','Fréquence AC',20,200,10,60,'Hz'])}
  return c}
 const GESTE=[['ang','Inclinaison de la torche',0,45,1,0,'°'],['dist','Longueur d\'arc / distance',1,5,1,3,'']];

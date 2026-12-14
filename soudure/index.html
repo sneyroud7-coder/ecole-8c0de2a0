@@ -80,6 +80,7 @@ nav{flex-wrap:wrap}
 <button role="tab" data-v="gest" aria-selected="false">Gestes et réglages</button>
 <button role="tab" data-v="sim" aria-selected="false">Simulateur</button>
 <button role="tab" data-v="zat" aria-selected="false">ZAT et détente</button>
+<button role="tab" data-v="detd" aria-selected="false">Détendeur</button>
 <button role="tab" data-v="src" aria-selected="false">Sources</button>
 </nav>
 </div></header>
@@ -329,6 +330,9 @@ const QS=[
 ['pl18','plan',2,'Un garde-corps en France doit avoir une hauteur minimale d\'en général :',['1 m','50 cm','80 cm dans tous les cas','1,50 m'],'La règle de base (NF P01-012) est 1 m, avec des cas particuliers (allège épaisse) à vérifier sur le texte.','S16'],
 ['pl19','plan',3,'On soude 12 m de cordon d\'angle a5. Avec 196 g de métal par mètre, il faut déposer environ :',['2,4 kg de métal','24 kg','0,24 kg','12 kg'],'12 × 0,196 ≈ 2,35 kg (sans compter pertes et projections).','S15'],
 ['pl20','plan',2,'Un angle de 30° de chaque côté d\'un chanfrein en V donne une ouverture totale de :',['60°','30°','90°','15°'],'Ouverture totale = somme des deux angles de chanfrein.','S15'],
+['de1','gaz',1,'À quoi sert le détendeur d\'une bouteille de gaz de soudage ?',['Abaisser la haute pression de la bouteille à une pression de travail','Chauffer le gaz','Mélanger le gaz avec de l\'air','Mesurer l\'intensité de soudage'],'La bouteille est à haute pression ; le détendeur donne une pression utilisable et le débitmètre montre le débit.','S8b'],
+['de2','gaz',1,'Comment chercher une fuite sur un raccord de gaz ?',['Avec de l\'eau savonneuse','Avec une flamme','À la main, en serrant au hasard','En ouvrant la bouteille à fond'],'Les bulles montrent la fuite. Jamais de flamme.','S8b'],
+['de3','gaz',2,'Que risque-t-on avec un débit de gaz beaucoup trop fort ?',['Des turbulences qui aspirent l\'air et donnent des porosités','Une pénétration plus forte','Un cordon mieux protégé quel que soit le débit','Moins de projections à coup sûr'],'Trop de gaz protège mal : l\'air est entraîné dans le jet.','S8b'],
 /* ---- ZAT et detente ---- */
 ['z1','metal',1,'La ZAT (zone affectée thermiquement) est :',['La zone qui n\'a pas fondu mais dont la chaleur a changé les propriétés','Le métal apporté par la baguette ou le fil','La zone couverte par le gaz','La croûte de laitier'],'La ZAT borde la zone de liaison : elle n\'a pas fondu, mais sa structure a changé.','S17'],
 ['z2','metal',2,'Qu\'est-ce qui élargit la ZAT ?',['Une énergie de soudage élevée (beaucoup d\'ampères et de tension, avance lente)','Une avance plus rapide','Une intensité plus faible','Une pièce plus massive'],'Plus l\'énergie par millimètre est forte, plus le refroidissement est lent et la ZAT large.','S17'],
@@ -390,7 +394,7 @@ function maitrise(p,ids){const n=ids.filter(id=>p.q[id]&&p.q[id].b>=3).length;re
 const m=document.getElementById('m');let vue='acc';
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{vue=b.dataset.v;document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));rendre()});
 
-function rendre(){if(vue==='acc')accueil();else if(vue==='th')parTheme();else if(vue==='ex')examenAccueil();else if(vue==='gest'&&window.gestes)window.gestes(m);else if(vue==='sim'&&window.simu)window.simu(m);else if(vue==='zat'&&window.zat)window.zat(m);else sources();window.scrollTo(0,0)}
+function rendre(){if(vue==='acc')accueil();else if(vue==='th')parTheme();else if(vue==='ex')examenAccueil();else if(vue==='gest'&&window.gestes)window.gestes(m);else if(vue==='sim'&&window.simu)window.simu(m);else if(vue==='zat'&&window.zat)window.zat(m);else if(vue==='detd'&&window.detendeur)window.detendeur(m);else sources();window.scrollTo(0,0)}
 
 function accueil(){const p=P(),d=dues(p),nv=nouvelles(p),vus=Object.keys(p.q).length,mt=QS.filter(q=>p.q[q[0]]&&p.q[q[0]].b>=3).length;
  m.innerHTML=`<h2>Séance du jour</h2>
