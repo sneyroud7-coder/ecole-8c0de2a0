@@ -76,10 +76,12 @@ h3{font-size:22px;margin:18px 0 8px}
 <button role="tab" data-v="acc" aria-selected="true">Séance du jour</button>
 <button role="tab" data-v="th" aria-selected="false">Par thème</button>
 <button role="tab" data-v="ex" aria-selected="false">Examen blanc</button>
+<button role="tab" data-v="gest" aria-selected="false">Gestes et réglages</button>
 <button role="tab" data-v="src" aria-selected="false">Sources</button>
 </nav>
 </div></header>
 <main id="m"></main>
+<script src="gestes.js"></script>
 
 <script>
 /* Questions du QCM soudure : [id, theme, niveau 1-3, question, [bonne, fausse, fausse, fausse], explication, sources]
@@ -373,7 +375,7 @@ function maitrise(p,ids){const n=ids.filter(id=>p.q[id]&&p.q[id].b>=3).length;re
 const m=document.getElementById('m');let vue='acc';
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{vue=b.dataset.v;document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));rendre()});
 
-function rendre(){if(vue==='acc')accueil();else if(vue==='th')parTheme();else if(vue==='ex')examenAccueil();else sources();window.scrollTo(0,0)}
+function rendre(){if(vue==='acc')accueil();else if(vue==='th')parTheme();else if(vue==='ex')examenAccueil();else if(vue==='gest'&&window.gestes)window.gestes(m);else sources();window.scrollTo(0,0)}
 
 function accueil(){const p=P(),d=dues(p),nv=nouvelles(p),vus=Object.keys(p.q).length,mt=QS.filter(q=>p.q[q[0]]&&p.q[q[0]].b>=3).length;
  m.innerHTML=`<h2>Séance du jour</h2>
