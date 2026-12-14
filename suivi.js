@@ -63,3 +63,10 @@ function mdp(m){const v=boite();v.innerHTML=`<form><h2>${esc(m.nom)}</h2><p>${m.
 const moi=L.find(m=>m.id===(lire('suivi-membre')||{}).id);
 if(moi)entrer(moi);else choisir();
 })();
+(()=>{/* petit oeil pour voir le mot de passe */
+const pose=i=>{if(i.dataset.oeil)return;i.dataset.oeil=1;const b=document.createElement('button');b.type='button';b.textContent='👁️';b.setAttribute('aria-label','Voir le mot de passe');
+b.style.cssText='width:auto;flex:0 0 auto;margin:0 0 0 6px;font-size:20px;padding:6px 10px;border-radius:10px;border:1px solid #c5cbda;background:#fff;color:#1c2233;line-height:1;cursor:pointer;vertical-align:middle';
+b.onclick=()=>{const v=i.type==='password';i.type=v?'text':'password';b.textContent=v?'🙈':'👁️';b.setAttribute('aria-label',v?'Cacher le mot de passe':'Voir le mot de passe');i.focus()};
+const w=document.createElement('span');w.style.cssText='width:100%;margin:8px auto;display:flex;align-items:center;justify-content:center;max-width:100%';i.replaceWith(w);w.append(i,b);i.style.flex='1 1 auto';i.style.minWidth='0';i.style.width='auto';i.style.margin='0'};
+const tout=()=>document.querySelectorAll('input[type=password]:not([data-oeil])').forEach(pose);
+const go=()=>{tout();new MutationObserver(tout).observe(document.body,{childList:true,subtree:true})};document.body?go():addEventListener('DOMContentLoaded',go)})();
