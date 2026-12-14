@@ -2,8 +2,8 @@
    Gestes : pratique d'atelier, à faire valider par un formateur. Chiffres : sources citées en bas de page. */
 (()=>{
 const P={
- mig:{nom:'MIG (131)',gaz:'Argon (gaz neutre) : aluminium, cuivre',ang:15,sens:1,mv:'droit',torche:'Pistolet',
-  t:['Pousser : la buse regarde vers l\'avant, penchée d\'environ 15°.','Fil qui dépasse court (environ 10 mm), distance constante.','Vitesse régulière : le fil attaque l\'avant du bain.','Passe droite ; léger zigzag pour élargir.']},
+ mig:{nom:'MIG (131)',gaz:'Argon (gaz neutre) : aluminium, cuivre',ang:12,sens:1,mv:'droit',torche:'Pistolet',
+  t:['Pousser : la buse regarde vers l\'avant, penchée de 10 à 15°. Sur alu, ne pas tirer (soudure sale et poreuse).','Fil qui dépasse court (environ 10 mm), distance constante.','Vitesse régulière : le fil attaque l\'avant du bain.','Passe droite ; léger zigzag pour élargir.']},
  mag:{nom:'MAG (135)',gaz:'Argon + CO2, ou CO2 : acier',ang:15,sens:1,mv:'zigzag',torche:'Pistolet',
   t:['Pousser, buse penchée d\'environ 15° (souvent en tirant avec un fil fourré à laitier).','Fil qui dépasse d\'environ 10 mm, sans le laisser s\'allonger.','Bruit de « friture » régulier = bons réglages.','Léger zigzag, petit arrêt sur chaque bord ; l\'arc reste à l\'avant du bain.']},
  tiga:{nom:'TIG avec apport (141)',gaz:'Argon',ang:15,sens:1,mv:'droit',torche:'Torche TIG',apport:1,
@@ -54,14 +54,17 @@ const A=[
 /* ---------- réglages ---------- */
 const EP=[1,1.5,2,3,4,5,6,8];
 const v=t=>String(t).replace('.',',');
-function regl(p,t){const a=Math.min(Math.round(t*4)*10,250),L=[];
- if(p==='mig')return {l:[['Matière','Aluminium, cuivre : pas de chiffre général fiable'],['Gaz','Argon'],['Réglage','Suivre le tableau affiché sur le poste (matière, diamètre, épaisseur)']]};
+function regl(p,t,alu){const a=Math.min(Math.round(t*4)*10,250),L=[];
+ if(p==='mig')return {l:[['Matière','Aluminium, à partir d\'environ 2 mm'],['Gaz','Argon 100 %, environ 9 à 14 L/min'],['Fil','ER4043 ou ER5356 (selon l\'alliage)'],['Geste','Pousser, 10 à 15°'],['Intensité, vitesse de fil, tension','Tableau affiché sur le poste (pas de chiffre général fiable)']]};
  if(p==='mag'){const d=a<=80?[0.6,.0889]:a<=145?[0.8,.0508]:a<=180?[1.0,.0406]:[1.2,.0254];
   L.push(['Intensité de départ','environ '+a+' A'],['Fil',v(d[0])+' mm'],['Vitesse de fil','environ '+v((a*d[1]).toFixed(1))+' m/min'],['Tension','tableau du poste, puis ajuster au bruit et au cordon'],['Gaz','Argon + CO2 (ou CO2), environ 10 L/min'])}
  else if(p==='tiga'||p==='tig'){if(p==='tig'&&t>3)return {l:[['Sans apport','Au-delà de 3 mm, ajouter du métal d\'apport et préparer le joint']]};
-  const e=a<80?[1.0,'5 à 6']:a<140?[1.6,'6 à 7']:a<230?[2.4,'7 à 8']:[3.2,'8 à 10'];
-  L.push(['Intensité de départ','environ '+a+' A (courant continu, acier ou inox)'],['Électrode tungstène',v(e[0])+' mm, lanthane 2 % (bleue)'],['Gaz','Argon, '+e[1]+' L/min']);
-  if(p==='tiga')L.push(['Baguette','un peu plus fine que la tôle, souvent 1,6 à 2,4 mm'])}
+  const I=Math.min(Math.round(t*(alu?4:3))*10,250),tab=alu?[[90,1.6],[150,2.4],[200,3.2],[350,4.0]]:[[80,1.0],[140,1.6],[230,2.4],[330,3.2]],d=tab.find(x=>I<=x[0])[1];
+  L.push(['Courant',alu?'alternatif (AC)':'continu (DC), pince sur la pièce au +'],['Intensité de départ','environ '+I+' A'],['Électrode tungstène',v(d.toFixed(1))+' mm, '+(alu?'cériée (grise)':'lanthane 2 % (bleue)')],['Gaz',alu?'Argon, 7 à 10 L/min':'Argon, '+(I<80?'5 à 6':I<140?'6 à 7':I<230?'7 à 8':'8 à 10')+' L/min']);
+  if(alu)L.push(['Balance AC','75 % (entre 60 et 80 %) : baisser si des points noirs apparaissent'],['Fréquence AC','100 à 180 Hz : plus haut = arc plus étroit']);
+  if(p==='tiga')L.push(['Baguette','un peu plus fine que la tôle'])
+  const pg=[[25,4],[50,8],[75,9],[100,10],[125,11],[150,13],[200,15],[250,25]].find(x=>I<=x[0])[1];
+  L.push(['Pré-gaz','0 à 2 s (plus long si la torche est longue)'],['Montée du courant','0 à 5 s : courte sur tôle fine'],['Évanouissement','0 à 10 s : descendre doucement pour fermer le cratère'],['Post-gaz','environ '+pg+' s'],['Pulsé (si le poste l\'a)','0,2 à 20 Hz, courant froid à 20–70 % du courant de soudage'])}
  else{const e=t<2?['1,6','voir la boîte']:t<3?['2,0','50 à 70 A']:t<5?['2,5','60 à 85 A']:t<8?['3,2','90 à 130 A']:['3,2 à 4,0','90 à 170 A'];
   L.push(['Électrode rutile',e[0]+' mm'],['Intensité',e[1]],['Tension','réglée par le poste (rien à faire)'],['Polarité','celle écrite sur la boîte'])}
  if(t>=5&&p!=='arc')L.push(['Attention','Forte épaisseur : chanfrein et plusieurs passes, avec le formateur']);
@@ -99,7 +102,11 @@ function anime(cv,p){const n=++id,g=cv.getContext('2d'),dpr=Math.min(2,devicePix
   requestAnimationFrame(f)};
  requestAnimationFrame(f)}
 /* ---------- page ---------- */
-let proc='mag',part='g',ep=3;
+let proc='mag',part='g',ep=3,alu=false;
+function courbe(){const t=(x,y,m,a)=>`<text x="${x}" y="${y}" font-size="11" fill="currentColor" text-anchor="${a||'middle'}">${m}</text>`;
+ return `<svg viewBox="0 0 340 170" role="img" aria-label="Courbe du courant en TIG" style="width:100%;height:auto"><path d="M20 140H325M20 140V20" stroke="currentColor" fill="none"/>
+ <rect x="22" y="128" width="296" height="10" fill="#5aa9e6" opacity=".5"/><path d="M62 140L62 120L110 45${[0,1,2,3,4].map(k=>`H${122+k*24}V75H${134+k*24}V45`).join('')}H235L285 120V140" stroke="#f08c2e" stroke-width="3" fill="none"/>
+ ${t(8,16,'A','start')}${t(42,115,'Pré-gaz')}${t(72,80,'Montée','middle')}${t(172,36,'Intensité de soudage')}${t(172,92,'courant froid (pulsé)')}${t(276,70,'Évanouissement')}${t(303,115,'Post-gaz')}${t(170,157,'Temps  —  en bleu : le gaz coule')}</svg>`}
 window.gestes=function(m){
  const b=(attr,k,n,on)=>`<button class="btn${on?' acc':' sec'}" data-${attr}="${k}" aria-pressed="${on}">${n}</button>`;
  const procs=()=>`<div class="row">${Object.entries(P).map(([k,c])=>b('p',k,c.nom,k===proc)).join('')}</div>`;
@@ -107,10 +114,11 @@ window.gestes=function(m){
  let h=`<h2>Gestes et réglages</h2><p class="mut">Protections d'abord : cagoule, gants, vêtements couvrants, aspiration des fumées. Ces repères ne remplacent pas le formateur.</p><div class="row">${b('s','g','Le geste',part==='g')}${b('s','q','La qualité',part==='q')}${b('s','r','Les réglages',part==='r')}</div>`;
  if(part==='g')h+=procs()+`<div class="card" style="margin-top:14px;padding:8px"><canvas id="gcv" style="width:100%;display:block;border-radius:8px"></canvas></div><div class="card" style="margin-top:12px"><h3 style="margin-top:0">${P[proc].nom}</h3><p><b>Gaz :</b> ${P[proc].gaz}</p><ul>${P[proc].t.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
  else if(part==='q')h+=`<h3>Bout à bout (coupe)</h3><div class="grid">${Q.map(q=>fiche(bout(q[0]),q[1],`<p>${q[2]}</p>${q[3]?`<p><b>Cause :</b> ${q[3]}</p><p><b>Remède :</b> ${q[4]}</p>`:''}`)).join('')}</div><h3>Soudure d'angle (coupe)</h3><div class="grid">${A.map(q=>fiche(angle(q[0]),q[1],`<p>${q[2]}</p>`)).join('')}</div>`;
- else h+=procs()+`<div class="row"><label for="gep"><b>Épaisseur de la tôle</b></label><select id="gep">${EP.map(e=>`<option value="${e}"${e===ep?' selected':''}>${v(e)} mm</option>`).join('')}</select></div><div class="exp"><b>Valeurs indicatives, à ajuster selon le poste.</b> Toujours essayer sur une chute de la même épaisseur.</div><div class="card" style="margin-top:12px"><table>${regl(proc,ep).l.map(l=>`<tr><th>${l[0]}</th><td>${l[1]}</td></tr>`).join('')}</table></div>
- <h3>Sources des chiffres</h3><ul class="src-l"><li><a href="https://www.millerwelds.com/resources/article-library/mig-welding-setting-the-correct-parameters" target="_blank" rel="noopener">Miller : intensité selon l'épaisseur (environ 40 A par mm), diamètre et vitesse de fil</a> (règle donnée pour le MIG/MAG acier, reprise ici comme point de départ en TIG)</li><li><a href="https://userdoc.kemppi.com/om/mastertig/fr/content/topics/e_technical-data-and-ordering/tig-guide-tables.htm" target="_blank" rel="noopener">Kemppi : tungstène et débit de gaz en TIG</a></li><li><a href="https://ch-delivery.lincolnelectric.com/api/public/content/0da50abfeefb46cb8ef91699a869501a" target="_blank" rel="noopener">Lincoln Electric : électrodes selon l'épaisseur</a> et <a href="https://prodcd.lincolnelectric.com/fr-FR/Products/lincoln6013_smaw" target="_blank" rel="noopener">intensités de l'électrode rutile</a></li></ul>`;
+ else h+=procs()+(proc[0]==='t'?`<div class="row">${b('m','0','Acier, inox (continu)',!alu)}${b('m','1','Aluminium (alternatif)',alu)}</div>`:'')+`<div class="row"><label for="gep"><b>Épaisseur de la tôle</b></label><select id="gep">${EP.map(e=>`<option value="${e}"${e===ep?' selected':''}>${v(e)} mm</option>`).join('')}</select></div><div class="exp"><b>Valeurs indicatives, à ajuster selon le poste.</b> Toujours essayer sur une chute de la même épaisseur.</div><div class="card" style="margin-top:12px"><table>${regl(proc,ep,alu).l.map(l=>`<tr><th>${l[0]}</th><td>${l[1]}</td></tr>`).join('')}</table></div>${proc[0]==='t'?`<div class="card" style="margin-top:12px"><h3 style="margin-top:0">La courbe du courant</h3>${courbe()}</div>`:''}
+ <h3>Sources des chiffres</h3><ul class="src-l"><li><a href="https://www.millerwelds.com/resources/article-library/mig-welding-setting-the-correct-parameters" target="_blank" rel="noopener">Miller : intensité selon l'épaisseur (environ 40 A par mm), diamètre et vitesse de fil</a></li><li><a href="https://asset.conrad.com/media10/add/160267/c1/-/gl/000819348ML01/navodila-za-uporabo-819348-varilni-inverter-za-tig-postopek-gys-tig-200-dc-hf-fv-5-200a-011540.pdf" target="_blank" rel="noopener">Notice GYS TIG : 30 A par mm (continu), 40 A par mm (alternatif), courbe, post-gaz, pulsé</a></li><li><a href="https://www.millerwelds.com/resources/article-library/guide-to-tig-welding-basics" target="_blank" rel="noopener">Miller : TIG aluminium (fréquence, électrode, gaz)</a> et <a href="https://www.millerwelds.com/resources/article-library/how-to-implement-ac-balance-control-for-aluminum-welding" target="_blank" rel="noopener">balance</a></li><li><a href="https://www.millerwelds.com/resources/article-library/how-to-successfully-mig-weld-aluminum-guide" target="_blank" rel="noopener">Miller : MIG aluminium</a></li><li><a href="https://userdoc.kemppi.com/om/mastertig/fr/content/topics/e_technical-data-and-ordering/tig-guide-tables.htm" target="_blank" rel="noopener">Kemppi : tungstène et débit de gaz en TIG</a></li><li><a href="https://ch-delivery.lincolnelectric.com/api/public/content/0da50abfeefb46cb8ef91699a869501a" target="_blank" rel="noopener">Lincoln Electric : électrodes selon l'épaisseur</a> et <a href="https://prodcd.lincolnelectric.com/fr-FR/Products/lincoln6013_smaw" target="_blank" rel="noopener">intensités de l'électrode rutile</a></li></ul>`;
  m.innerHTML=h;
  m.querySelectorAll('[data-s]').forEach(x=>x.onclick=()=>{part=x.dataset.s;window.gestes(m)});
+ m.querySelectorAll('[data-m]').forEach(x=>x.onclick=()=>{alu=x.dataset.m==='1';window.gestes(m)});
  m.querySelectorAll('[data-p]').forEach(x=>x.onclick=()=>{proc=x.dataset.p;window.gestes(m)});
  const s=m.querySelector('#gep');if(s)s.onchange=()=>{ep=+s.value;window.gestes(m)};
  const cv=m.querySelector('#gcv');if(cv)anime(cv,proc);else id++};
