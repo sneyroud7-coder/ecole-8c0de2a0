@@ -35,6 +35,19 @@ function comptesBind(){const fin=(j,t)=>{if(!j.ok)return msg(j.raison==='court'?
   const e=f.querySelector('button.eff'),r=f.querySelector('button.ret');
   if(e)e.onclick=sur(async()=>fin(await env({mdp:'',effacer:true}),'Effacé : la personne en choisira un.'));
   if(r)r.onclick=sur(async()=>{if(r.dataset.sur)return fin(await api({action:'retirer',code:CODE,id:i}),'Retiré.');r.dataset.sur=1;r.textContent='Toucher encore pour retirer'})})}
+const jour=n=>new Date(Date.now()-n*864e5).toLocaleDateString('sv-SE');
+/* 14 jours : barres = minutes par jour, ligne = % de reussite (jours avec reponses) */
+function courbes(l){const J=[...Array(14)].map((_,i)=>{const d=jour(13-i),s=l.filter(x=>x.date===d),t=k=>s.reduce((a,x)=>a+(+x[k]||0),0);return{d,m:t('minutes'),ok:t('ok'),n:t('n')}});
+ const max=Math.max(15,...J.map(j=>j.m)),x=i=>i*20+10,dj=i=>J[i].d.slice(8)+'.'+J[i].d.slice(5,7);
+ const svg=(titre,dedans)=>`<p><small>${titre}</small></p><svg viewBox="0 0 280 74" width="100%" role="img" aria-label="${titre}">${dedans}<line x1="0" y1="60" x2="280" y2="60" stroke="#c5cbda"/><text x="0" y="72" font-size="9" fill="#5a6278">${dj(0)}</text><text x="280" y="72" font-size="9" fill="#5a6278" text-anchor="end">${dj(13)}</text></svg>`;
+ const bar=J.map((j,i)=>j.m?`<rect x="${x(i)-7}" y="${60-j.m/max*48}" width="14" height="${j.m/max*48}" rx="2" fill="#2f6fd6"/><text x="${x(i)}" y="${57-j.m/max*48}" font-size="9" text-anchor="middle">${j.m}</text>`:'').join('');
+ const P=J.map((j,i)=>j.n?[x(i),Math.round(j.ok/j.n*100)]:null).filter(Boolean);
+ const lig=`<polyline fill="none" stroke="#1f9a6a" stroke-width="2" points="${P.map(q=>q[0]+','+(60-q[1]*.48)).join(' ')}"/>`+P.map(q=>`<circle cx="${q[0]}" cy="${60-q[1]*.48}" r="3" fill="#1f9a6a"/><text x="${q[0]}" y="${55-q[1]*.48}" font-size="9" text-anchor="middle">${q[1]}</text>`).join('');
+ return svg('Minutes par jour',bar)+svg('Réussite en %',lig)}
+const noms=()=>{try{return JSON.parse(localStorage.getItem('adultes-noms'))||{}}catch(e){return{}}};
+const fr=d=>d.split('-').reverse().join('.');
+function detail(x){const g={};x.forEach(l=>{const j=g[l.date]||(g[l.date]={m:0,n:0,ok:0});j.m+=+l.minutes||0;j.n+=+l.n||0;j.ok+=+l.ok||0});
+ return `<details><summary>Résultats jour par jour</summary><table><tr><th>Date</th><th>Minutes</th><th>Questions</th><th>Justes</th></tr>${Object.keys(g).sort().reverse().slice(0,30).map(d=>`<tr><td>${fr(d)}</td><td>${g[d].m}</td><td>${g[d].n}</td><td>${g[d].ok}${g[d].n?' ('+Math.round(g[d].ok/g[d].n*100)+' %)':''}</td></tr>`).join('')}</table></details>`}
 function tableau(L){LG=L;const dep=jour(6),dep14=jour(13),N=noms(),g={};
  for(const l of L){const k=l.app==='allemand'?'allemand':l.pseudo.trim().toLowerCase(),mbr=MB.find(m=>l.cle.endsWith('|'+m.id));if(mbr)N[k]=mbr.nom;const pre=N[k],cle=pre?pre.toLowerCase():k;const p=g[cle]||(g[cle]={nom:pre||(l.app==='allemand'?'Allemand':l.pseudo),l:[],sur:{}});p.sur[k]=l.app==='allemand'?'Allemand':l.pseudo;(p.cles||(p.cles=new Set())).add(l.cle);if(mbr)p.cles.add('m|'+mbr.id);p.l.push(l)}
  E.innerHTML=compte()+(Object.values(g).sort((a,b)=>a.nom.localeCompare(b.nom)).map(p=>{const apps=[...new Set(p.l.map(l=>l.app))],jours=d=>new Set(p.l.filter(l=>l.date>=d&&(+l.minutes||+l.n)).map(l=>l.date)).size,
