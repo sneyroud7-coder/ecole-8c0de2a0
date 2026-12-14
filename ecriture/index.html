@@ -518,7 +518,7 @@ function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);
 /* Univers : theme choisi dans le profil (sans nom). Change encouragements, episodes de fin de seance, mini-jeu. Textes originaux. */
 const UNIV={
  neutre:{n:'Neutre',e:'⭐',enc:[],ep:[]},
- chevaux:{n:'Chevaux',e:'🐴',enc:['Au galop, c\'est juste !','Un sans-faute digne d\'un concours !','Belle foulée, bonne réponse !','Le poney applaudit des sabots !','Obstacle franchi !','Ruban bleu pour cette réponse !','En selle, ça avance bien !','Bravo, cavalier ou cavalière !'],
+ chevaux:{n:'Chevaux et licornes',e:'🦄',enc:['Au galop, c\'est juste !','Un sans-faute digne d\'un concours !','Belle foulée, bonne réponse !','Le poney applaudit des sabots !','Obstacle franchi !','Ruban bleu pour cette réponse !','En selle, ça avance bien !','Bravo, cavalier ou cavalière !'],
   ep:['Au club, la jument Brume arrive au pré. Avant de la monter, on la brosse : d\'abord l\'étrille en petits cercles, puis la brosse douce.','Brume lève le pied quand on le demande gentiment. On cure ses sabots avec le cure-pied, du talon vers la pince, pour enlever cailloux et terre.','Un cheval mange surtout du foin et de l\'herbe, en petites quantités tout au long de la journée. Il boit beaucoup : de l\'eau propre doit toujours être disponible.','Pour seller : le tapis d\'abord, puis la selle, bien posée sur le dos. On serre la sangle petit à petit, sans brusquer.','Les allures du cheval : le pas, le trot et le galop. Au trot, on se lève et on s\'assoit en rythme : c\'est le trot enlevé.','Avant le concours, on tresse la crinière. Brume a l\'air fière avec ses petites tresses.','Le parcours d\'obstacles : il faut retenir l\'ordre des sauts. On le marche à pied avant de le faire à cheval.','Premier tour : Brume saute toutes les barres. Une seule tombe… Pas grave, on recommence au prochain entraînement.','Après l\'effort, on marche au pas pour que Brume récupère, puis on la douche et on vérifie ses jambes.','Le soir, Brume retrouve ses amis au pré. Les chevaux aiment vivre en groupe : seuls, ils s\'ennuient.'],
   jeu:{hero:'🐎',obs:['🪵','🚧','🪨'],bon:'🥕',mal:'🌧️',panier:'🐴',noms:{voiture:'Le galop dans le pré',monstre:'Le saut d\'obstacles',etoiles:'Attrape-carottes'}}},
  tracteurs:{n:'Tracteurs et briques',e:'🚜',enc:['Moteur à fond, c\'est juste !','Brique posée, la tour monte !','Récolte réussie !','Plein de gazole et bonne réponse !','Construction solide !','Le tracteur klaxonne : bravo !','Une brique de plus, bien emboîtée !','Champ labouré au cordeau !'],
@@ -610,11 +610,65 @@ const JEUX=[
    if(s.inv>0&&Math.floor(s.inv*10)%2)return;
    if(UJ){em(g,UJ.panier,s.x,474,58);return}
    const x=s.x;g.fillStyle='#f76b15';rr(g,x-36,462,72,30,10);g.fill();g.fillStyle='#ffb27a';g.fillRect(x-36,462,72,8);
-   g.fillStyle='#fff';g.beginPath();g.arc(x-12,480,5,0,7);g.arc(x+12,480,5,0,7);g.fill();g.fillStyle='#111';g.beginPath();g.arc(x-12,481,2.5,0,7);g.arc(x+12,481,2.5,0,7);g.fill()}}
+   g.fillStyle='#fff';g.beginPath();g.arc(x-12,480,5,0,7);g.arc(x+12,480,5,0,7);g.fill();g.fillStyle='#111';g.beginPath();g.arc(x-12,481,2.5,0,7);g.arc(x+12,481,2.5,0,7);g.fill()}},
+ {id:'licorne',u:'chevaux',nom:'La licorne sauteuse',aide:'Saute les obstacles à dos de licorne : touche l\'écran (ou barre d\'espace). Attrape les étoiles en sautant.',
+  init(){return {y:0,vy:0,obs:[],et:[],t:1.2,e:2,a:0,d:0,score:0,inv:0}},
+  tap(s){if(s.y>=0){s.vy=-690;s.y=-0.01}},key(s,k){if(k==='h')this.tap(s)},
+  step(s,dt,T){const v=Math.min(390,200+T*4);s.inv=Math.max(0,s.inv-dt);s.a+=dt*v/22;s.d=(s.d+v*dt)%72;
+   if(s.y<0){s.vy+=1750*dt;s.y+=s.vy*dt;if(s.y>=0){s.y=0;s.vy=0}}
+   s.t-=dt;if(s.t<=0){const k=Math.floor(Math.random()*3);s.obs.push({x:W+30,k,w:k===2?58:34,h:k===2?16:R(34,54)});s.t=R(1.15,2)*Math.max(.7,1-T*.005)}
+   s.e-=dt;if(s.e<=0){s.et.push({x:W+20,y:R(250,330)});s.e=R(1.4,2.8)}
+   for(const o of s.obs){o.x-=v*dt;if(!o.p&&o.x+o.w<60){o.p=1;if(!o.h)s.score++}
+    if(!o.h&&s.inv<=0&&o.x<112&&o.x+o.w>62&&s.y>-(o.h-6)){o.h=1;s.inv=1.2;s.score=Math.max(0,s.score-1)}}
+   for(const o of s.et){o.x-=v*dt;if(!o.d&&Math.abs(o.x-96)<34&&Math.abs(o.y-(388+s.y))<46){o.d=1;s.score+=2}}
+   s.obs=s.obs.filter(o=>o.x>-80);s.et=s.et.filter(o=>o.x>-20&&!o.d)},
+  draw(g,s){const rond=(x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()},trait=(c,l,p)=>{g.strokeStyle=c;g.lineWidth=l;g.lineCap='round';g.beginPath();p.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.stroke()};
+   const ciel=g.createLinearGradient(0,0,0,H);ciel.addColorStop(0,'#a9b8ff');ciel.addColorStop(1,'#ffd9ec');g.fillStyle=ciel;g.fillRect(0,0,W,H);
+   ['#ff6b6b','#ffa94d','#ffe066','#69db7c','#4dabf7','#b197fc'].forEach((c,i)=>{g.strokeStyle=c;g.lineWidth=9;g.globalAlpha=.55;g.beginPath();g.arc(180,330,200-i*9,Math.PI,0);g.stroke()});g.globalAlpha=1;
+   g.fillStyle='#8fd18a';g.fillRect(0,430,W,H-430);g.fillStyle='#6cbb63';for(let x=-s.d;x<W;x+=72)g.fillRect(x,452,36,8);
+   for(const o of s.obs){if(o.k===2){g.fillStyle='#4dabf7';g.beginPath();g.ellipse(o.x+o.w/2,434,o.w/2,8,0,0,7);g.fill();trait('#fff',4,[[o.x,430-o.h],[o.x+o.w,430-o.h]])}
+     else if(o.k===1){g.fillStyle='#2f8a3d';rr(g,o.x,430-o.h,o.w,o.h,10);g.fill();[0,1,2].forEach(i=>rond(o.x+7+i*10,438-o.h,4,'#ff8fbf'))}
+     else{g.fillStyle='#fff';g.fillRect(o.x,430-o.h,6,o.h);g.fillRect(o.x+o.w-6,430-o.h,6,o.h);for(let y=430-o.h+6;y<424;y+=16){g.fillStyle='#e5484d';g.fillRect(o.x,y,o.w,7)}}}
+   for(const o of s.et){g.fillStyle='#ffd23f';g.strokeStyle='#c99a00';g.lineWidth=2;g.beginPath();for(let i=0;i<10;i++){const r=i%2?6:14,a=i*Math.PI/5;g.lineTo(o.x+Math.sin(a)*r,o.y-Math.cos(a)*r)}g.closePath();g.fill();g.stroke()}
+   if(s.inv>0&&Math.floor(s.inv*10)%2)return;
+   const x=88,y=404+s.y,saut=s.y<0,j=i=>saut?0:Math.sin(s.a+i*1.7)*9;
+   const crin=['#ff8fbf','#b197fc','#4dabf7','#69db7c'];
+   crin.forEach((c,i)=>trait(c,5,[[x-24,y-6],[x-42-i*2,y-4+i*5+j(0)/3],[x-52,y+8+i*5]]));
+   [[-20,0],[-10,1],[12,2],[22,3]].forEach(([a,i])=>trait('#f1eefc',7,[[x+a,y+8],[x+a+(saut?(a<0?-10:12):j(i)),y+(saut?18:26)]]));
+   g.fillStyle='#fff';g.strokeStyle='#8a80b8';g.lineWidth=2;g.beginPath();g.ellipse(x,y,30,17,0,0,7);g.fill();g.stroke();
+   trait('#fff',15,[[x+20,y-6],[x+34,y-28]]);g.fillStyle='#fff';g.beginPath();g.ellipse(x+40,y-31,15,10,.45,0,7);g.fill();g.stroke();
+   g.fillStyle='#ffd23f';g.beginPath();g.moveTo(x+37,y-40);g.lineTo(x+52,y-62);g.lineTo(x+46,y-38);g.fill();g.fillStyle='#fff';g.beginPath();g.moveTo(x+29,y-38);g.lineTo(x+30,y-50);g.lineTo(x+37,y-40);g.fill();
+   crin.forEach((c,i)=>rond(x+31-i*5,y-37+i*8,5,c));rond(x+43,y-33,2.4,'#222');
+   /* cavalière ou cavalier */
+   g.fillStyle='#7048e8';rr(g,x-10,y-36,18,24,7);g.fill();rond(x,y-45,9,'#f1c27d');g.fillStyle='#e5484d';g.beginPath();g.arc(x,y-47,10,Math.PI,0);g.fill();trait('#333',5,[[x,y-16],[x+6,y-2],[x+4,y+9]])}},
+ {id:'vaisseau',u:'espace',nom:'Le vaisseau spatial',aide:'Glisse ton doigt pour piloter et garde-le posé pour tirer (ou flèches et barre d\'espace). Détruis les astéroïdes, évite-les.',
+  init(){return {x:180,tx:180,mv:0,feu:0,cd:0,tir:[],obj:[],bo:[],t:.8,score:0,inv:0,ch:0}},
+  tap(s,x){s.tx=x;s.feu=1},drag(s,x){s.tx=x},up(s){s.feu=0},
+  key(s,k){if(k==='h')s.feu=1;else s.mv=k==='g'?-1:1},keyup(s){s.mv=0;s.feu=0},
+  step(s,dt,T){if(s.mv)s.tx=s.x+s.mv*60;s.tx=Math.max(26,Math.min(W-26,s.tx));s.x+=(s.tx-s.x)*Math.min(1,dt*12);s.inv=Math.max(0,s.inv-dt);s.ch=(s.ch+dt*90)%H;
+   s.cd-=dt;if(s.feu&&s.cd<=0){s.tir.push({x:s.x,y:440});s.cd=.24}
+   s.t-=dt;if(s.t<=0){const sou=Math.random()<.2&&T>10,r=sou?18:R(14,30);s.obj.push({x:R(30,W-30),y:-30,r,sou,pv:r>23?2:1,v:R(80,130)+Math.min(120,T*2.5),a:R(0,6)});s.t=R(.55,1.05)*Math.max(.6,1-T*.006)}
+   for(const t of s.tir)t.y-=520*dt;
+   for(const o of s.obj){o.y+=o.v*dt;o.a+=dt;if(o.sou)o.x=Math.max(24,Math.min(W-24,o.x+Math.sin(o.a*2)*70*dt));
+    for(const t of s.tir)if(!t.d&&o.pv>0&&Math.hypot(t.x-o.x,t.y-o.y)<o.r+5){t.d=1;if(--o.pv<=0){s.score+=o.sou?3:1;s.bo.push({x:o.x,y:o.y,r:o.r,t:0})}}
+    if(o.pv>0&&s.inv<=0&&Math.hypot(o.x-s.x,o.y-464)<o.r+18){o.pv=0;s.inv=1.3;s.score=Math.max(0,s.score-2);s.bo.push({x:o.x,y:o.y,r:o.r,t:0})}}
+   s.bo.forEach(b=>b.t+=dt);s.bo=s.bo.filter(b=>b.t<.35);s.tir=s.tir.filter(t=>!t.d&&t.y>-10);s.obj=s.obj.filter(o=>o.pv>0&&o.y<H+40)},
+  draw(g,s){const rond=(x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
+   g.fillStyle='#070b24';g.fillRect(0,0,W,H);g.fillStyle='rgba(255,255,255,.7)';for(let i=0;i<50;i++)g.fillRect((i*97)%W,((i*61)+s.ch*(1+i%3)/2)%H,i%3?1.5:3,i%3?1.5:3);
+   for(const t of s.tir){g.fillStyle='#7dffb0';rr(g,t.x-3,t.y-10,6,18,3);g.fill()}
+   for(const o of s.obj){if(o.sou){g.fillStyle='#b197fc';g.beginPath();g.ellipse(o.x,o.y,24,9,0,0,7);g.fill();rond(o.x,o.y-7,9,'#9bd8ff');[-12,0,12].forEach(a=>rond(o.x+a,o.y+2,2.5,'#ffe066'))}
+     else{g.fillStyle=o.pv>1?'#8a6d55':'#9a9aa8';g.beginPath();for(let i=0;i<9;i++){const a=o.a+i*Math.PI*2/9,r=o.r*(i%2?.82:1.05);g.lineTo(o.x+Math.cos(a)*r,o.y+Math.sin(a)*r)}g.fill();rond(o.x-o.r*.3,o.y-o.r*.2,o.r*.22,'rgba(0,0,0,.25)')}}
+   for(const b of s.bo)for(let i=0;i<8;i++){const a=i*Math.PI/4,d=b.r*.4+b.t*150;rond(b.x+Math.cos(a)*d,b.y+Math.sin(a)*d,4*(1-b.t/.35)+1,i%2?'#ffd23f':'#ff7a1a')}
+   if(s.inv>0&&Math.floor(s.inv*10)%2)return;
+   const x=s.x,y=464;g.fillStyle='#ff7a1a';g.beginPath();g.moveTo(x-7,y+18);g.lineTo(x,y+30+Math.random()*10);g.lineTo(x+7,y+18);g.fill();
+   g.fillStyle='#4dabf7';g.beginPath();g.moveTo(x-8,y);g.lineTo(x-28,y+20);g.lineTo(x-8,y+16);g.moveTo(x+8,y);g.lineTo(x+28,y+20);g.lineTo(x+8,y+16);g.fill();
+   g.fillStyle='#e9eef7';g.beginPath();g.moveTo(x,y-28);g.quadraticCurveTo(x+16,y-6,x+10,y+20);g.lineTo(x-10,y+20);g.quadraticCurveTo(x-16,y-6,x,y-28);g.fill();rond(x,y-4,6,'#245b9c')}}
 ];
 
 function jouer(){const p=prof();if(!p||p.banque<10)return;fermer();try{document.activeElement&&document.activeElement.blur()}catch(e){}
- const dern=p.dernier;const choix=JEUX.filter(j=>j.id!==dern);const J=choix[Math.floor(Math.random()*choix.length)];p.dernier=J.id;save();
+ /* change de jeu à chaque fois ; celui de l'univers revient le plus souvent */
+ const dern=p.dernier,uk=uCur(),pool=JEUX.filter(j=>!j.u||j.u===uk||uk==='neutre'),fav=uk!=='neutre'&&pool.find(j=>j.u===uk),autres=pool.filter(j=>j.id!==dern&&j!==fav);
+ const J=fav&&dern!==fav.id&&Math.random()<.65?fav:autres[Math.floor(Math.random()*autres.length)];p.dernier=J.id;save();
  const o=document.createElement('div');o.className='rc-game';o.setAttribute('role','dialog');o.setAttribute('aria-label','Mini-jeu');
  o.innerHTML=`<div class="rc-hud" style="width:100%;max-width:420px"><span>${JN(J)}</span><span>Temps <b id="rc-t"></b></span><span>Score <b id="rc-s">0</b></span></div><canvas id="rc-c"></canvas><p>${J.aide}</p><button class="rc-btn" id="rc-gard">Arrêter et garder le reste</button>`;
  document.body.append(o);
@@ -627,7 +681,7 @@ function jouer(){const p=prof();if(!p||p.banque<10)return;fermer();try{document.
  let bas=false;
  cv.addEventListener('pointerdown',e=>{e.preventDefault();bas=true;if(!fini)J.tap(s,lx(e))});
  cv.addEventListener('pointermove',e=>{if(bas&&J.drag&&!fini)J.drag(s,lx(e))});
- addEventListener('pointerup',()=>{bas=false});
+ addEventListener('pointerup',()=>{bas=false;if(J.up&&!fini)J.up(s)});addEventListener('pointercancel',()=>{bas=false;if(J.up&&!fini)J.up(s)});
  const kd=e=>{const k={ArrowLeft:'g',a:'g',q:'g',ArrowRight:'d',d:'d',ArrowUp:'h',' ':'h',w:'h',z:'h'}[e.key];if(k&&!fini){e.preventDefault();J.key(s,k)}};
  const ku=e=>{if(J.keyup)J.keyup(s)};
  addEventListener('keydown',kd);addEventListener('keyup',ku);
