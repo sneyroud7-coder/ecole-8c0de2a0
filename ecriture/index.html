@@ -124,7 +124,7 @@ const objectif=t=>{const n=t.replace(/[^\p{L}]/gu,'').length||1;return Math.max(
 const zone=$('#zone'),fond=$('#fond'),cv=$('#cv'),g=cv.getContext('2d'),gf=fond.getContext('2d');
 let traits=[],cur=null,t0=0,dpr=1,Wc=0,Hc=0,U=20,res=null,voirAnim=0,montrerSup=false;
 
-function geo(){dpr=Math.min(2,devicePixelRatio||1);Wc=zone.clientWidth;U=Math.max(16,Math.min(30,Wc/18));Hc=Math.round(U*9);
+function geo(){dpr=Math.min(2,devicePixelRatio||1);Wc=zone.clientWidth;U=Math.max(16,Math.min(Math.max(30,Math.min(42,(innerHeight-220)/9)),Wc/18));Hc=Math.round(U*9);
  zone.style.height=Hc+'px';for(const c of [fond,cv]){c.width=Wc*dpr;c.height=Hc*dpr;c.style.height=Hc+'px'}}
 const base=()=>U*5.5; // ligne d'ecriture (ligne bleue foncee)
 function texteModele(){return S.mode==='rep'||S.mode==='cop'?S.style:'att'}
@@ -168,10 +168,11 @@ function mesurer(){const t=item(),w=Math.ceil(Wc),h=Math.ceil(Hc);
 function bbox(c,w,h){const d=c.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1;for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2)if(d[(y*w+x)*4+3]>100){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}return x1<0?null:[x0,y0,x1,y1]}
 
 function point(e){const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
-cv.addEventListener('pointerdown',e=>{if(res)return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}if(!t0)t0=performance.now();cur=[point(e)];dessinerEncre()});
-cv.addEventListener('pointermove',e=>{if(!cur)return;e.preventDefault();let ev=e.getCoalescedEvents?e.getCoalescedEvents():[];if(!ev.length)ev=[e];for(const x of ev)cur.push(point(x));dessinerEncre()});
+let pid=null,stylet=0;
+cv.addEventListener('pointerdown',e=>{if(res)return;e.preventDefault();if(e.pointerType==='pen')stylet=Date.now();else if(e.pointerType==='touch'&&Date.now()-stylet<4000)return;if(cur&&e.pointerType!=='pen')return;pid=e.pointerId;try{cv.setPointerCapture(e.pointerId)}catch(_){}if(!t0)t0=performance.now();cur=[point(e)];dessinerEncre()});
+cv.addEventListener('pointermove',e=>{if(!cur||e.pointerId!==pid)return;if(e.pointerType==='pen')stylet=Date.now();e.preventDefault();let ev=e.getCoalescedEvents?e.getCoalescedEvents():[];if(!ev.length)ev=[e];for(const x of ev)cur.push(point(x));dessinerEncre()});
 const lever=()=>{if(cur){traits.push(cur);cur=null;dessinerEncre()}};
-cv.addEventListener('pointerup',lever);cv.addEventListener('pointercancel',lever);
+for(const n of ['pointerup','pointercancel'])cv.addEventListener(n,e=>{if(e.pointerId===pid)lever(e)});
 
 function consigne(){const t=item();
  $('#cons').textContent=S.mode==='rep'?'Repasse sur le modèle gris.':S.mode==='cop'?`Recopie en ${S.style==='att'?'attaché':'script'} sur la ligne.`:'Lis en script, écris en attaché.';
