@@ -204,7 +204,97 @@ $('#suiv').onclick=()=>{S.i++;save();nouvel()};
 $('#eff').onclick=()=>{traits=[];t0=0;res=null;$('#res').hidden=true;dessinerEncre()};
 $('#annul').onclick=()=>{traits.pop();res=null;$('#res').hidden=true;dessinerEncre()};
 $('#sup').onclick=()=>{montrerSup=!montrerSup;dessinerEncre()};
-$('#voir').onclick=()=>{const t0a=performance.now(),dur=Math.max(1500,item().length*700);const f=n=>{voirAnim=Math.min(1,(n-t0a)/dur);dessinerFond();if(voirAnim<1)requestAnimationFrame(f);else{voirAnim=0;setTimeout(dessinerFond,400)}};requestAnimationFrame(f)};
+/*TRACE-DEBUT*/
+/* ---------- « Voir comment l'écrire » : un crayon trace chaque lettre (ordre, sens, départ) ----------
+   Unités : interligne = 10, ligne d'écriture y=0, vers le haut positif. a = point d'attaque, w = avance.
+   « ; » sépare les traits faits après le mot (points, barres, accents). */
+const OV='C 7 10 6 10.3 4.5 10 C 1.5 9.5 0 7.5 0 4.5 C 0 1.5 1.5 0 3.5 0';
+const FIN=(x)=>` L ${x} 3 C ${x} 1 ${x+1} 0 ${x+2} 0 C ${x+3} 0 ${x+4} 1.5 ${x+5} 4`;
+const BOUCLE='C 5 8 8 17 8 21 C 8 24 7 25 5.8 25 C 3.5 25 2.5 21 2.5 14';
+const PONT1='C 2 9.5 2.8 10 3.5 10 C 4.3 10 4.5 9 4.5 7.5';
+const LT={
+a:{a:[8,8],w:12,d:OV+' C 6 0 7.5 4 8 10'+FIN(8),rond:1},
+b:{a:[1,4],w:11.5,d:BOUCLE+' L 2.5 4 C 2.5 1.5 3.5 0 5 0 C 7.5 0 9 2.5 9 5 C 9 7 8 8.5 7 8.3 C 6 8 6.3 6.8 7.8 6.8 C 9 6.8 10 7.5 11.5 8'},
+c:{a:[7.5,8],w:9,d:OV+' C 5.5 0 7 1.5 9 4',rond:1},
+d:{a:[8,8],w:12,d:OV+' C 6 0 8 6 8 20'+FIN(8),rond:1},
+e:{a:[1,3.5],w:9,d:'C 4 5 7 7 7 8.5 C 7 10.3 5 10.5 3.5 9.5 C 1.8 8.3 1 6 1 4 C 1 1.5 2.5 0 4.5 0 C 6 0 7.5 1.5 9 4'},
+f:{a:[1,4],w:9,d:BOUCLE+' L 2.5 -12 C 2.5 -15 3.5 -16 4.5 -16 C 6.5 -16 7 -13 6.5 -9 C 6 -4 4 -1 2.5 0 C 4 1 6.5 2 9 4'},
+g:{a:[8,8],w:12,d:OV+' C 6 0 7.5 4 8 10 L 8 -10 C 8 -15 6 -16 4.5 -16 C 2 -16 2 -12 4 -9 C 6 -5 9 0 12 4',rond:1},
+h:{a:[1,4],w:13,d:BOUCLE+' L 2.5 0 L 2.5 4 C 3.5 8 5 10 6.5 10 C 8 10 8.5 9 8.5 7'+FIN(8.5).replace(/C 11.5.*$/,'')},
+i:{a:[3,10],w:8,d:FIN(3)+';M 3 13 L 3.2 13.6'},
+j:{a:[3,10],w:8,d:'L 3 -10 C 3 -15 1 -16 0 -16 C -2 -16 -2 -12 0 -9 C 2 -5 5 0 8 4;M 3 13 L 3.2 13.6'},
+k:{a:[1,4],w:13,d:BOUCLE+' L 2.5 0 L 2.5 4 C 3.5 8 5 10 6.5 10 C 8.5 10 9 8 7.5 6.5 C 6.5 5.5 5 5.5 4 5.5 C 6 5.5 8 4.5 8 2.5 C 8 .5 9 0 10 0 C 11 0 12 1.5 13 4'},
+l:{a:[1,4],w:9,d:BOUCLE+' L 2.5 4 C 2.5 1 3.5 0 5 0 C 6.5 0 7.5 1.5 9 4'},
+m:{a:[1,7.5],w:20.5,d:PONT1+' L 4.5 0 L 4.5 6 C 5.3 8.5 6.5 10 8 10 C 9.3 10 9.5 9 9.5 7.5 L 9.5 0 L 9.5 6 C 10.5 8.5 12 10 13.5 10 C 15 10 15.5 9 15.5 7'+FIN(15.5)},
+n:{a:[1,7.5],w:15.5,d:PONT1+' L 4.5 0 L 4.5 6 C 5.5 8.5 7 10 8.5 10 C 10 10 10.5 9 10.5 7'+FIN(10.5)},
+o:{a:[7,8],w:10,d:'C 6.3 9.7 5 10.2 3.8 10 C 1.2 9.5 0 7.5 0 4.5 C 0 1.5 1.5 0 3.5 0 C 6 0 7.5 2 7.5 5 C 7.5 8 6 10 4.5 10 C 3.5 10 3.5 8.3 5 8 C 6.5 7.6 8 7.5 10 8',rond:1},
+p:{a:[3,10],w:14,d:'L 3 -15 L 3 6 C 4 8.5 5.5 10 7 10 C 8.5 10 9 9 9 7'+FIN(9)},
+q:{a:[8,8],w:12,d:OV+' C 6 0 7.5 4 8 10 L 8 -16 C 10.5 -13 10 -5 8 0 C 9 .5 10.5 2 12 4',rond:1},
+r:{a:[2,11.5],w:12,d:'C 2.5 9.5 3.5 9 5 9.3 C 6.3 9.7 7 9.3 7 8'+FIN(7)},
+s:{a:[4,11],w:10,d:'C 4.5 8 8 6.5 8 3 C 8 1 6.5 0 4.5 0 C 3 0 1.8 .8 2.2 1.8 C 3 3 4 .5 6 .5 C 7.5 .5 8.5 2 10 4'},
+t:{a:[4,20],w:9,d:FIN(4)+';M 2 10 L 7.5 10'},
+u:{a:[3,10],w:14.5,d:'L 3 4 C 3 1 4 0 5.5 0 C 7.5 0 9 4 9.5 10'+FIN(9.5)},
+v:{a:[1,7.5],w:13,d:PONT1+' L 4.5 4 C 4.5 1 5.5 0 7 0 C 9 0 10 3 10 6 L 10 9.5 C 10 8 11 7.5 13 8'},
+w:{a:[3,10],w:17,d:'L 3 4 C 3 1 4 0 5.5 0 C 7 0 8.7 3 9 10 L 9 4 C 9 1 10 0 11.5 0 C 13.5 0 14.5 3 14.5 6 L 14.5 9.5 C 14.5 8 15.5 7.5 17 8'},
+x:{a:[1,8],w:12,d:'C 2 10 3 10 4 10 C 6 10 6 6 6.5 4 C 7 1 8 0 9 0 C 10 0 11 1.5 12 4;M 10.5 10 L 2 0'},
+y:{a:[3,10],w:13.5,d:'L 3 4 C 3 1 4 0 5.5 0 C 7.5 0 9 4 9.5 10 L 9.5 -10 C 9.5 -15 7.5 -16 6 -16 C 3.5 -16 3.5 -12 5.5 -9 C 7.5 -5 10.5 0 13.5 4'},
+z:{a:[1,8],w:12,d:'C 2 10 3 10 4 10 C 6 10 7 9 7 7.5 C 7 5.5 5.5 4.5 4 4.5 C 7 4.5 8 2 8 -3 L 8 -10 C 8 -15 6 -16 5 -16 C 3 -16 3 -12 5 -9 C 7 -5 9 0 12 4'}};
+/* majuscules : traits simples, de haut en bas puis de gauche à droite ([largeur, chemin]) */
+const MAJ={A:[14,'M 0 0 L 6 22 L 12 0 M 2.5 8 L 9.5 8'],B:[12,'M 1 22 L 1 0 M 1 22 C 11 22 11 12 1 12 C 13 12 13 0 1 0'],C:[13,'M 12 18 C 9 24 0 22 0 11 C 0 0 9 -2 12 4'],
+D:[13,'M 1 22 L 1 0 M 1 22 C 15 22 15 0 1 0'],E:[11,'M 9 22 L 1 22 L 1 0 L 9 0 M 1 11 L 7 11'],F:[11,'M 9 22 L 1 22 L 1 0 M 1 11 L 7 11'],G:[14,'M 12 18 C 9 24 0 22 0 11 C 0 -2 12 -2 12 9 L 7 9'],
+H:[13,'M 1 22 L 1 0 M 11 22 L 11 0 M 1 11 L 11 11'],I:[8,'M 3 22 L 3 0 M 0 22 L 6 22 M 0 0 L 6 0'],J:[10,'M 8 22 L 8 5 C 8 -2 0 -2 0 5 M 4 22 L 11 22'],K:[12,'M 1 22 L 1 0 M 10 22 L 1 10 L 10 0'],
+L:[11,'M 1 22 L 1 0 L 9 0'],M:[15,'M 1 0 L 1 22 L 7 8 L 13 22 L 13 0'],N:[13,'M 1 0 L 1 22 L 11 0 L 11 22'],O:[14,'M 6 22 C -2 22 -2 0 6 0 C 14 0 14 22 6 22'],P:[12,'M 1 22 L 1 0 M 1 22 C 13 22 13 10 1 10'],
+Q:[14,'M 6 22 C -2 22 -2 0 6 0 C 14 0 14 22 6 22 M 7 5 L 12 -2'],R:[12,'M 1 22 L 1 0 M 1 22 C 13 22 13 11 1 11 L 10 0'],S:[12,'M 10 19 C 6 25 -2 19 2 14 C 4 11 12 11 10 4 C 8 -2 1 -1 0 3'],
+T:[12,'M 5 22 L 5 0 M 0 22 L 10 22'],U:[13,'M 1 22 L 1 7 C 1 -2 11 -2 11 7 L 11 22'],V:[13,'M 0 22 L 6 0 L 12 22'],W:[18,'M 0 22 L 4 0 L 8 16 L 12 0 L 16 22'],X:[12,'M 0 22 L 10 0 M 10 22 L 0 0'],
+Y:[12,'M 0 22 L 5 11 L 10 22 M 5 11 L 5 0'],Z:[12,'M 0 22 L 10 22 L 0 0 L 10 0']};
+const ACC={'́':'M 0 12 L 2.5 15','̀':'M 0 15 L 2.5 12','̂':'M -1 12 L 1 15 L 3 12','̈':'M -.5 13 L -.3 13.5 M 3 13 L 3.2 13.5','̧':'M 4 0 C 5 -2 6 -4 2.5 -4.5'};
+function lire(d,dx){const k=d.trim().split(/\s+/),out=[];let c=null,p=null,cmd;for(let i=0;i<k.length;){if(/[MLC]/.test(k[i]))cmd=k[i++];const n=()=>[+k[i++]+dx,+k[i++]];
+ if(cmd==='M'){p=n();c=[p];out.push(c);cmd='L'}else if(cmd==='L'){const q=n();for(let t=1;t<=8;t++)c.push([p[0]+(q[0]-p[0])*t/8,p[1]+(q[1]-p[1])*t/8]);p=q}
+ else{const a=n(),b=n(),q=n();for(let t=.05;t<1.001;t+=.05){const u=1-t;c.push([0,1].map(j=>u*u*u*p[j]+3*u*u*t*a[j]+3*u*t*t*b[j]+t*t*t*q[j]))}p=q}}return out}
+/* le mot entier : liste de traits dans l'ordre où on les fait ; null si un signe est inconnu */
+function chemin(t){const traits=[];let apres=[],x=0,pen=null,cur=null;
+ const finMot=()=>{traits.push(...apres);apres=[];pen=null;cur=null};
+ for(const ch of t){const [base,acc]=[ch.normalize('NFD')[0],ch.normalize('NFD')[1]];
+  if(ch===' '){finMot();x+=6;continue}
+  if(ch==='.'){finMot();traits.push(...lire('M 1 .2 L 1.4 .8',x));x+=4;continue}
+  if(ch==="'"||ch==='’'){finMot();traits.push(...lire('M 2 20 L 1 16',x));x+=3;continue}
+  if(MAJ[ch]||(MAJ[base]&&base!==base.toLowerCase())){finMot();traits.push(...lire(MAJ[base][1],x));x+=MAJ[base][0]+1;continue}
+  const L=LT[base];if(!L||(acc&&!ACC[acc]))return null;
+  const A=[x+L.a[0],L.a[1]],[corps,...suite]=L.d.split(';');
+  let dep;if(cur){const P=pen;dep=`L ${P[0]-x} ${P[1]}`;const h=P[1]>6;
+   /* lettre ronde : la liaison arrive par le haut, puis on revient en arriere */
+   const c1=h?[P[0]+2,P[1]-.5]:[P[0]+(A[0]-P[0])*.4,P[1]+1.5],c2=L.rond?[A[0]-4,A[1]+2.8]:h?[A[0]-2,A[1]]:[A[0]-1,A[1]-3];
+   const lien=lire(`M ${P[0]} ${P[1]} C ${c1[0]} ${c1[1]} ${c2[0]} ${c2[1]} ${A[0]} ${A[1]}`,0)[0];cur.push(...lien)}
+  else if(L.rond){cur=[A];traits.push(cur)}
+  else{cur=lire(`M 0 0 C ${L.a[0]*.5} 0 ${L.a[0]-.5} ${L.a[1]*.6} ${L.a[0]} ${L.a[1]}`,x)[0];traits.push(cur)}
+  const seg=lire(`M ${L.a[0]} ${L.a[1]} ${corps}`,x)[0];cur.push(...seg);pen=cur[cur.length-1];
+  for(const s of suite)apres.push(...lire(s,x));
+  if(acc)apres.push(...lire(ACC[acc],x+(base==='e'?3:base==='c'?0:3)));
+  x+=L.w}
+ finMot();return traits}
+let animId=0;
+function crayon(c,x,y,u){c.save();c.translate(x,y);c.rotate(Math.PI/5);
+ const p=(col,pts)=>{c.fillStyle=col;c.beginPath();pts.forEach((q,i)=>i?c.lineTo(q[0]*u,q[1]*u):c.moveTo(q[0]*u,q[1]*u));c.fill()};
+ p('#f2d3a7',[[0,0],[-.35,-.9],[.35,-.9]]);p('#222',[[0,0],[-.12,-.3],[.12,-.3]]);p('#f5b301',[[-.35,-.9],[.35,-.9],[.35,-3],[-.35,-3]]);p('#e5677a',[[-.35,-3],[.35,-3],[.35,-3.5],[-.35,-3.5]]);c.restore()}
+function voirTrace(){const id=++animId,T=(texteModele()==='att')?chemin(item()):null;
+ if(!T){const t0a=performance.now(),dur=Math.max(1500,item().length*700);const f=n=>{if(id!==animId)return;voirAnim=Math.min(1,(n-t0a)/dur);dessinerFond();if(voirAnim<1)requestAnimationFrame(f);else{voirAnim=0;setTimeout(dessinerFond,400)}};requestAnimationFrame(f);return}
+ const xs=T.flat().map(p=>p[0]),x0=Math.min(...xs),larg=Math.max(...xs)-x0;const k=Math.min(U*1.9/10,(Wc-U*4)/larg);
+ const P=T.map(tr=>tr.map(([x,y])=>[U*2.4+(x-x0)*k,base()-y*k]));
+ const lon=P.map(tr=>tr.reduce((a,p,i)=>i?a+Math.hypot(p[0]-tr[i-1][0],p[1]-tr[i-1][1]):0,0));
+ const item0=item(),vit=U*5.2,pause=.3,duree=lon.reduce((a,l)=>a+Math.max(.15,l/vit)+pause,0),t0a=performance.now();
+ const ligne=(pts,col,lw)=>{gf.strokeStyle=col;gf.lineWidth=lw;gf.lineCap='round';gf.lineJoin='round';gf.beginPath();pts.forEach((p,i)=>i?gf.lineTo(p[0],p[1]):gf.moveTo(p[0],p[1]));gf.stroke()};
+ const f=n=>{if(id!==animId)return;if(item()!==item0){dessinerFond();return}
+  let s=(n-t0a)/1000;gf.setTransform(dpr,0,0,dpr,0,0);lignes(gf);P.forEach(tr=>ligne(tr,'#e3e7f0',U*.22));
+  let tip=null,dep=null;
+  for(let i=0;i<P.length&&s>0;i++){const tr=P[i],d=Math.max(.15,lon[i]/vit),q=Math.min(1,s/d);s-=d+pause;dep=tr[0];
+   let reste=q*lon[i];const vu=[tr[0]];for(let j=1;j<tr.length;j++){const a=tr[j-1],b=tr[j],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l>reste){const r=reste/l;vu.push([a[0]+(b[0]-a[0])*r,a[1]+(b[1]-a[1])*r]);break}vu.push(b);reste-=l}
+   ligne(vu,'#2449b8',Math.max(2.5,U*.18));tip=vu[vu.length-1]}
+  if(dep){gf.fillStyle='#1f9a6a';gf.beginPath();gf.arc(dep[0],dep[1],U*.22,0,7);gf.fill()}
+  if(tip&&(n-t0a)/1000<duree)crayon(gf,tip[0],tip[1],U*.8);
+  if((n-t0a)/1000<duree)requestAnimationFrame(f);else setTimeout(()=>{if(id===animId)dessinerFond()},2500)};
+ requestAnimationFrame(f)}
+$('#voir').onclick=voirTrace;
+/*TRACE-FIN*/
 $('#modes').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.m)S.mode=b.dataset.m;if(b.dataset.s)S.style=b.dataset.s;save();nouvel()};
 $('#steps').onclick=e=>{const b=e.target.closest('[data-e]');if(!b)return;S.et=b.dataset.e;S.i=0;save();nouvel()};
 const ro=new ResizeObserver(()=>{if(Math.abs(zone.clientWidth-Wc)>2){const old=Wc;nouvel()}});ro.observe(zone);
