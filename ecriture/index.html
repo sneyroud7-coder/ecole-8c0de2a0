@@ -136,6 +136,7 @@ function lignes(ctx){ctx.fillStyle='#fff';ctx.fillRect(0,0,Wc,Hc);
  ctx.fillStyle='#2449b8';ctx.fillRect(0,base(),Wc,2);
  ctx.fillStyle='#ef8a8f';ctx.fillRect(U*1.6,0,2,Hc)}
 function dessinerFond(){gf.setTransform(dpr,0,0,dpr,0,0);lignes(gf);
+ if(enScript()&&modeleScript(gf,item()))return;
  if(S.mode==='rep'){const t=item();police(gf,t);gf.fillStyle='#bfc6d6';gf.textBaseline='alphabetic';
   if(voirAnim){gf.save();gf.beginPath();gf.rect(0,0,U*2.2+voirAnim*(Wc-U*2.2),Hc);gf.clip();gf.fillStyle='#7d8bb0';gf.fillText(t,U*2.2,base());gf.restore();
    gf.save();gf.beginPath();gf.rect(U*2.2+voirAnim*(Wc-U*2.2),0,Wc,Hc);gf.clip();gf.fillStyle='#e3e7f0';gf.fillText(t,U*2.2,base());gf.restore()}
@@ -148,9 +149,11 @@ function dessinerEncre(){g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,Wc,Hc);
 function mesurer(){const t=item(),w=Math.ceil(Wc),h=Math.ceil(Hc);
  const mk=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c.getContext('2d')};
  const M=mk(),Z=mk(),I=mk(),IT=mk();
- for(const c of [M,Z]){police(c,t);c.textBaseline='alphabetic'}
- M.fillStyle='#000';M.fillText(t,U*2.2,base());
- Z.fillStyle='#000';Z.strokeStyle='#000';Z.lineWidth=U*.9;Z.lineJoin='round';Z.fillText(t,U*2.2,base());Z.strokeText(t,U*2.2,base());
+ const T=enScript()?chemin(t,true):null;
+ if(T){const P=place(T);traitsScript(M,P,'#000',U*.25);traitsScript(Z,P,'#000',U*1.1)}
+ else{for(const c of [M,Z]){police(c,t);c.textBaseline='alphabetic'}
+  M.fillStyle='#000';M.fillText(t,U*2.2,base());
+  Z.fillStyle='#000';Z.strokeStyle='#000';Z.lineWidth=U*.9;Z.lineJoin='round';Z.fillText(t,U*2.2,base());Z.strokeText(t,U*2.2,base())}
  let pts=traits.flat();if(!pts.length)return null;
  let tf=p=>p;
  if(S.mode!=='rep'){ // recadrer l'ecriture sur le modele (on peut ecrire n'importe ou)
@@ -175,14 +178,14 @@ const lever=()=>{if(cur){traits.push(cur);cur=null;dessinerEncre()}};
 for(const n of ['pointerup','pointercancel'])cv.addEventListener(n,e=>{if(e.pointerId===pid)lever(e)});
 
 function consigne(){const t=item();
- $('#cons').textContent=S.mode==='rep'?'Repasse sur le modèle gris.':S.mode==='cop'?`Recopie en ${S.style==='att'?'attaché':'script'} sur la ligne.`:'Lis en script, écris en attaché.';
+ $('#cons').textContent=S.mode==='rep'?(S.style==='script'?'Repasse sur les pointillés, lettres détachées.':'Repasse sur le modèle gris.'):S.mode==='cop'?`Recopie en ${S.style==='att'?'attaché':'script'} sur la ligne.`:'Lis en script, écris en attaché.';
  const m=$('#modele');m.hidden=S.mode==='rep';m.className='modele '+(S.mode==='cop'?S.style:'script');m.textContent=t;
  const a=allure();$('#allure').innerHTML=`Allure ${a+1}/6 ${[0,1,2,3,4,5].map(k=>`<i class="${k<=a?'on':''}"></i>`).join('')} · objectif ${objectif(t)} s`;
  $('#voir').hidden=S.mode!=='rep';$('#sup').hidden=true;
- $('#modes').innerHTML=MODES.map(x=>`<button type="button" data-m="${x.id}" aria-pressed="${x.id===S.mode}">${x.nom}</button>`).join('')+(S.mode!=='tra'?` <button type="button" data-s="${S.style==='att'?'script':'att'}" aria-pressed="false">Modèle : ${S.style==='att'?'attaché':'script'}</button>`:'');
- $('#steps').innerHTML=etapes().map(e=>`<button type="button" class="step" data-e="${e.id}" aria-pressed="${e.id===S.et}">${e.nom}<small>${e.sous}${S.best[S.mode+':'+e.id]?' · meilleur '+S.best[S.mode+':'+e.id]+' %':''}</small></button>`).join('')}
+ $('#modes').innerHTML=`<button type="button" data-m="rep" data-s="script" aria-pressed="${enScript()}">Repasser en script</button>`+MODES.map(x=>`<button type="button" data-m="${x.id}"${x.id==='rep'?' data-s="att"':''} aria-pressed="${x.id===S.mode&&!(x.id==='rep'&&enScript())}">${x.id==='rep'?'Repasser en attaché':x.nom}</button>`).join('')+(S.mode==='cop'?` <button type="button" data-s="${S.style==='att'?'script':'att'}" aria-pressed="false">Modèle : ${S.style==='att'?'attaché':'script'}</button>`:'');
+ $('#steps').innerHTML=etapes().filter(e=>!(enScript()&&e.id==='liaisons')).map(e=>`<button type="button" class="step" data-e="${e.id}" aria-pressed="${e.id===S.et}">${e.nom}<small>${e.sous}${S.best[S.mode+':'+e.id]?' · meilleur '+S.best[S.mode+':'+e.id]+' %':''}</small></button>`).join('')}
 addEventListener('rc-univers',()=>{if(!etapes().some(e=>e.id===S.et))S.et=ETAPES[0].id;nouvel()});
-function nouvel(){traits=[];cur=null;t0=0;res=null;montrerSup=false;$('#res').hidden=true;geo();consigne();dessinerFond();dessinerEncre()}
+function nouvel(){traits=[];cur=null;t0=0;res=null;montrerSup=false;$('#res').hidden=true;if(enScript()&&S.et==='liaisons')S.et='mots';geo();consigne();dessinerFond();dessinerEncre()}
 function fini(){if(res)return;if(!traits.length){$('#res').hidden=false;$('#res').innerHTML='<b class="t">Écris d\'abord le modèle.</b>';return}
  const m=mesurer();const sec=t0?Math.max(1,Math.round((performance.now()-t0)/1000)):0,obj=objectif(item());
  if(!m){$('#res').hidden=false;$('#res').innerHTML='<b class="t">Je n\'ai pas pu lire ton écriture.</b>Essaie d\'écrire plus grand, sur la ligne.';return}
@@ -252,14 +255,18 @@ const ACC={'́':'M 0 12 L 2.5 15','̀':'M 0 15 L 2.5 12','̂':'M -1 12 L 1 15 L 
 function lire(d,dx){const k=d.trim().split(/\s+/),out=[];let c=null,p=null,cmd;for(let i=0;i<k.length;){if(/[MLC]/.test(k[i]))cmd=k[i++];const n=()=>[+k[i++]+dx,+k[i++]];
  if(cmd==='M'){p=n();c=[p];out.push(c);cmd='L'}else if(cmd==='L'){const q=n();for(let t=1;t<=8;t++)c.push([p[0]+(q[0]-p[0])*t/8,p[1]+(q[1]-p[1])*t/8]);p=q}
  else{const a=n(),b=n(),q=n();for(let t=.05;t<1.001;t+=.05){const u=1-t;c.push([0,1].map(j=>u*u*u*p[j]+3*u*u*t*a[j]+3*u*t*t*b[j]+t*t*t*q[j]))}p=q}}return out}
+/* script : lettres détachées [largeur, traits] ; les rondes partent en haut à droite */
+const SC={a:[8,'M 7 8.5 C 6 9.6 5 10 4 10 C 1.5 10 0 7.5 0 5 C 0 2.2 1.7 0 4 0 C 6.5 0 8 2.2 8 5 C 8 7 7.5 8 7 8.5 M 8 10 L 8 0'],b:[8,'M 0 20 L 0 0 M 0 7 C 1 9 2.3 10 4 10 C 6.5 10 8 7.8 8 5 C 8 2.2 6.5 0 4 0 C 2.3 0 1 1 0 3'],c:[7.5,'M 7.5 8.3 C 6.5 9.5 5.5 10 4.2 10 C 1.7 10 0 7.8 0 5 C 0 2.2 1.7 0 4.2 0 C 5.5 0 6.5 .5 7.5 1.7'],d:[8,'M 7 8.5 C 6 9.6 5 10 4 10 C 1.5 10 0 7.5 0 5 C 0 2.2 1.7 0 4 0 C 6.5 0 8 2.2 8 5 C 8 7 7.5 8 7 8.5 M 8 20 L 8 0'],e:[8,'M 0 5 L 8 5 C 8 8 6.5 10 4.2 10 C 1.7 10 0 7.8 0 5 C 0 2.2 1.7 0 4.3 0 C 5.8 0 6.8 .6 7.6 1.6'],f:[6,'M 6 19 C 5 20.3 2.5 20.5 2.5 17 L 2.5 0 M 0 10 L 6 10'],g:[8,'M 7 8.5 C 6 9.6 5 10 4 10 C 1.5 10 0 7.5 0 5 C 0 2.2 1.7 0 4 0 C 6.5 0 8 2.2 8 5 C 8 7 7.5 8 7 8.5 M 8 10 L 8 -6 C 8 -11 2 -11 1 -8'],h:[7.5,'M 0 20 L 0 0 M 0 7 C 1.5 9.5 3 10 4.5 10 C 6.5 10 7.5 8.5 7.5 6.5 L 7.5 0'],i:[2,'M 1 10 L 1 0 M 1 13.5 L 1.1 14'],j:[4.5,'M 4 10 L 4 -6 C 4 -10 1 -11 -.5 -9 M 4 13.5 L 4.1 14'],k:[7.5,'M 0 20 L 0 0 M 7 10 L 0 4 M 2.5 6 L 7.5 0'],l:[2,'M 1 20 L 1 0'],m:[12,'M 0 10 L 0 0 M 0 7 C 1 9.3 2.3 10 3.5 10 C 5.3 10 6 8.7 6 6.8 L 6 0 M 6 7 C 7 9.3 8.3 10 9.5 10 C 11.3 10 12 8.7 12 6.8 L 12 0'],n:[7.5,'M 0 10 L 0 0 M 0 7 C 1.5 9.5 3 10 4.5 10 C 6.5 10 7.5 8.5 7.5 6.5 L 7.5 0'],o:[8,'M 7 8.5 C 6 9.6 5 10 4 10 C 1.5 10 0 7.5 0 5 C 0 2.2 1.7 0 4 0 C 6.5 0 8 2.2 8 5 C 8 7 7.5 8 7 8.5'],p:[8,'M 0 10 L 0 -10 M 0 7 C 1 9 2.3 10 4 10 C 6.5 10 8 7.8 8 5 C 8 2.2 6.5 0 4 0 C 2.3 0 1 1 0 3'],q:[8,'M 7 8.5 C 6 9.6 5 10 4 10 C 1.5 10 0 7.5 0 5 C 0 2.2 1.7 0 4 0 C 6.5 0 8 2.2 8 5 C 8 7 7.5 8 7 8.5 M 8 10 L 8 -10'],r:[6,'M 0 10 L 0 0 M 0 7 C 1 9.5 3.5 10.5 5.5 9.3'],s:[7,'M 6.8 8.5 C 5.8 9.6 4.8 10 3.6 10 C 1.8 10 .6 9 .6 7.5 C .6 5.8 2.3 5.5 3.8 5 C 5.8 4.5 7 4 7 2.5 C 7 1 5.6 0 3.6 0 C 2.2 0 1.2 .5 .3 1.5'],t:[6,'M 2.5 16 L 2.5 2 C 2.5 .3 4 -.3 5.5 .8 M 0 10 L 6 10'],u:[7.5,'M 0 10 L 0 3.5 C 0 1.5 1.2 0 3.2 0 C 5.2 0 6.5 1 7.5 3 M 7.5 10 L 7.5 0'],v:[8,'M 0 10 L 4 0 L 8 10'],w:[12,'M 0 10 L 3 0 L 6 8 L 9 0 L 12 10'],x:[8,'M 0 10 L 8 0 M 8 10 L 0 0'],y:[8,'M 0 10 L 4 0 M 8 10 L 0 -10'],z:[8,'M 0 10 L 8 10 L 0 0 L 8 0']};
 /* le mot entier : liste de traits dans l'ordre où on les fait ; null si un signe est inconnu */
-function chemin(t){const traits=[];let apres=[],x=0,pen=null,cur=null;
+function chemin(t,script){const traits=[];let apres=[],x=0,pen=null,cur=null;
  const finMot=()=>{traits.push(...apres);apres=[];pen=null;cur=null};
  for(const ch of t){const [base,acc]=[ch.normalize('NFD')[0],ch.normalize('NFD')[1]];
   if(ch===' '){finMot();x+=6;continue}
   if(ch==='.'){finMot();traits.push(...lire('M 1 .2 L 1.4 .8',x));x+=4;continue}
   if(ch==="'"||ch==='’'){finMot();traits.push(...lire('M 2 20 L 1 16',x));x+=3;continue}
   if(MAJ[ch]||(MAJ[base]&&base!==base.toLowerCase())){finMot();traits.push(...lire(MAJ[base][1],x));x+=MAJ[base][0]+1;continue}
+  if(script){const G=SC[base];if(!G||(acc&&!ACC[acc]))return null;const g=lire(G[1],x);if(acc&&base==='i')g.pop();traits.push(...g);
+   if(acc)traits.push(...lire(ACC[acc],x+(base==='i'?-.2:base==='c'?0:G[0]/2-1.2)));x+=G[0]+2.5;continue}
   const L=LT[base];if(!L||(acc&&!ACC[acc]))return null;
   const A=[x+L.a[0],L.a[1]],[corps,...suite]=L.d.split(';');
   let dep;if(cur){const P=pen;dep=`L ${P[0]-x} ${P[1]}`;const h=P[1]>6;
@@ -277,10 +284,15 @@ let animId=0;
 function crayon(c,x,y,u){c.save();c.translate(x,y);c.rotate(Math.PI/5);
  const p=(col,pts)=>{c.fillStyle=col;c.beginPath();pts.forEach((q,i)=>i?c.lineTo(q[0]*u,q[1]*u):c.moveTo(q[0]*u,q[1]*u));c.fill()};
  p('#f2d3a7',[[0,0],[-.35,-.9],[.35,-.9]]);p('#222',[[0,0],[-.12,-.3],[.12,-.3]]);p('#f5b301',[[-.35,-.9],[.35,-.9],[.35,-3],[-.35,-3]]);p('#e5677a',[[-.35,-3],[.35,-3],[.35,-3.5],[-.35,-3.5]]);c.restore()}
-function voirTrace(){const id=++animId,T=(texteModele()==='att')?chemin(item()):null;
+const enScript=()=>S.mode==='rep'&&S.style==='script';
+/* traits du modèle placés sur la ligne d'écriture */
+function place(T){const xs=T.flat().map(p=>p[0]),x0=Math.min(...xs),larg=Math.max(...xs)-x0,k=Math.min(U*1.9/10,(Wc-U*4)/Math.max(1,larg));return T.map(tr=>tr.map(([x,y])=>[U*2.4+(x-x0)*k,base()-y*k]))}
+function traitsScript(c,P,col,lw,tirets){c.save();c.strokeStyle=col;c.lineWidth=lw;c.lineCap='round';c.lineJoin='round';if(tirets)c.setLineDash(tirets);for(const tr of P){c.beginPath();tr.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke()}c.restore()}
+function modeleScript(c,t){const T=chemin(t,true);if(!T)return false;const P=place(T);traitsScript(c,P,'#7d8bb0',Math.max(2,U*.14),[.1,U*.3]);
+ if(t.length<3){c.fillStyle='#1f9a6a';for(const tr of P){c.beginPath();c.arc(tr[0][0],tr[0][1],U*.16,0,7);c.fill()}}return true}
+function voirTrace(){const id=++animId,T=chemin(item(),texteModele()!=='att');
  if(!T){const t0a=performance.now(),dur=Math.max(1500,item().length*700);const f=n=>{if(id!==animId)return;voirAnim=Math.min(1,(n-t0a)/dur);dessinerFond();if(voirAnim<1)requestAnimationFrame(f);else{voirAnim=0;setTimeout(dessinerFond,400)}};requestAnimationFrame(f);return}
- const xs=T.flat().map(p=>p[0]),x0=Math.min(...xs),larg=Math.max(...xs)-x0;const k=Math.min(U*1.9/10,(Wc-U*4)/larg);
- const P=T.map(tr=>tr.map(([x,y])=>[U*2.4+(x-x0)*k,base()-y*k]));
+ const P=place(T);
  const lon=P.map(tr=>tr.reduce((a,p,i)=>i?a+Math.hypot(p[0]-tr[i-1][0],p[1]-tr[i-1][1]):0,0));
  const item0=item(),vit=U*5.2,pause=.3,duree=lon.reduce((a,l)=>a+Math.max(.15,l/vit)+pause,0),t0a=performance.now();
  const ligne=(pts,col,lw)=>{gf.strokeStyle=col;gf.lineWidth=lw;gf.lineCap='round';gf.lineJoin='round';gf.beginPath();pts.forEach((p,i)=>i?gf.lineTo(p[0],p[1]):gf.moveTo(p[0],p[1]));gf.stroke()};
