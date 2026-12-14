@@ -6,7 +6,7 @@ const VIT={mag:[4,8],mig:[5,10],tiga:[1.5,3.5],tig:[2,4],alu:[2,4],arc:[2,4.5]};
 const EP=[1,1.5,2,3,4,5,6,8];
 const vg=t=>String(t).replace('.',',');
 const tig=p=>p==='tig'||p==='tiga'||p==='alu';
-let proc='mag',joint='bout',ep=3,V={},aide=false,L=100,main=localStorage.getItem('soudure-main')==='g'?'g':'d';
+let proc='mag',joint='bout',ep=3,V={},aide=false,L=100,main=localStorage.getItem('soudure-main')==='d'?'d':'g',guide=localStorage.getItem('soudure-guide')||'non',masse={pose:false,u:0,y:0,serre:false};
 const apport=p=>p==='tiga'||p==='alu';
 const coefFil=a=>a<=80?.0889:a<=145?.0508:a<=180?.0406:.0254;
 function ideal(){const t=ep,a=Math.min(Math.round(t*4)*10,250);
@@ -14,13 +14,13 @@ function ideal(){const t=ep,a=Math.min(Math.round(t*4)*10,250);
  if(proc==='mig')return {pui:50,u:0,gaz:12};
  if(proc==='arc'){const e=t<2?40:t<3?60:t<5?72:t<8?110:130;return {a:e,gaz:null}}
  const I=Math.min(Math.round(t*(proc==='alu'?4:3))*10,250);
- return {a:I,gaz:proc==='alu'?9:I<80?6:I<140?7:I<230?8:9,pg:[[25,4],[50,8],[75,9],[100,10],[125,11],[150,13],[200,15],[250,25]].find(x=>I<=x[0])[1],ev:3,bal:75,freq:120}}
+ return {a:I,pgz:.5,mon:1,courant:proc==='alu'?'AC':'DC',gaz:proc==='alu'?9:I<80?6:I<140?7:I<230?8:9,pg:[[25,4],[50,8],[75,9],[100,10],[125,11],[150,13],[200,15],[250,25]].find(x=>I<=x[0])[1],ev:3,bal:75,freq:120}}
 /* curseurs : [clé, nom, min, max, pas, départ, unité] */
 function curseurs(){const c=[];
  if(proc==='mag')c.push(['vf','Vitesse de fil',2,14,.5,4,'m/min'],['u','Tension (écart au tableau du poste)',-5,5,1,0,''],['gaz','Gaz (débit au détendeur)',0,25,1,0,'L/min']);
  else if(proc==='mig')c.push(['pui','Puissance (50 = tableau du poste)',0,100,5,30,''],['u','Tension (écart au tableau)',-5,5,1,0,''],['gaz','Gaz (débit au détendeur)',0,25,1,0,'L/min']);
  else if(proc==='arc')c.push(['a','Intensité',30,200,5,50,'A']);
- else{c.push(['a','Intensité',10,260,5,50,'A'],['gaz','Gaz (débit au détendeur)',0,20,1,0,'L/min'],['ev','Évanouissement',0,10,1,0,'s'],['pg','Post-gaz',0,25,1,2,'s']);
+ else{c.push(['a','Intensité',10,260,5,50,'A'],['gaz','Gaz (débit au détendeur)',0,20,1,0,'L/min'],['pgz','Pré-gaz',0,2,.5,0,'s'],['mon','Montée',0,5,.5,0,'s'],['ev','Descente',0,10,1,0,'s'],['pg','Post-gaz',0,25,1,2,'s']);
   if(proc==='alu')c.push(['bal','Balance AC (% négatif)',50,90,1,60,'%'],['freq','Fréquence AC',20,200,10,60,'Hz'])}
  return c}
 const GESTE=[['ang','Inclinaison de la torche',0,45,1,0,'°'],['dist','Longueur d\'arc / distance',1,5,1,3,'']];
@@ -46,6 +46,9 @@ D.creux=['Manque de métal d\'apport','Pas assez de baguette pour la vitesse d\'
 D.trop=['Trop de métal d\'apport, cordon bombé','La baguette est ajoutée trop souvent ou trop longtemps.','Espacer les touches, avancer en même temps.','froid','bombe',25];
 D.collebag=['Baguette collée','Apport avant que le bain soit formé, ou arc pas assez chaud.','Attendre le bain brillant, puis toucher le bord du bain.','colle','racine',25];
 D.poll=['Électrode polluée','La baguette a touché l\'électrode (trop de métal d\'un coup, ou arc trop court).','Garder l\'arc et amener la baguette sous l\'électrode ; sinon réaffûter.','colle','racine',30];
+D.masse=['Arc instable : masse mal mise','Pince de masse mal serrée ou posée loin de la pièce.','Poser la pince sur la pièce, près du joint, sur métal propre, et la serrer.','froid','ineg',20];
+D.courant=['Mauvais courant (AC / DC)','En TIG : alu en courant alternatif (AC), acier et inox en continu (DC).','Changer le sélecteur AC / DC sur le poste.','poro','racine',40];
+D.pregaz=['Piqûre au départ','Pas de pré-gaz : le début du cordon n\'est pas protégé.','Mettre un court pré-gaz.','poro','poro',6];
 D.rythme=['Apport irrégulier','Les touches de baguette ne sont pas espacées régulièrement.','Prendre un rythme : avancer, toucher, avancer, toucher.','froid','ineg',12];
 /* état d'un point du cordon selon réglages et geste */
 function evalue(v){const I=ideal(),def=[];let r;
@@ -63,101 +66,189 @@ function evalue(v){const I=ideal(),def=[];let r;
  if(tig(proc)&&V.dist===1)def.push('incl');
  if(proc==='alu'){if(V.bal>80)def.push('oxyde');if(V.bal<65)def.push('elec');if(V.freq<80)def.push('arc_large')}
  return {E,def}}
-function simu(m){
+/* guide du geste, en mm : [avance, écart au joint] */
+const PAS=6,AMP=2.5;
+function chemin(L){const g=[];for(let t=0;t<=L+.01;t+=.3){const a=t/PAS*2*Math.PI;
+  if(guide==='zig')g.push([t,AMP*(2/Math.PI)*Math.asin(Math.sin(a))]);else if(guide==='cro')g.push([t+1.4*Math.cos(a)**2,AMP*Math.sin(a)]);else g.push([t,0])}return g}
+function css(){if(document.getElementById('sim-css'))return;const s=document.createElement('style');s.id='sim-css';s.textContent=
+`.poste{background:linear-gradient(#3a4049,#23272e);color:#fff;border-radius:14px;padding:12px;margin-top:12px;border:3px solid #111}
+.poste h3{margin:0 0 8px;color:#f0a44e;font-size:1rem;letter-spacing:.06em}
+.boutons{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.bouton{width:132px;text-align:center}.bouton small{display:block;min-height:2.6em;line-height:1.3;color:#cfd6e0}
+.lcd{font:700 1.2rem ui-monospace,monospace;background:#06130b;color:#59f08a;border-radius:6px;padding:3px 0;margin:4px 0}
+.bouton svg{width:70px;height:70px;touch-action:none;cursor:grab}
+.pm button{width:48px;height:40px;border:0;border-radius:8px;background:#4b525d;color:#fff;font-size:1.3rem;margin:0 3px}
+.prises{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin-top:10px}.prises i{display:inline-block;width:18px;height:18px;border-radius:50%;border:4px solid #888;background:#000;vertical-align:middle;margin-right:6px}
+#atelier{position:fixed;inset:0;z-index:2147483000;background:#12181f;color:#fff;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+#atelier .haut,#atelier .bas{display:flex;gap:8px;align-items:center;padding:6px 8px;flex-wrap:wrap}
+#atelier #vit{flex:0 0 100%;height:2.7em;line-height:1.35;overflow:hidden;font-weight:700}#atelier button{min-height:44px;border-radius:10px;border:1px solid #8793a3;background:#2a333f;color:#fff;padding:0 12px;font:600 .95rem system-ui}
+#atelier canvas{flex:1 1 0;min-height:0;width:100%;display:block;touch-action:none}
+#atelier #bag{width:min(44vw,260px);height:104px;border:3px dashed #f4e3b0;touch-action:none}
+#atelier label{font-size:.85rem;flex:1;min-width:130px}#atelier input[type=range]{width:100%;height:30px}`;document.head.appendChild(s)}
+function simu(m){css();
  const b=(a,k,n,on)=>`<button class="btn${on?' acc':' sec'}" data-${a}="${k}" aria-pressed="${on}">${n}</button>`;
- const cle=proc+'|'+ep;if(V.cle!==cle){V={cle};[...curseurs(),...GESTE].forEach(c=>V[c[0]]=c[5])}
- const cur=c=>`<label style="display:block;margin-top:8px"><b>${c[1]}</b> : <output id="o-${c[0]}"></output><input type="range" data-c="${c[0]}" min="${c[2]}" max="${c[3]}" step="${c[4]}" value="${V[c[0]]}" style="width:100%;height:36px"></label>`;
+ const cle=proc+'|'+ep;if(V.cle!==cle){V={cle,courant:'DC'};[...curseurs(),...GESTE].forEach(c=>V[c[0]]=c[5])}
  const I=ideal(),rep=[];
  if(I.vf)rep.push('fil environ '+vg(I.vf)+' m/min ('+I.a+' A), tension du tableau');else if(I.pui)rep.push('puissance et tension du tableau du poste');else rep.push('environ '+I.a+' A');
- if(I.gaz!=null)rep.push('gaz environ '+I.gaz+' L/min');if(tig(proc))rep.push('post-gaz environ '+I.pg+' s, évanouissement quelques secondes');if(proc==='alu')rep.push('balance 75 %, fréquence 100 à 180 Hz');
+ if(I.gaz!=null)rep.push('gaz environ '+I.gaz+' L/min');if(tig(proc))rep.push((proc==='alu'?'courant AC':'courant DC')+', pré-gaz 0,5 s, post-gaz environ '+I.pg+' s, descente quelques secondes');if(proc==='alu')rep.push('balance 75 %, fréquence 100 à 180 Hz');
  rep.push('torche inclinée d\'environ '+PR[proc][1]+'°, arc « bon »','avance '+vg(VIT[proc][0])+' à '+vg(VIT[proc][1])+' mm/s (repère du jeu)');
- m.innerHTML=`<h2>Simulateur</h2><p class="mut">1. Choisis. 2. Règle le poste. 3. Soude au doigt ou au stylet le long du joint, d'un bout à l'autre. C'est un jeu : sur le vrai poste, on fait toujours un essai sur une chute.</p>
+ const molette=c=>`<div class="bouton"><small>${c[1]}</small><div class="lcd" id="o-${c[0]}"></div><svg viewBox="-36 -36 72 72" data-m="${c[0]}" role="slider" aria-label="${c[1]}" tabindex="0"><circle r="31" fill="#15181d" stroke="#777f8b" stroke-width="3"/><circle r="22" fill="#3b424c"/><path id="r-${c[0]}" d="M0 -8V-29" stroke="#f08c2e" stroke-width="5" stroke-linecap="round"/></svg><div class="pm"><button type="button" data-k="${c[0]}" data-s="-1" aria-label="moins">−</button><button type="button" data-k="${c[0]}" data-s="1" aria-label="plus">+</button></div></div>`;
+ m.innerHTML=`<h2>Simulateur</h2><p class="mut">Choisis, règle le poste, puis soude en plein écran : pose la pince de masse, serre-la, et conduis la torche au doigt. C'est un jeu : sur le vrai poste, on fait toujours un essai sur une chute.</p>
  <div class="row">${Object.entries(PR).map(([k,p])=>b('p',k,p[0],k===proc)).join('')}</div>
  <div class="row">${b('j','bout','Bout à bout',joint==='bout')}${b('j','angle','Angle',joint==='angle')}<label for="sep"><b>Épaisseur</b></label><select id="sep">${EP.map(e=>`<option value="${e}"${e===ep?' selected':''}>${vg(e)} mm</option>`).join('')}</select></div>
- <div class="row">${b('h','d','Droitier',main==='d')}${b('h','g','Gaucher',main==='g')}<span class="mut">${main==='d'?'torche main droite':'torche main gauche'}${apport(proc)?', baguette '+(main==='d'?'main gauche':'main droite'):''}</span></div>
- <div class="card" style="margin-top:12px"><h3 style="margin-top:0">Le poste</h3>${curseurs().map(cur).join('')}<h3>Le geste (modifiable en soudant)</h3>${GESTE.map(cur).join('')}
- <div class="row"><button class="btn sec" id="aide">${aide?'Cacher':'Voir'} les valeurs indicatives</button></div>${aide?`<div class="exp">${rep.join(' · ')}</div>`:''}</div>
- <p style="margin:12px 0 6px"><b id="vit">Pose le doigt sur le point vert et avance.${apport(proc)?' De l\'autre main, touche la case Baguette.':''}</b></p>
- <canvas id="scv" style="width:100%;display:block;border-radius:10px;touch-action:none" aria-label="Pièce à souder"></canvas>
- ${apport(proc)?`<div style="display:flex;justify-content:${main==='d'?'flex-start':'flex-end'};margin-top:10px"><button id="bag" type="button" style="width:min(46%,230px);height:110px;border-radius:18px;border:2px dashed currentColor;background:none;color:inherit;font:600 1.05rem system-ui;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none">Baguette<br><small>toucher ici avec la main ${main==='d'?'gauche':'droite'}</small></button></div>`:''}
- <div class="row"><button class="btn acc" id="fin">Terminer et noter</button><button class="btn sec" id="raz">Nouvelle pièce</button></div><div id="bilan" role="status"></div>`;
+ <div class="row">${b('h','g','Gaucher',main==='g')}${b('h','d','Droitier',main==='d')}<span class="mut">torche main ${main==='g'?'gauche':'droite'}${apport(proc)?', baguette main '+(main==='g'?'droite':'gauche'):''}</span></div>
+ <div class="row"><label><input type="checkbox" id="gon"${guide!=='non'?' checked':''} style="width:22px;height:22px;vertical-align:middle"> <b>Tracé des gestes</b></label>${guide!=='non'?`<select id="gst" aria-label="Geste"><option value="droit">Avance droite</option><option value="zig">Zigzag</option><option value="cro">Croissant</option></select>`:''}</div>
+ <div class="poste"><h3>POSTE ${PR[proc][0]}</h3><div class="boutons">${curseurs().map(molette).join('')}${tig(proc)?`<div class="bouton"><small>Courant</small><div class="lcd">${V.courant}</div>${['DC','AC'].map(x=>`<button type="button" data-ac="${x}" class="btn${V.courant===x?' acc':' sec'}">${x}</button>`).join(' ')}</div>`:''}</div>
+ <div class="prises"><span><i style="border-color:#f08c2e"></i>Torche : branchée</span><span><i style="border-color:${masse.pose?'#59f08a':'#888'}"></i>Masse : ${masse.pose?(masse.serre?'pince serrée':'pince posée, pas serrée'):'pince à poser sur la pièce'}</span></div></div>
+ <div class="row"><button class="btn sec" id="aide">${aide?'Cacher':'Voir'} les valeurs indicatives</button></div>${aide?`<div class="exp">${rep.join(' · ')}</div>`:''}
+ <div class="row"><button class="btn acc" id="go" style="min-height:56px;font-size:1.1rem">Souder (plein écran)</button></div><div id="bilan" role="status"></div>`;
  m.querySelectorAll('[data-p]').forEach(x=>x.onclick=()=>{proc=x.dataset.p;simu(m)});
  m.querySelectorAll('[data-j]').forEach(x=>x.onclick=()=>{joint=x.dataset.j;simu(m)});
  m.querySelectorAll('[data-h]').forEach(x=>x.onclick=()=>{main=x.dataset.h;localStorage.setItem('soudure-main',main);simu(m)});
+ m.querySelectorAll('[data-ac]').forEach(x=>x.onclick=()=>{V.courant=x.dataset.ac;simu(m)});
  m.querySelector('#sep').onchange=e=>{ep=+e.target.value;simu(m)};
+ const gon=m.querySelector('#gon'),gst=m.querySelector('#gst');const mg=v=>{guide=v;localStorage.setItem('soudure-guide',v);simu(m)};
+ gon.onchange=()=>mg(gon.checked?'droit':'non');if(gst){gst.value=guide;gst.onchange=()=>mg(gst.value)}
  m.querySelector('#aide').onclick=()=>{aide=!aide;simu(m)};
- const montrer=()=>curseurs().concat(GESTE).forEach(c=>{const o=m.querySelector('#o-'+c[0]);o.textContent=c[0]==='dist'?DIST[V.dist]:vg((c[0]==='u'&&V.u>0?'+':'')+V[c[0]])+' '+c[6]});
- m.querySelectorAll('[data-c]').forEach(x=>x.oninput=()=>{V[x.dataset.c]=+x.value;montrer()});montrer();
- const cv=m.querySelector('#scv'),g=cv.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1),W=cv.clientWidth,H=Math.round(Math.max(200,Math.min(300,W*.4)));
- cv.width=W*dpr;cv.height=H*dpr;cv.style.height=H+'px';
- const x0=W*.07,x1=W*.93,y0=H/2,mm=(x1-x0)/L;let pts=[],down=null,fini=false;
- /* droitier : on pousse de droite à gauche (à l'arc on tire, dans l'autre sens) */
- const versG=(main==='d')!==(proc==='arc'),xd=versG?x1:x0,xa=versG?x0:x1,cote=main==='d'?1:-1;
- let res=0,appuye=null,touches=[],T0=0,colleB=0,pollu=0,dern=null;
+ const montrer=()=>curseurs().forEach(c=>{m.querySelector('#o-'+c[0]).textContent=vg((c[0]==='u'&&V.u>0?'+':'')+V[c[0]])+' '+c[6];m.querySelector('#r-'+c[0]).setAttribute('transform','rotate('+(-135+270*(V[c[0]]-c[2])/(c[3]-c[2]))+')')});
+ const regler=(k,n)=>{const c=curseurs().find(c=>c[0]===k);V[k]=Math.round(Math.max(c[2],Math.min(c[3],V[k]+n*c[4]))*10)/10;montrer()};
+ m.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>regler(x.dataset.k,+x.dataset.s));
+ m.querySelectorAll('[data-m]').forEach(x=>{let a=null;x.onpointerdown=e=>{e.preventDefault();try{x.setPointerCapture(e.pointerId)}catch(_){}a=e.clientX-e.clientY};x.onpointermove=e=>{if(a==null)return;const d=e.clientX-e.clientY,n=Math.trunc((d-a)/9);if(n){a+=n*9;regler(x.dataset.m,n)}};x.onpointerup=x.onpointercancel=()=>a=null;
+  x.onkeydown=e=>{const n={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1}[e.key];if(n){e.preventDefault();regler(x.dataset.m,n)}}});
+ montrer();
+ m.querySelector('#go').onclick=()=>atelier(m)}
+/* ---------- l'atelier plein écran ; positions en mm : u le long du joint, y en travers ---------- */
+function atelier(m){const L=100,dir=((main==='d')!==(proc==='arc'))?-1:1;
+ document.getElementById('atelier')?.remove();
+ const A=document.createElement('div');A.id='atelier';
+ const sl=c=>`<label><b>${c[1]}</b> : <output id="g-${c[0]}"></output><input type="range" data-c="${c[0]}" min="${c[2]}" max="${c[3]}" step="${c[4]}" value="${V[c[0]]}"></label>`;
+ const libre=main==='g'?'droite':'gauche';
+ A.innerHTML=`<div class="haut"><span id="vit"></span><button type="button" id="raz">Refaire</button><button type="button" id="fin" style="background:#c2410c">Noter</button><button type="button" id="quit">Fermer</button></div><canvas aria-label="Pièce à souder"></canvas>
+ <div class="bas">${GESTE.map(sl).join('')}</div>${apport(proc)?`<div class="bas" style="justify-content:${main==='g'?'flex-end':'flex-start'}"><button id="bag" type="button">BAGUETTE<br><small>main ${libre}</small></button></div>`:''}`;
+ document.body.appendChild(A);
+ const q=s=>A.querySelector(s),cv=q('canvas'),g=cv.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1),dit=t=>{q('#vit').textContent=t};
+ const montrer=()=>GESTE.forEach(c=>{q('#g-'+c[0]).textContent=c[0]==='dist'?DIST[V.dist]:V[c[0]]+' '+c[6]});
+ A.querySelectorAll('[data-c]').forEach(x=>x.oninput=()=>{V[x.dataset.c]=+x.value;montrer()});montrer();
+ let W,H,S,gain,marge=44,cam=0,pts=[],trous=[],down=null,porte=null,uMax=0,res=0,touches=[],appuye=null,colleB=0,pollu=0,T0=0,hist=[],ancre=null,instab=false;
+ const G=guide==='non'?null:chemin(L);
+ const taille=()=>{W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;S=Math.max(6,Math.min(W,900)/60);gain=Math.max(1,L*S/(.8*W))};
+ const sx=u=>dir>0?marge+u*S-cam:W-(marge+u*S-cam),sy=y=>H/2+y*S;
+ const U=x=>((dir>0?x:W-x)+cam-marge)/S,Y=y=>(y-H/2)/S;
  const alea=(k,s)=>{const n=Math.sin(k*91.7+s*13.1)*43758.5;return n-Math.floor(n)};
- function dessin(){g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#1f2a36';g.fillRect(0,0,W,H);
-  g.fillStyle='#8d99a8';g.fillRect(x0-6,H*.08,x1-x0+12,H*.84);
-  if(joint==='angle'){g.fillStyle='#6f7b8a';g.fillRect(x0-6,H*.08,x1-x0+12,y0-H*.08);g.fillStyle='#55606e';g.fillRect(x0-6,y0-4,x1-x0+12,4)}else{g.fillStyle='#3a4450';g.fillRect(x0-6,y0-1.5,x1-x0+12,3)}
-  const larg=p=>Math.max(5,Math.min(34,13*Math.pow(p.E,.9)));
-  g.lineCap='round';
-  /* ZAT : d'autant plus large que l'énergie est forte */
-  for(const p of pts){if(!p.a)continue;g.strokeStyle='rgba(120,70,160,.30)';g.lineWidth=larg(p)+8+22*Math.min(2,p.E);g.beginPath();g.moveTo(...p.a);g.lineTo(p.x,p.y);g.stroke()}
-  pts.forEach((p,k)=>{if(!p.a)return;const w=larg(p),d=p.def;
-   if(d.includes('cani')){g.strokeStyle='#2b313a';g.lineWidth=w+6;g.beginPath();g.moveTo(...p.a);g.lineTo(p.x,p.y);g.stroke()}
-   g.strokeStyle=d.includes('pene')?'#b98a5a':d.includes('chaud')||d.includes('perc')?'#c4621a':d.includes('oxyde')?'#8a8378':'#e0a15a';g.lineWidth=w;g.beginPath();g.moveTo(...p.a);g.lineTo(p.x,p.y);g.stroke()});
-  let dist=0;pts.forEach((p,k)=>{if(!p.a)return;const w=larg(p),d=p.def;dist+=Math.hypot(p.x-p.a[0],p.y-p.a[1]);
-   if(dist>6){dist=0;g.strokeStyle='rgba(255,235,200,.55)';g.lineWidth=1.5;g.beginPath();const an=Math.atan2(p.y-p.a[1],p.x-p.a[0]);g.arc(p.x,p.y,w*.42,an+2,an+4.3);g.stroke()}
-   const rond=(x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
-   if(d.includes('perc')&&alea(k,1)<.18)rond(p.x,p.y,w*.3,'#05070a');
-   if(d.includes('poro')&&alea(k,2)<.45)rond(p.x+(alea(k,3)-.5)*w,p.y+(alea(k,4)-.5)*w,1+alea(k,5)*2.5,'#10141a');
-   if(d.includes('proj')&&alea(k,6)<.4)rond(p.x+(alea(k,7)-.5)*60,p.y+(alea(k,8)-.5)*70,1+alea(k,9)*2,'#d9b27c');
-   if(d.includes('oxyde')&&alea(k,10)<.4)rond(p.x+(alea(k,11)-.5)*w,p.y+(alea(k,12)-.5)*w,1.5,'#222');
-   if(d.includes('incl')&&alea(k,13)<.12)rond(p.x,p.y,2.5,'#e8f0ff')});
-  if(!pts.length){g.fillStyle='#2fbf7f';g.beginPath();g.arc(xd,y0,10,0,7);g.fill();g.fillStyle='#fff';g.font='13px system-ui';g.fillText('départ',versG?xd-36:xd-4,y0-16);g.fillText('arrivée',versG?xa-4:xa-44,y0-16)}
-  if(down){g.strokeStyle='#d7dde5';g.lineCap='round';g.lineWidth=9;g.beginPath();g.moveTo(down.x+cote*8,down.y+6);g.lineTo(down.x+cote*55,down.y+48);g.stroke();
-   if(appuye!=null||performance.now()-(touches[touches.length-1]||-1e9)<220){g.lineWidth=3;g.strokeStyle='#f4e3b0';g.beginPath();g.moveTo(down.x-cote*6,down.y+4);g.lineTo(down.x-cote*65,down.y+44);g.stroke()}}
-  if(down){const R=g.createRadialGradient(down.x,down.y,1,down.x,down.y,28);R.addColorStop(0,'#fff');R.addColorStop(.3,'#ffd27a');R.addColorStop(1,'rgba(255,150,40,0)');g.fillStyle=R;g.beginPath();g.arc(down.x,down.y,28,0,7);g.fill()}}
- const pos=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
+ const ecartGuide=(u,y)=>{if(!G)return 0;let d=1e9;for(const [a,b] of G)if(Math.abs(a-u)<7)d=Math.min(d,Math.hypot(a-u,b-y));return d>1e8?0:d};
+ const rapport=()=>{const I=ideal();return proc==='mag'?V.vf/I.vf:proc==='mig'?(50+V.pui)/100:V.a/I.a};
+ const percage=()=>(.9+.55*ep)/Math.pow(Math.max(.4,rapport()),1.5); /* secondes sur place avant le trou */
+ const larg=E=>S*Math.max(2,Math.min(10,4.5*Math.pow(E,.9)));
+ const rond=(x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
+ const trait=(a,b,w,c)=>{g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';g.beginPath();g.moveTo(sx(a[0]),sy(a[1]));g.lineTo(sx(b[0]),sy(b[1]));g.stroke()};
+ function piece(){const h=H*.38/S,x=Math.min(sx(0),sx(L))-marge*.6,w=L*S+marge*1.2;
+  g.fillStyle='#8d99a8';g.fillRect(x,sy(-h),w,2*h*S);
+  if(joint==='angle'){g.fillStyle='#6f7b8a';g.fillRect(x,sy(-h),w,h*S);g.fillStyle='#55606e';g.fillRect(x,sy(-.6),w,1.2*S)}else{g.fillStyle='#3a4450';g.fillRect(x,sy(-.3),w,.6*S)}
+  g.fillStyle='rgba(0,0,0,.25)';g.font='12px system-ui';for(let u=0;u<=L;u+=10){g.fillRect(sx(u),sy(h)-10,1,10);if(u%20===0)g.fillText(u+' mm',sx(u)-12,sy(h)-14)}}
+ function dessin(){g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#1f2a36';g.fillRect(0,0,W,H);piece();
+  for(const p of pts)trait(p.a,p.b,larg(p.E)+S*Math.min(14,3+4*p.E),'rgba(120,70,160,.16)');
+  for(const p of pts)if(p.chauffe>.3)rond(sx(p.b[0]),sy(p.b[1]),larg(p.E)/2+S*(2+6*p.chauffe),'rgba(120,70,160,.14)');
+  pts.forEach((p,k)=>{const w=larg(p.E),d=p.def;if(d.includes('cani'))trait(p.a,p.b,w+S*1.4,'#2b313a');
+   trait(p.a,p.b,w,d.includes('pene')?'#b98a5a':d.includes('chaud')||d.includes('perc')?'#c4621a':d.includes('oxyde')||d.includes('courant')?'#8a8378':'#e0a15a')});
+  let dist=0;pts.forEach((p,k)=>{const w=larg(p.E),d=p.def,x=sx(p.b[0]),y=sy(p.b[1]);dist+=Math.hypot(p.b[0]-p.a[0],p.b[1]-p.a[1]);
+   if(dist>1){dist=0;g.strokeStyle='rgba(255,235,200,.55)';g.lineWidth=2;g.beginPath();const an=Math.atan2(sy(p.b[1])-sy(p.a[1]),sx(p.b[0])-sx(p.a[0]));g.arc(x,y,w*.42,an+2,an+4.3);g.stroke()}
+   const dans=(i,j)=>[x+(alea(k,i)-.5)*w,y+(alea(k,j)-.5)*w];
+   if(d.includes('poro')&&alea(k,2)<.45)rond(...dans(3,4),S*(.2+alea(k,5)*.4),'#10141a');
+   if((d.includes('proj')||d.includes('masse'))&&alea(k,6)<.4)rond(x+(alea(k,7)-.5)*S*14,y+(alea(k,8)-.5)*S*16,S*(.15+alea(k,9)*.3),'#d9b27c');
+   if(d.includes('oxyde')&&alea(k,10)<.4)rond(...dans(11,12),S*.25,'#222');
+   if(d.includes('incl')&&alea(k,13)<.12)rond(x,y,S*.45,'#e8f0ff')});
+  if(G){g.setLineDash([S,S*.6]);g.strokeStyle='#7fe3ff';g.lineWidth=2;g.beginPath();G.forEach(([u,y],i)=>g[i?'lineTo':'moveTo'](sx(u),sy(y)));g.stroke();g.setLineDash([]);
+   if(apport(proc))for(let u=PAS;u<=L;u+=PAS){g.strokeStyle='#f4e3b0';g.lineWidth=2;g.beginPath();g.arc(sx(u),sy(0),S*.9,0,7);g.stroke()}
+   for(const p of pts)trait(p.a,p.b,3,ecartGuide(...p.b)>2?'#ff3b30':'#0bd17a');
+   if(T0){const u=Math.min(L,(performance.now()-T0)/1000*(VIT[proc][0]+VIT[proc][1])/2);g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.arc(sx(u),sy(0),S*1.6,0,7);g.stroke()}}
+  for(const t of trous){rond(sx(t.u),sy(t.y),t.r*S*1.35,'#c4621a');rond(sx(t.u),sy(t.y),t.r*S,'#05070a')}
+  if(!pts.length){rond(sx(0),sy(0),14,'#2fbf7f');g.fillStyle='#fff';g.font='15px system-ui';g.fillText('départ',sx(0)-22,sy(0)-22)}
+  /* pince de masse */
+  const px=masse.pose?sx(masse.u):40,py=masse.pose?sy(masse.y):36;
+  g.strokeStyle='#111';g.lineWidth=7;g.beginPath();g.moveTo(px,py);g.quadraticCurveTo(px-30,py+60,dir>0?0:W,H);g.stroke();
+  g.fillStyle=masse.pose?(masse.serre?'#2fbf7f':'#e8b23a'):'#b9c2cf';g.save();g.translate(px,py);g.rotate(masse.serre?0:-.35);g.fillRect(-26,-12,52,10);g.fillRect(-26,4,52,10);g.restore();rond(px,py+1,5,'#333');
+  g.fillStyle='#fff';g.font='13px system-ui';g.fillText(masse.pose?(masse.serre?'masse serrée':'toucher pour serrer'):'MASSE : glisser sur la pièce',Math.max(4,Math.min(W-170,px-26)),py+32);
+  if(down){const x=down.x,y=down.y,c=down.chauffe,r=26+40*Math.min(1,c);const R=g.createRadialGradient(x,y,1,x,y,r);R.addColorStop(0,'#fff');R.addColorStop(.3,'#ffd27a');R.addColorStop(1,'rgba(255,150,40,0)');rond(x,y,r,R);
+   if(c>.75){rond(x,y,S*2.2*c,'rgba(90,30,0,.75)')}
+   g.strokeStyle='#d7dde5';g.lineCap='round';g.lineWidth=14;g.beginPath();g.moveTo(x-dir*14,y+10);g.lineTo(x-dir*90,y+80);g.stroke();
+   if(apport(proc)&&(appuye!=null||performance.now()-(touches[touches.length-1]||-1e9)<220)){g.lineWidth=5;g.strokeStyle='#f4e3b0';g.beginPath();g.moveTo(x+dir*8,y+6);g.lineTo(x+dir*110,y+70);g.stroke()}}}
+ function etat(u,y,v){const r=evalue(v);instab=!masse.serre||Math.abs(masse.y)>H*.38/S;
+  if(instab){r.E*=.75+.5*Math.random();r.def.push('masse')}
+  if(tig(proc)&&V.courant!==(proc==='alu'?'AC':'DC'))r.def.push('courant');
+  if(Math.abs(y)>4.5)r.def.push('ecart');return r}
+ function bouge(x,y){const t=performance.now();
+  const s=dir>0?x:W-x;if(s>down.haut){cam=Math.min(Math.max(0,L*S+2*marge-W),cam+(gain-1)*(s-down.haut));down.haut=s}
+  down.x=x;down.y=y;const u=U(x),w=Y(y),d=Math.hypot(u-down.u,w-down.w);if(d<.4||t-down.t<30)return;
+  hist.push([t,u]);while(hist.length>2&&t-hist[0][0]>900)hist.shift();
+  const v=hist.length>1?Math.abs(u-hist[0][1])/Math.max(.1,(t-hist[0][0])/1000):VIT[proc][0];
+  const r=etat(u,w,v);
+  if(apport(proc)){res=Math.max(-2,res-Math.max(0,u-uMax)/6);if(res< -1)r.def.push('creux');else if(res>1.5)r.def.push('trop')}
+  uMax=Math.max(uMax,u);
+  pts.push({a:[down.u,down.w],b:[u,w],E:r.E,v,def:r.def,chauffe:0});down.u=u;down.w=w;down.t=t;
+  const [v1,v2]=VIT[proc];dit(instab?'Arc instable : regarde la masse.':'Avance : '+vg(v.toFixed(1))+' mm/s — '+(v<v1*.8?'trop lent':v>v2*1.2?'trop vite':'bien'))}
+ /* la chaleur s'accumule tant que la torche reste dans 3 mm */
+ function tic(){if(!A.isConnected)return clearInterval(T);
+  if(appuye!=null)dose(.3);
+  if(down){const t=performance.now();if(!ancre||Math.hypot(down.u-ancre.u,down.w-ancre.w)>3)ancre={u:down.u,w:down.w,t,trou:null};
+   const c=(t-ancre.t)/1000/percage();down.chauffe=c;const p=pts[pts.length-1];
+   if(c>.5&&p){p.chauffe=Math.min(2,c);p.E=Math.max(p.E,Math.min(2.2,.9+c))}
+   if(c>=1){if(!ancre.trou){ancre.trou={u:down.u,y:down.w,r:1.2};trous.push(ancre.trou);dit('Trou ! La torche est restée trop longtemps au même endroit.')}else ancre.trou.r=Math.min(5,ancre.trou.r+.08+.1*rapport()/ep)}
+   else if(c>.75)dit('Le bain s\'effondre : avance !');else if(c>.55)dit('Le bain s\'élargit…')}
+  dessin()}
  /* une touche de baguette apporte une dose (environ 6 mm de cordon) ; l'appui continu en apporte 3 par seconde */
- const dose=q=>{if(!down){colleB+=q;return}if(performance.now()-T0<700||evalue(down.v||VIT[proc][0]).E<.75)colleB+=q;res+=q;if(res>3.5||V.dist===1){pollu+=q;res=Math.min(res,3.5)}dessin()};
- const bag=m.querySelector('#bag');
- if(bag){bag.onpointerdown=e=>{e.preventDefault();if(fini||appuye!=null)return;try{bag.setPointerCapture(e.pointerId)}catch(_){}if(down)touches.push(performance.now());dose(1);bag.style.background='rgba(240,140,46,.35)';appuye=e.pointerId;
-   const tic=setInterval(()=>{if(appuye==null||!bag.isConnected)return clearInterval(tic);dose(.3)},100);bag.dataset.tic=tic};
-  bag.onpointerup=bag.onpointercancel=e=>{if(e.pointerId!==appuye)return;clearInterval(+bag.dataset.tic);appuye=null;bag.style.background='none';setTimeout(dessin,240)};
-  bag.oncontextmenu=e=>e.preventDefault()}
- cv.onpointerdown=e=>{if(fini||down)return;e.preventDefault();
-  /* la paume est ignorée : large contact, ou loin de l'endroit où l'on en est */
-  const [px,py]=pos(e),ou=dern||[xd,y0];if(e.pointerType==='touch'&&(e.width>70||e.height>70))return;if(Math.hypot(px-ou[0],py-ou[1])>60){m.querySelector('#vit').textContent=dern?'Repars de la fin du cordon.':'Pars du point vert.';return}
-  if(!T0)T0=performance.now();try{cv.setPointerCapture(e.pointerId)}catch(_){}const [x,y]=pos(e);down={id:e.pointerId,x,y,t:performance.now(),v:null};dessin()};
- cv.onpointermove=e=>{if(!down||e.pointerId!==down.id)return;e.preventDefault();const [x,y]=pos(e),t=performance.now(),d=Math.hypot(x-down.x,y-down.y),dt=(t-down.t)/1000;if(d<3||dt<.03)return;
-  const vi=d/mm/dt;down.v=down.v==null?vi:down.v*.75+vi*.25;const r=evalue(down.v),ec=Math.abs((y+down.y)/2-y0);
-  if(ec>Math.max(14,H*.08))r.def.push('ecart');
-  if(apport(proc)){res-=d/mm/6;res=Math.max(res,-2);if(res< -1)r.def.push('creux');else if(res>1.5)r.def.push('trop')}
-  dern=[x,y];pts.push({a:[down.x,down.y],x,y,E:r.E,v:down.v,def:r.def,ec});Object.assign(down,{x,y,t});
-  const [v1,v2]=VIT[proc];m.querySelector('#vit').textContent='Avance : '+vg(down.v.toFixed(1))+' mm/s — '+(down.v<v1*.8?'trop lent':down.v>v2*1.2?'trop vite':'bien');dessin()};
- cv.onpointerup=cv.onpointercancel=e=>{if(down&&e.pointerId===down.id){down=null;dessin()}};
- m.querySelector('#raz').onclick=()=>simu(m);
- m.querySelector('#fin').onclick=()=>{const B=m.querySelector('#bilan');
-  /* longueur du joint réellement parcourue */
-  const vu=new Set();let tot=0;const n={};let sE=0;
-  for(const p of pts){const d=Math.hypot(p.x-p.a[0],p.y-p.a[1]);tot+=d;sE+=p.E*d;for(const k of p.def)n[k]=(n[k]||0)+d;for(let x=Math.min(p.a[0],p.x);x<=Math.max(p.a[0],p.x);x+=4)if(x>=x0&&x<=x1)vu.add(Math.round((x-x0)/8))}
-  const couv=Math.min(1,vu.size/Math.max(1,Math.round((x1-x0)/8)));
-  if(!tot||couv<.7){B.innerHTML='<div class="exp">Soude tout le joint, du départ à l\'arrivée, puis termine.</div>';return}
-  fini=true;
+ function dose(n){if(!down){colleB+=n;return}if(performance.now()-T0<700||evalue(VIT[proc][0]).E<.75)colleB+=n;res+=n;if(res>3.5||V.dist===1){pollu+=n;res=Math.min(res,3.5)}}
+ const bag=q('#bag');
+ if(bag){bag.onpointerdown=e=>{e.preventDefault();if(appuye!=null)return;try{bag.setPointerCapture(e.pointerId)}catch(_){}if(down)touches.push(performance.now());dose(1);appuye=e.pointerId;bag.style.background='#7a4a12';dessin()};
+  bag.onpointerup=bag.onpointercancel=e=>{if(e.pointerId!==appuye)return;appuye=null;bag.style.background=''};bag.oncontextmenu=e=>e.preventDefault()}
+ const pos=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
+ cv.onpointerdown=e=>{e.preventDefault();if(down||porte)return;
+  if(e.pointerType==='touch'&&(e.width>70||e.height>70))return; /* paume */
+  const [x,y]=pos(e),px=masse.pose?sx(masse.u):40,py=masse.pose?sy(masse.y):36;
+  if(Math.hypot(x-px,y-py)<46){porte={id:e.pointerId,x,y,bouge:false};try{cv.setPointerCapture(e.pointerId)}catch(_){}return}
+  if(!masse.pose){dit('Pas d\'arc : pose d\'abord la pince de masse sur la pièce.');return}
+  const p=pts.length?pts[pts.length-1].b:[0,0];if(Math.hypot(x-sx(p[0]),y-sy(p[1]))>70){dit(pts.length?'Repars de la fin du cordon.':'Pars du point vert.');return}
+  try{cv.setPointerCapture(e.pointerId)}catch(_){}
+  down={id:e.pointerId,x,y,u:U(x),w:Y(y),t:performance.now(),haut:dir>0?x:W-x,chauffe:0};hist=[[down.t,down.u]];ancre=null;if(!T0)T0=down.t;dit('Avance…');dessin()};
+ cv.onpointermove=e=>{const [x,y]=pos(e);if(porte&&e.pointerId===porte.id){if(Math.hypot(x-porte.x,y-porte.y)>8){porte.bouge=true;masse.pose=true;masse.u=U(x);masse.y=Y(y);masse.serre=false;dessin()}return}
+  if(!down||e.pointerId!==down.id)return;e.preventDefault();bouge(x,y);dessin()};
+ cv.onpointerup=cv.onpointercancel=e=>{if(porte&&e.pointerId===porte.id){if(!porte.bouge&&masse.pose){masse.serre=!masse.serre}else if(masse.pose&&Math.hypot(sx(masse.u)-40,sy(masse.y)-36)<40)masse.pose=false;porte=null;
+    dit(!masse.pose?'Pose la pince de masse.':masse.serre?(Math.abs(masse.y)>H*.38/S?'La pince est sur la table, loin : pose-la sur la pièce.':'Masse serrée. Pars du point vert.'):'Touche la pince pour la serrer.');dessin();return}
+  if(down&&e.pointerId===down.id){down=null;dessin()}};
+ const fermer=()=>{clearInterval(T);A.remove();obs.disconnect()};
+ const obs=new ResizeObserver(()=>{if(!A.isConnected)return obs.disconnect();if(cv.clientWidth!==W||cv.clientHeight!==H){taille();dessin()}});
+ q('#quit').onclick=()=>{fermer();simu(m)};
+ q('#raz').onclick=()=>{fermer();atelier(m)};
+ q('#fin').onclick=()=>{const vu=new Set();let tot=0,sE=0,ec=0;const n={};
+  for(const p of pts){const d=Math.hypot(p.b[0]-p.a[0],p.b[1]-p.a[1]);tot+=d;sE+=p.E*d;ec+=ecartGuide(...p.b)*d;for(const k of p.def)if(k!=='perc')n[k]=(n[k]||0)+d;
+   for(let u=Math.min(p.a[0],p.b[0]);u<=Math.max(p.a[0],p.b[0]);u+=1)if(u>=0&&u<=L)vu.add(Math.floor(u/5))}
+  if(!tot||(vu.size/20<.7&&!trous.length)){dit('Soude tout le joint, jusqu\'au bout (100 mm), puis termine.');return}
   const vs=pts.map(p=>p.v),vm=vs.reduce((a,b)=>a+b,0)/vs.length,cv_=Math.sqrt(vs.reduce((a,b)=>a+(b-vm)**2,0)/vs.length)/vm;
   const L2=Object.entries(n).map(([k,d])=>[k,d/tot]).filter(x=>x[1]>.08);
+  if(trous.length)L2.push(['perc',1]);
   if(cv_>.5)L2.push(['irreg',1]);
-  if(tig(proc)){if(V.ev<1)L2.push(['crat',1]);if(V.pg<ideal().pg*.5)L2.push(['gazfin',1])}
+  if(tig(proc)){if(V.ev<1)L2.push(['crat',1]);if(V.pg<ideal().pg*.5)L2.push(['gazfin',1]);if(V.pgz<.5)L2.push(['pregaz',1])}
   if(apport(proc)){if(colleB>=1.5)L2.push(['collebag',1]);if(pollu>=1)L2.push(['poll',1]);
    const iv=touches.slice(1).map((t,i)=>t-touches[i]);if(iv.length>3){const mo=iv.reduce((a,b)=>a+b,0)/iv.length;if(Math.sqrt(iv.reduce((a,b)=>a+(b-mo)**2,0)/iv.length)/mo>.6)L2.push(['rythme',1])}}
   L2.sort((a,b)=>D[b[0]][5]*b[1]-D[a[0]][5]*a[1]);
   const note=Math.max(0,Math.round(100-L2.reduce((a,[k,f])=>a+D[k][5]*Math.min(1,.4+f),0))),E=sE/tot;
-  const princ=L2[0],G=window.GESTES,coupe=G?(joint==='bout'?G.bout(princ?D[princ[0]][3]:'bon'):G.angle(princ?D[princ[0]][4]:'bon')):'';
-  B.innerHTML=`<div class="card" style="margin-top:14px"><h3 style="margin-top:0">${note} / 100 — ${note>=80?'beau cordon !':note>=50?'à améliorer':'à refaire'}</h3><div style="max-width:320px">${coupe}</div>
-   <p><b>ZAT ${E<.85?'étroite':E<1.2?'moyenne':'large'}</b> (bande violette) : ${E<.85?'peu d\'énergie, attention à la pénétration.':E<1.2?'énergie raisonnable.':'trop d\'énergie, baisser les ampères ou avancer plus vite.'}</p>
-   ${L2.length?L2.map(([k,f])=>`<p><b>${D[k][0]}</b>${['irreg','crat','gazfin','collebag','poll','rythme'].includes(k)?'':' ('+Math.round(f*100)+' % du cordon)'}<br>Cause : ${D[k][1]}<br>À corriger : ${D[k][2]}</p>`).join(''):'<p>Aucun défaut : réglages et geste réguliers. Essaie une autre épaisseur ou un autre procédé.</p>'}</div>`;
-  if(window.RP){if(note>=60)RP.juste&&RP.juste()}
+  /* photo de la pièce entière */
+  down=null;cam=0;const w0=W,h0=H,s0=S;W=900;H=260;S=(W-2*marge)/L;cv.width=W;cv.height=H;dessinSans();const photo=cv.toDataURL('image/png');W=w0;H=h0;S=s0;
+  fermer();simu(m);
+  const B=m.querySelector('#bilan'),princ=L2[0],Gc=window.GESTES,coupe=Gc?(joint==='bout'?Gc.bout(princ?D[princ[0]][3]:'bon'):Gc.angle(princ?D[princ[0]][4]:'bon')):'';
+  B.innerHTML=`<div class="card" style="margin-top:14px"><h3 style="margin-top:0">${note} / 100 — ${note>=80?'beau cordon !':note>=50?'à améliorer':'à refaire'}</h3><img src="${photo}" alt="Ta pièce soudée" style="width:100%;border-radius:8px"><div style="max-width:320px">${coupe}</div>
+   ${G?`<p><b>Geste :</b> écart moyen au tracé ${vg((ec/tot).toFixed(1))} mm.</p>`:''}
+   <p><b>ZAT ${E<.85?'étroite':E<1.2&&!trous.length?'moyenne':'large'}</b> (bande violette) : ${E<.85?'peu d\'énergie, attention à la pénétration.':E<1.2&&!trous.length?'énergie raisonnable.':'trop de chaleur, baisser les ampères ou avancer plus vite.'}</p>
+   ${L2.length?L2.map(([k,f])=>`<p><b>${D[k][0]}</b>${['irreg','crat','gazfin','pregaz','collebag','poll','rythme','perc'].includes(k)?'':' ('+Math.round(f*100)+' % du cordon)'}<br>Cause : ${D[k][1]}<br>À corriger : ${D[k][2]}</p>`).join(''):'<p>Aucun défaut : réglages et geste réguliers. Essaie une autre épaisseur ou un autre procédé.</p>'}</div>`;
+  if(window.RP&&note>=60&&RP.juste)RP.juste();
   B.scrollIntoView({block:'start',behavior:'smooth'})};
- dessin()}
+ /* la photo : même dessin, pièce entière vue d'un coup */
+ function dessinSans(){g.fillStyle='#1f2a36';g.fillRect(0,0,W,H);piece();
+  for(const p of pts)trait(p.a,p.b,larg(p.E)+S*Math.min(14,3+4*p.E),'rgba(120,70,160,.16)');
+  pts.forEach((p,k)=>{const w=larg(p.E);if(p.def.includes('cani'))trait(p.a,p.b,w+S*1.4,'#2b313a');trait(p.a,p.b,w,p.def.includes('pene')?'#b98a5a':p.def.includes('chaud')||p.def.includes('perc')?'#c4621a':p.def.includes('oxyde')||p.def.includes('courant')?'#8a8378':'#e0a15a');
+   if(p.def.includes('poro')&&alea(k,2)<.45)rond(sx(p.b[0])+(alea(k,3)-.5)*w,sy(p.b[1])+(alea(k,4)-.5)*w,S*.4,'#10141a');
+   if((p.def.includes('proj')||p.def.includes('masse'))&&alea(k,6)<.4)rond(sx(p.b[0])+(alea(k,7)-.5)*S*14,sy(p.b[1])+(alea(k,8)-.5)*S*16,S*.3,'#d9b27c')});
+  for(const t of trous){rond(sx(t.u),sy(t.y),t.r*S*1.35,'#c4621a');rond(sx(t.u),sy(t.y),t.r*S,'#05070a')}}
+ taille();obs.observe(cv);const T=setInterval(tic,100);
+ dit(masse.pose&&masse.serre?'Pars du point vert.':'Glisse la pince de masse sur la pièce, puis touche-la pour la serrer.');dessin()}
 window.simu=simu;
 })();
