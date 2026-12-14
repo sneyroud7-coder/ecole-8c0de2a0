@@ -20,10 +20,34 @@ new MutationObserver(()=>{const t=document.getElementById('rp-tabs');if(!t||docu
 (()=>{const URL_S='https://script.google.com/macros/s/AKfycbyvE3CjyngqNrMF-1g8c-ayHWJ7tHIFXqViT8qhHcvfmFrL1Lkq1H5BMLIOmdrCXZUnNg/exec';
 const lire=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 function voir(){const C=window.RECOMP;let cle='allemand';if(C){const D=lire('recomp-v1-'+C.app);cle=C.app+'|'+(D&&D.a)}
- const b=(lire('suivi-bloques')||[]).includes(cle);let v=document.getElementById('bloque');
+ const B=lire('suivi-bloques')||[],m=lire('suivi-membre');const b=B.includes(cle)||!!(C&&m&&B.includes('m|'+m.id));let v=document.getElementById('bloque');
  if(b&&!v){v=document.createElement('div');v.id='bloque';v.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#1c2233;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font:20px/1.5 system-ui,sans-serif';
   v.innerHTML='<div><b>Accès en pause.</b><br>Vois avec un adulte.</div>';document.body.append(v)}else if(!b&&v)v.remove()}
 async function maj(){try{const j=await(await fetch(URL_S,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:'{"action":"bloques"}'})).json();if(j.ok)localStorage.setItem('suivi-bloques',JSON.stringify(j.bloques))}catch(e){}voir()}
 maj();setInterval(maj,120000);setInterval(voir,3000);
 addEventListener('visibilitychange',()=>{if(!document.hidden)maj()});
+})();
+/* comptes de la famille : sur un appareil active par un adulte, chacun choisit son prenom et son mot de passe */
+(()=>{const URL_S='https://script.google.com/macros/s/AKfycbyvE3CjyngqNrMF-1g8c-ayHWJ7tHIFXqViT8qhHcvfmFrL1Lkq1H5BMLIOmdrCXZUnNg/exec';
+const lire=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},ecrire=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const C=window.RECOMP,L=lire('suivi-membres')||[];if(!C||!L.length)return;
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* le profil de l'appli devient celui de la personne connectee */
+function profil(m){const k='recomp-v1-'+C.app,D=lire(k)||{p:[],a:null,obj:C.minutes||15};if(D.a===m.id)return false;
+ if(!D.p.some(p=>p.id===m.id))D.p.push({id:m.id,n:m.nom,c:'#2f6fd6',banque:0,jour:new Date().toLocaleDateString('sv-SE'),trav:0,seance:0,fini:0,best:{}});
+ D.a=m.id;ecrire(k,D);location.reload();return true}
+const boite=()=>{let v=document.getElementById('qui');if(!v){v=document.createElement('div');v.id='qui';v.style.cssText='position:fixed;inset:0;z-index:2147483646;background:#f4f6fb;color:#1c2233;overflow:auto;padding:24px;text-align:center;font:18px/1.5 system-ui,sans-serif';document.body.append(v)}return v};
+const B='font:inherit;display:block;width:100%;max-width:320px;margin:10px auto;padding:14px;border-radius:12px;border:1px solid #c5cbda;';
+function choisir(){const v=boite();v.innerHTML='<h2>Qui es-tu ?</h2>'+L.map(m=>`<button style="${B}background:#fff" data-i="${m.id}">${esc(m.nom)}</button>`).join('');
+ v.querySelectorAll('button').forEach(b=>b.onclick=()=>mdp(L.find(m=>m.id===b.dataset.i)))}
+function mdp(m){const v=boite();v.innerHTML=`<form><h2>${esc(m.nom)}</h2><input type="password" placeholder="Mot de passe" autocomplete="current-password" required style="${B}"><button style="${B}background:#2f6fd6;color:#fff">Entrer</button><p role="alert"></p><p><small>Mot de passe oublié ? Demande à un adulte.</small></p><button type="button" style="${B}background:none">Retour</button></form>`;
+ const f=v.querySelector('form'),al=f.querySelector('[role=alert]');f.querySelector('input').focus();f.querySelector('[type=button]').onclick=choisir;
+ f.onsubmit=async ev=>{ev.preventDefault();al.textContent='…';try{const j=await(await fetch(URL_S,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'connexion',id:m.id,mdp:f.querySelector('input').value})})).json();
+  if(!j.ok){al.textContent=j.raison==='attendre'?'Trop d\'essais. Attends 15 minutes.':'Ce n\'est pas le bon mot de passe.';return}
+  ecrire('suivi-membre',{id:m.id,nom:j.nom});if(!profil(m))v.remove()}catch(e){al.textContent='Pas de connexion.'}}}
+const moi=L.find(m=>m.id===(lire('suivi-membre')||{}).id);
+if(!moi)return choisir();
+if(profil(moi))return;
+const c=document.createElement('button');c.textContent=moi.nom+' · changer';c.style.cssText='position:fixed;top:6px;right:6px;z-index:9000;font:13px system-ui,sans-serif;padding:8px 10px;border-radius:20px;border:1px solid #c5cbda;background:#fff;color:#1c2233';
+c.onclick=()=>{localStorage.removeItem('suivi-membre');c.remove();choisir()};document.body.append(c)
 })();
