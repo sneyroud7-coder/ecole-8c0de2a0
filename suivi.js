@@ -2,7 +2,7 @@
 (()=>{const URL_S='https://script.google.com/macros/s/AKfycbyvE3CjyngqNrMF-1g8c-ayHWJ7tHIFXqViT8qhHcvfmFrL1Lkq1H5BMLIOmdrCXZUnNg/exec';
 const lire=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 let vu='';
-function envoyer(){const C=window.RECOMP;if(!C)return;const D=lire('recomp-v1-'+C.app),B=lire('rparent-v1-'+C.app);if(!D||!B)return;
+function envoyer(){const C=window.RECOMP;if(!C||localStorage.getItem('suivi-essai'))return;const D=lire('recomp-v1-'+C.app),B=lire('rparent-v1-'+C.app);if(!D||!B)return;
  const types=(window.RPARENT||{}).types||{},lignes=[];
  for(const p of D.p){const r=B[p.id];if(!r||!r.h)continue;
   for(const d of Object.keys(r.h).sort().slice(-14)){const h=r.h[d];if(!h.sec&&!h.n)continue;
@@ -30,7 +30,10 @@ addEventListener('visibilitychange',()=>{if(!document.hidden)maj()});
 /* comptes de la famille : sur un appareil active par un adulte, chacun choisit son prenom et son mot de passe */
 (()=>{const URL_S='https://script.google.com/macros/s/AKfycbyvE3CjyngqNrMF-1g8c-ayHWJ7tHIFXqViT8qhHcvfmFrL1Lkq1H5BMLIOmdrCXZUnNg/exec';
 const lire=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},ecrire=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
-const C=window.RECOMP,TOUS=lire('suivi-membres')||[];if(!TOUS.length)return;
+const C=window.RECOMP,TOUS=lire('suivi-membres')||[];
+/* mode essai (active dans l'espace adultes) : pas de connexion demandee, rien n'est compte */
+if(localStorage.getItem('suivi-essai')){const t=()=>{const e=document.createElement('a');e.textContent='Mode essai · rien n\'est compté';e.href=(location.pathname.includes('/allemand-')?'../ecole-8c0de2a0/':C?'../':'')+'adultes/';e.style.cssText='position:fixed;top:6px;right:6px;z-index:9000;font:13px system-ui,sans-serif;padding:8px 10px;border-radius:20px;background:#ffe08a;color:#1c2233;text-decoration:none;border:1px solid #c9a227';document.body.append(e)};document.body?t():addEventListener('DOMContentLoaded',t);return}
+if(!TOUS.length)return;
 if(location.pathname.includes('/login/'))return;
 /* espace de chaque appli ; un parent voit tout */
 const ESP={ts:'7P',ecriture:'7P',logo:'7P','course-calculs':'5P',cantons:'5P',anglais:'5P','anglais-adultes':'parent',soudure:'soudure',allemand:'allemand'},
