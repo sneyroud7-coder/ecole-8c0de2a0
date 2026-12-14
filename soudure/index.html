@@ -63,6 +63,7 @@ select{background:var(--card);border:1px solid var(--line);border-radius:8px;pad
 .mut{color:var(--mut)}
 h2{font-size:30px;margin:6px 0 12px}
 h3{font-size:22px;margin:18px 0 8px}
+nav{flex-wrap:wrap}
 </style>
 <meta name="robots" content="noindex,nofollow"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#c2410c">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{}));</script>
@@ -77,11 +78,15 @@ h3{font-size:22px;margin:18px 0 8px}
 <button role="tab" data-v="th" aria-selected="false">Par thème</button>
 <button role="tab" data-v="ex" aria-selected="false">Examen blanc</button>
 <button role="tab" data-v="gest" aria-selected="false">Gestes et réglages</button>
+<button role="tab" data-v="sim" aria-selected="false">Simulateur</button>
+<button role="tab" data-v="zat" aria-selected="false">ZAT et détente</button>
 <button role="tab" data-v="src" aria-selected="false">Sources</button>
 </nav>
 </div></header>
 <main id="m"></main>
 <script src="gestes.js"></script>
+<script src="zat.js"></script>
+<script src="sim.js"></script>
 
 <script>
 /* Questions du QCM soudure : [id, theme, niveau 1-3, question, [bonne, fausse, fausse, fausse], explication, sources]
@@ -323,7 +328,15 @@ const QS=[
 ['pl17','plan',1,'Une cote « Ø 20 » sur un plan désigne :',['Un diamètre de 20 mm','Un rayon de 20 mm','Une épaisseur de 20 mm','Un angle de 20°'],'Ø = diamètre ; R = rayon.','S15'],
 ['pl18','plan',2,'Un garde-corps en France doit avoir une hauteur minimale d\'en général :',['1 m','50 cm','80 cm dans tous les cas','1,50 m'],'La règle de base (NF P01-012) est 1 m, avec des cas particuliers (allège épaisse) à vérifier sur le texte.','S16'],
 ['pl19','plan',3,'On soude 12 m de cordon d\'angle a5. Avec 196 g de métal par mètre, il faut déposer environ :',['2,4 kg de métal','24 kg','0,24 kg','12 kg'],'12 × 0,196 ≈ 2,35 kg (sans compter pertes et projections).','S15'],
-['pl20','plan',2,'Un angle de 30° de chaque côté d\'un chanfrein en V donne une ouverture totale de :',['60°','30°','90°','15°'],'Ouverture totale = somme des deux angles de chanfrein.','S15']
+['pl20','plan',2,'Un angle de 30° de chaque côté d\'un chanfrein en V donne une ouverture totale de :',['60°','30°','90°','15°'],'Ouverture totale = somme des deux angles de chanfrein.','S15'],
+/* ---- ZAT et detente ---- */
+['z1','metal',1,'La ZAT (zone affectée thermiquement) est :',['La zone qui n\'a pas fondu mais dont la chaleur a changé les propriétés','Le métal apporté par la baguette ou le fil','La zone couverte par le gaz','La croûte de laitier'],'La ZAT borde la zone de liaison : elle n\'a pas fondu, mais sa structure a changé.','S17'],
+['z2','metal',2,'Qu\'est-ce qui élargit la ZAT ?',['Une énergie de soudage élevée (beaucoup d\'ampères et de tension, avance lente)','Une avance plus rapide','Une intensité plus faible','Une pièce plus massive'],'Plus l\'énergie par millimètre est forte, plus le refroidissement est lent et la ZAT large.','S17'],
+['z3','metal',2,'Sur l\'aluminium, la ZAT est en général :',['Plus molle et moins résistante que le métal de base','Beaucoup plus dure que le métal de base','Identique au métal de base','Plus résistante à la traction'],'Sur l\'aluminium, la chaleur adoucit la zone voisine du cordon.','S17'],
+['z4','metal',3,'Pourquoi les fissures à froid apparaissent-elles souvent dans la ZAT d\'un acier ?',['De l\'hydrogène s\'y accumule alors qu\'elle est dure et sous contrainte','Le gaz de protection la refroidit','Elle ne contient pas de carbone','Le métal y est resté liquide'],'Hydrogène, structure dure et contraintes réunis : d\'où le préchauffage et le post-chauffage.','S17'],
+['z5','metal',2,'À quoi sert la détente après soudage ?',['Relâcher les contraintes résiduelles','Enlever le laitier','Augmenter la pénétration','Protéger le bain de l\'air'],'La détente réduit les contraintes laissées par le retrait, donc les déformations et le risque de fissure.','S18'],
+['z6','metal',3,'Pour un acier au carbone-manganèse, la détente se fait typiquement vers :',['550 à 620 °C, avec montée et refroidissement contrôlés','100 à 150 °C','900 à 1000 °C','1300 °C'],'Valeur indicative ; règle très générale de 1 h pour 25 mm. Le mode opératoire décide.','S18'],
+['z7','metal',2,'Quelle différence entre préchauffage et détente ?',['Le préchauffage se fait avant de souder, la détente après, à plus haute température','Ce sont deux noms du même traitement','La détente se fait avant de souder','Le préchauffage se fait à plus haute température que la détente'],'Préchauffage : ralentir le refroidissement. Détente : relâcher les contraintes.','S18'],
 ];
 
 const THEMES={procedes:'Procédés (ISO 4063)',positions:'Positions (ISO 6947)',qualif:'Qualification (ISO 9606-1)',symboles:'Symboles (ISO 2553)',prepa:'Préparation des bords',gaz:'Gaz de protection',conso:'Électrodes, fils, tungstènes',reglages:'Réglages',metal:'Métallurgie',defauts:'Défauts',controles:'Contrôles',securite:'Sécurité',plan:'Plan et calculs'};
@@ -351,6 +364,8 @@ S14:['Contrôles non destructifs : principes généraux (ressuage, magnétoscopi
 S15:['Calculs : géométrie et masses volumiques usuelles (acier 7,85 ; aluminium 2,7 kg/dm³)',''],
 S16:['NF P01-012 – hauteur des garde-corps (règle de base 1 m, cas particuliers dans la norme) – à relire','']
 };
+SOURCES.S17=['TWI – la zone affectée thermiquement','https://www.twi-global.com/technical-knowledge/faqs/what-is-the-heat-affected-zone'];
+SOURCES.S18=['TWI – traitements thermiques des joints soudés (détente)','https://www.twi-global.com/technical-knowledge/job-knowledge/heat-treatment-of-welded-joints-part-2-115'];
 const NON_INCLUS=['Les plages chiffrées de validité de l\'ISO 9606-1 (épaisseurs, diamètres qualifiés) : non vérifiées sur le texte de la norme.','La composition exacte du gaz M21 et des autres sous-groupes M1 à M3 : non vérifiée.','Les couleurs exactes des ogives gaz par gaz (oxygène, acétylène, azote, CO2, hélium) : non vérifiées.','Le champ « position / courant » des électrodes ISO 2560 (ex. le « 32 » de E 42 3 B 32 H5) : non vérifié.','Les températures de préchauffage chiffrées par nuance d\'acier : dépendent de l\'EN 1011-2 et du mode opératoire.','Les valeurs limites d\'exposition (VLEP) chiffrées des fumées : à lire directement sur le site de l\'INRS.'];
 const NIVEAUX_ET=['1 : bases du métier','2 : atelier et réglages','3 : qualification et normes'];
 
@@ -375,7 +390,7 @@ function maitrise(p,ids){const n=ids.filter(id=>p.q[id]&&p.q[id].b>=3).length;re
 const m=document.getElementById('m');let vue='acc';
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{vue=b.dataset.v;document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));rendre()});
 
-function rendre(){if(vue==='acc')accueil();else if(vue==='th')parTheme();else if(vue==='ex')examenAccueil();else if(vue==='gest'&&window.gestes)window.gestes(m);else sources();window.scrollTo(0,0)}
+function rendre(){if(vue==='acc')accueil();else if(vue==='th')parTheme();else if(vue==='ex')examenAccueil();else if(vue==='gest'&&window.gestes)window.gestes(m);else if(vue==='sim'&&window.simu)window.simu(m);else if(vue==='zat'&&window.zat)window.zat(m);else sources();window.scrollTo(0,0)}
 
 function accueil(){const p=P(),d=dues(p),nv=nouvelles(p),vus=Object.keys(p.q).length,mt=QS.filter(q=>p.q[q[0]]&&p.q[q[0]].b>=3).length;
  m.innerHTML=`<h2>Séance du jour</h2>

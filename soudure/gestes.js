@@ -107,6 +107,7 @@ function courbe(){const t=(x,y,m,a)=>`<text x="${x}" y="${y}" font-size="11" fil
  return `<svg viewBox="0 0 340 170" role="img" aria-label="Courbe du courant en TIG" style="width:100%;height:auto"><path d="M20 140H325M20 140V20" stroke="currentColor" fill="none"/>
  <rect x="22" y="128" width="296" height="10" fill="#5aa9e6" opacity=".5"/><path d="M62 140L62 120L110 45${[0,1,2,3,4].map(k=>`H${122+k*24}V75H${134+k*24}V45`).join('')}H235L285 120V140" stroke="#f08c2e" stroke-width="3" fill="none"/>
  ${t(8,16,'A','start')}${t(42,115,'Pré-gaz')}${t(72,80,'Montée','middle')}${t(172,36,'Intensité de soudage')}${t(172,92,'courant froid (pulsé)')}${t(276,70,'Évanouissement')}${t(303,115,'Post-gaz')}${t(170,157,'Temps  —  en bleu : le gaz coule')}</svg>`}
+window.GESTES={bout,angle};
 window.gestes=function(m){
  const b=(attr,k,n,on)=>`<button class="btn${on?' acc':' sec'}" data-${attr}="${k}" aria-pressed="${on}">${n}</button>`;
  const procs=()=>`<div class="row">${Object.entries(P).map(([k,c])=>b('p',k,c.nom,k===proc)).join('')}</div>`;
