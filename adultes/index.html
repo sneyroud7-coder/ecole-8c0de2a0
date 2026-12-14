@@ -3,7 +3,7 @@
 .c{background:#fff;border-radius:14px;padding:14px;margin:10px 0;box-shadow:0 1px 3px rgba(0,0,0,.08)}label{display:block;margin:8px 0 4px}
 input{width:100%;box-sizing:border-box;font:inherit;padding:12px;border:1px solid #c5cbda;border-radius:10px}
 button{font:inherit;padding:12px 18px;border:0;border-radius:10px;background:#2f6fd6;color:#fff;margin-top:12px}button.l{background:none;color:#2f6fd6;padding:12px 0;text-decoration:underline}
-small{color:#5a6278}h2{font-size:18px;margin:0 0 6px}#m{color:#b3261e}</style></head><body><main>
+small{color:#5a6278}h2{font-size:20px;margin:0 0 6px}h3{font-size:16px;margin:14px 0 4px}svg{display:block}p{margin:8px 0 2px}#m{color:#b3261e}</style></head><body><main>
 <p><a href="../">← Accueil</a></p><h1>Espace adultes</h1><p id="m" role="alert"></p><div id="e"></div></main><script>
 const URL_S='https://script.google.com/macros/s/AKfycbyvE3CjyngqNrMF-1g8c-ayHWJ7tHIFXqViT8qhHcvfmFrL1Lkq1H5BMLIOmdrCXZUnNg/exec';
 const NOMS={ts:'TS maths',ecriture:'Écriture','course-calculs':'Calculs',cantons:'Cantons',anglais:'Anglais 5P','anglais-adultes':'Anglais adultes',soudure:'Soudure',allemand:'Allemand'};
@@ -23,10 +23,21 @@ function nouveau(){E.innerHTML=`<form class="c"><p>Regardez vos mails (valable 1
 function majLocal(n){try{const k='allde1:doc:config/profil',p=JSON.parse(localStorage.getItem(k));if(p&&p.codeParent){p.codeParent=n;localStorage.setItem(k,JSON.stringify(p))}
  for(const q of ['allde1:codeServeur','allde1:codeParentDistant'])if(localStorage.getItem(q))localStorage.setItem(q,JSON.stringify(n))}catch(e){}}
 async function ouvrir(code){const j=await api({action:'tous',code});if(!j.ok){msg(j.raison==='code'?'Ce n\'est pas le bon code.':'Le suivi n\'est pas encore activé dans Google.');return}tableau(j.lignes)}
-function tableau(L){const jour=n=>new Date(Date.now()-n*864e5).toLocaleDateString('sv-SE'),dep=jour(6),g={};
- for(const l of L)(g[l.cle]||(g[l.cle]={app:l.app,pseudo:l.pseudo,l:[]})).l.push(l);
- E.innerHTML=Object.values(g).sort((a,b)=>a.app.localeCompare(b.app)).map(x=>{const s=x.l.filter(l=>l.date>=dep),t=k=>s.reduce((a,l)=>a+(+l[k]||0),0),dern=x.l.map(l=>l.date).sort().pop(),
-  err={};s.forEach(l=>{if(l.erreur)err[l.erreur]=(err[l.erreur]||0)+1});const top=Object.keys(err).sort((a,b)=>err[b]-err[a])[0];
-  return `<div class="c"><h2>${esc(NOMS[x.app]||x.app)}${x.app==='allemand'?'':' · '+esc(x.pseudo)}</h2>7 jours : <b>${t('minutes')} min</b>, ${s.filter(l=>+l.minutes||+l.n).length} jours, ${t('n')?Math.round(t('ok')/t('n')*100)+' % de réussite':'pas de réponses'}<br><small>Dernière séance : ${esc(dern.split('-').reverse().join('.'))}${top?' · Erreur fréquente : '+esc(top):''}</small></div>`}).join('')||'<div class="c">Rien reçu pour l\'instant.</div>'}
+const jour=n=>new Date(Date.now()-n*864e5).toLocaleDateString('sv-SE');
+/* 14 jours : barres = minutes par jour, ligne = % de reussite (jours avec reponses) */
+function courbes(l){const J=[...Array(14)].map((_,i)=>{const d=jour(13-i),s=l.filter(x=>x.date===d),t=k=>s.reduce((a,x)=>a+(+x[k]||0),0);return{d,m:t('minutes'),ok:t('ok'),n:t('n')}});
+ const max=Math.max(15,...J.map(j=>j.m)),x=i=>i*20+10,dj=i=>J[i].d.slice(8)+'.'+J[i].d.slice(5,7);
+ const svg=(titre,dedans)=>`<p><small>${titre}</small></p><svg viewBox="0 0 280 74" width="100%" role="img" aria-label="${titre}">${dedans}<line x1="0" y1="60" x2="280" y2="60" stroke="#c5cbda"/><text x="0" y="72" font-size="9" fill="#5a6278">${dj(0)}</text><text x="280" y="72" font-size="9" fill="#5a6278" text-anchor="end">${dj(13)}</text></svg>`;
+ const bar=J.map((j,i)=>j.m?`<rect x="${x(i)-7}" y="${60-j.m/max*48}" width="14" height="${j.m/max*48}" rx="2" fill="#2f6fd6"/><text x="${x(i)}" y="${57-j.m/max*48}" font-size="9" text-anchor="middle">${j.m}</text>`:'').join('');
+ const P=J.map((j,i)=>j.n?[x(i),Math.round(j.ok/j.n*100)]:null).filter(Boolean);
+ const lig=`<polyline fill="none" stroke="#1f9a6a" stroke-width="2" points="${P.map(q=>q[0]+','+(60-q[1]*.48)).join(' ')}"/>`+P.map(q=>`<circle cx="${q[0]}" cy="${60-q[1]*.48}" r="3" fill="#1f9a6a"/><text x="${q[0]}" y="${55-q[1]*.48}" font-size="9" text-anchor="middle">${q[1]}</text>`).join('');
+ return svg('Minutes par jour',bar)+svg('Réussite en %',lig)}
+function tableau(L){const dep=jour(6),g={};
+ for(const l of L){const k=l.app==='allemand'?'allemand':l.pseudo.trim().toLowerCase();const p=g[k]||(g[k]={nom:l.app==='allemand'?'Allemand':l.pseudo,l:[]});p.l.push(l)}
+ E.innerHTML=Object.values(g).sort((a,b)=>a.nom.localeCompare(b.nom)).map(p=>{const apps=[...new Set(p.l.map(l=>l.app))];
+  const bloc=a=>{const x=p.l.filter(l=>l.app===a),s=x.filter(l=>l.date>=dep),t=k=>s.reduce((v,l)=>v+(+l[k]||0),0),dern=x.map(l=>l.date).sort().pop(),err={};
+   s.forEach(l=>{if(l.erreur)err[l.erreur]=(err[l.erreur]||0)+1});const top=Object.keys(err).sort((u,v)=>err[v]-err[u])[0];
+   return `<h3>${esc(NOMS[a]||a)}</h3>7 jours : <b>${t('minutes')} min</b>, ${s.filter(l=>+l.minutes||+l.n).length} jours, ${t('n')?Math.round(t('ok')/t('n')*100)+' % de réussite':'pas de réponses'}<br><small>Dernière séance : ${esc(dern.split('-').reverse().join('.'))}${top?' · Erreur fréquente : '+esc(top):''}</small>${courbes(x)}`};
+  return `<div class="c"><h2>${esc(p.nom)}</h2>${apps.map(bloc).join('')}</div>`}).join('')||'<div class="c">Rien reçu pour l\'instant. Ouvrez un jeu sur l\'appareil de chaque personne.</div>'}
 if(location.hash==='#oubli')oubli();else login();
 </script></body></html>
