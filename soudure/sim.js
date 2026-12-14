@@ -3,10 +3,12 @@
 (()=>{
 const PR={mag:['MAG (135)',15],mig:['MIG alu (131)',12],tiga:['TIG avec apport',15],tig:['TIG sans apport',15],alu:['TIG alu (AC)',15],arc:['Arc (111)',20]};
 const VIT={mag:[4,8],mig:[5,10],tiga:[1.5,3.5],tig:[2,4],alu:[2,4],arc:[2,4.5]}; /* mm/s */
-const EP=[1,1.5,2,3,4,5,6,8];
+const EP=[1,1.5,2,3,4,5,6,8,10,12];
 const vg=t=>String(t).replace('.',',');
 const tig=p=>p==='tig'||p==='tiga'||p==='alu';
 let proc='mag',joint='bout',ep=3,V={},aide=false,L=100,main=localStorage.getItem('soudure-main')==='d'?'d':'g',guide=localStorage.getItem('soudure-guide')||'non',masse={pose:false,u:0,y:0,serre:false};
+let piece='tole',posit='PA',mat='acier',envers=false,prep='droit',gap=1.5,talon=1.5,teinte=9,sensi=3,retard=.5;
+const POS={PA:'PA (1G) tube tourné',PC:'PC (2G) cordon horizontal',PH:'PH (5G) montante',PJ:'PJ (5G) descendante','H-L045':'H-L045 (6G) incliné'};
 const apport=p=>p==='tiga'||p==='alu';
 const coefFil=a=>a<=80?.0889:a<=145?.0508:a<=180?.0406:.0254;
 function ideal(){const t=ep,a=Math.min(Math.round(t*4)*10,250);
@@ -50,6 +52,13 @@ D.masse=['Arc instable : masse mal mise','Pince de masse mal serrée ou posée l
 D.courant=['Mauvais courant (AC / DC)','En TIG : alu en courant alternatif (AC), acier et inox en continu (DC).','Changer le sélecteur AC / DC sur le poste.','poro','racine',40];
 D.pregaz=['Piqûre au départ','Pas de pré-gaz : le début du cordon n\'est pas protégé.','Mettre un court pré-gaz.','poro','poro',6];
 D.rythme=['Apport irrégulier','Les touches de baguette ne sont pas espacées régulièrement.','Prendre un rythme : avancer, toucher, avancer, toucher.','froid','ineg',12];
+D.coup=['Coup d\'arc : masque trop clair','Teinte trop claire ou sensibilité trop basse : les yeux sont brûlés par les UV.','Monter la teinte (et la sensibilité) avant de souder. En cas de douleur, consulter.','bon','bon',30];
+D.prepa_pene=['Manque de pénétration : pas de chanfrein','Tôle épaisse soudée bords droits : la racine ne fond pas.','Chanfreiner en V (ou X) avec un écartement et un talon.','pene','racine',40];
+D.prepa_perc=['Percement à la racine','Écartement trop grand ou talon trop fin.','Écartement 2 à 3 mm, talon 1 à 2 mm.','chaud','cani',30];
+D.prepa_colle=['Manque de fusion à la racine','Écartement trop petit ou talon trop haut.','Ouvrir l\'écartement, réduire le talon.','colle','racine',35];
+D.gravite=['Bain qui s\'affaisse (position)','Trop d\'énergie au plafond ou en corniche : le métal tombe.','Baisser l\'intensité, arc court, avancer un peu plus vite.','chaud','cani',25];
+D.descente=['Collage en descendante','Trop lent en descendant : le bain passe devant l\'arc.','Avancer plus vite en descendante.','colle','racine',25];
+D.envers=['Racine brûlée : pas de gaz envers','Inox soudé sans argon à l\'intérieur du tube.','Remplir le tube d\'argon avant la racine.','poro','racine',35];
 /* état d'un point du cordon selon réglages et geste */
 function evalue(v){const I=ideal(),def=[];let r;
  if(proc==='mag')r=V.vf/I.vf;else if(proc==='mig')r=(50+V.pui)/100;else r=V.a/I.a;
@@ -85,21 +94,29 @@ function css(){if(document.getElementById('sim-css'))return;const s=document.cre
 #atelier canvas{flex:1 1 0;min-height:0;width:100%;display:block;touch-action:none}
 #atelier #bag{width:min(44vw,260px);height:104px;border:3px dashed #f4e3b0;touch-action:none}
 #atelier label{font-size:.85rem;flex:1;min-width:130px}#atelier input[type=range]{width:100%;height:30px}`;document.head.appendChild(s)}
+const amperes=()=>{const I=ideal();return proc==='mig'?Math.min(250,ep*40):(V.a||I.a||100)};
+const teinteIdeale=()=>{const a=amperes();return a<50?10:a<150?11:12};
+const passes=()=>joint==='bout'&&prep!=='droit'?(ep<=4?1:ep<=8?2:3):1;
 function simu(m){css();
  const b=(a,k,n,on)=>`<button class="btn${on?' acc':' sec'}" data-${a}="${k}" aria-pressed="${on}">${n}</button>`;
  const cle=proc+'|'+ep;if(V.cle!==cle){V={cle,courant:'DC'};[...curseurs(),...GESTE].forEach(c=>V[c[0]]=c[5])}
  const I=ideal(),rep=[];
  if(I.vf)rep.push('fil environ '+vg(I.vf)+' m/min ('+I.a+' A), tension du tableau');else if(I.pui)rep.push('puissance et tension du tableau du poste');else rep.push('environ '+I.a+' A');
  if(I.gaz!=null)rep.push('gaz environ '+I.gaz+' L/min');if(tig(proc))rep.push((proc==='alu'?'courant AC':'courant DC')+', pré-gaz 0,5 s, post-gaz environ '+I.pg+' s, descente quelques secondes');if(proc==='alu')rep.push('balance 75 %, fréquence 100 à 180 Hz');
+ rep.push('teinte de visière DIN '+teinteIdeale());if(joint==='bout')rep.push(ep<=4?'bords droits, écartement environ '+vg(Math.min(2,ep/2))+' mm':ep<10?'V, écartement 2 à 3 mm, talon 1 à 2 mm':'X ou U, écartement 2 à 3 mm, talon 1 à 2 mm');
  rep.push('torche inclinée d\'environ '+PR[proc][1]+'°, arc « bon »','avance '+vg(VIT[proc][0])+' à '+vg(VIT[proc][1])+' mm/s (repère du jeu)');
  const molette=c=>`<div class="bouton"><small>${c[1]}</small><div class="lcd" id="o-${c[0]}"></div><svg viewBox="-36 -36 72 72" data-m="${c[0]}" role="slider" aria-label="${c[1]}" tabindex="0"><circle r="31" fill="#15181d" stroke="#777f8b" stroke-width="3"/><circle r="22" fill="#3b424c"/><path id="r-${c[0]}" d="M0 -8V-29" stroke="#f08c2e" stroke-width="5" stroke-linecap="round"/></svg><div class="pm"><button type="button" data-k="${c[0]}" data-s="-1" aria-label="moins">−</button><button type="button" data-k="${c[0]}" data-s="1" aria-label="plus">+</button></div></div>`;
  m.innerHTML=`<h2>Simulateur</h2><p class="mut">Choisis, règle le poste, puis soude en plein écran : pose la pince de masse, serre-la, et conduis la torche au doigt. C'est un jeu : sur le vrai poste, on fait toujours un essai sur une chute.</p>
  <div class="row">${Object.entries(PR).map(([k,p])=>b('p',k,p[0],k===proc)).join('')}</div>
  <div class="row">${b('j','bout','Bout à bout',joint==='bout')}${b('j','angle','Angle',joint==='angle')}<label for="sep"><b>Épaisseur</b></label><select id="sep">${EP.map(e=>`<option value="${e}"${e===ep?' selected':''}>${vg(e)} mm</option>`).join('')}</select></div>
+ <div class="row">${b('t','tole','Tôle',piece==='tole')}${b('t','tube','Tube (mode tuyauteur)',piece==='tube')}</div>
+ ${piece==='tube'?`<div class="row"><label for="pos"><b>Position</b></label><select id="pos">${Object.entries(POS).map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select><label for="mat"><b>Métal</b></label><select id="mat"><option value="acier">Acier</option><option value="inox">Inox</option></select><label><input type="checkbox" id="env"${envers?' checked':''} style="width:22px;height:22px;vertical-align:middle"> Gaz envers (argon dans le tube)</label></div>`:''}
+ ${joint==='bout'?`<div class="row"><label for="prep"><b>Préparation</b></label><select id="prep"><option value="droit">Bords droits</option><option value="V">Chanfrein en V</option><option value="X">Chanfrein en X</option><option value="U">Chanfrein en U</option><option value="demi">Demi-V</option></select><label for="gap">Écartement</label><select id="gap">${[0,1,1.5,2,2.5,3,4,5].map(x=>`<option value="${x}">${vg(x)} mm</option>`).join('')}</select>${prep!=='droit'?`<label for="tal">Talon</label><select id="tal">${[0,1,1.5,2,3,4].map(x=>`<option value="${x}">${vg(x)} mm</option>`).join('')}</select>`:''}</div>`:''}
  <div class="row">${b('h','g','Gaucher',main==='g')}${b('h','d','Droitier',main==='d')}<span class="mut">torche main ${main==='g'?'gauche':'droite'}${apport(proc)?', baguette main '+(main==='g'?'droite':'gauche'):''}</span></div>
  <div class="row"><label><input type="checkbox" id="gon"${guide!=='non'?' checked':''} style="width:22px;height:22px;vertical-align:middle"> <b>Tracé des gestes</b></label>${guide!=='non'?`<select id="gst" aria-label="Geste"><option value="droit">Avance droite</option><option value="zig">Zigzag</option><option value="cro">Croissant</option></select>`:''}</div>
  <div class="poste"><h3>POSTE ${PR[proc][0]}</h3><div class="boutons">${curseurs().map(molette).join('')}${tig(proc)?`<div class="bouton"><small>Courant</small><div class="lcd">${V.courant}</div>${['DC','AC'].map(x=>`<button type="button" data-ac="${x}" class="btn${V.courant===x?' acc':' sec'}">${x}</button>`).join(' ')}</div>`:''}</div>
  <div class="prises"><span><i style="border-color:#f08c2e"></i>Torche : branchée</span><span><i style="border-color:${masse.pose?'#59f08a':'#888'}"></i>Masse : ${masse.pose?(masse.serre?'pince serrée':'pince posée, pas serrée'):'pince à poser sur la pièce'}</span></div></div>
+ <div class="poste"><h3>VISIÈRE UV</h3><div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center"><label>Teinte DIN <select id="tei">${[9,10,11,12,13].map(x=>`<option value="${x}">${x}</option>`).join('')}</select></label><label style="flex:1;min-width:150px">Sensibilité : ${sensi}<input type="range" id="sen" min="1" max="5" step="1" value="${sensi}" style="width:100%"></label><label style="flex:1;min-width:150px">Retard : ${vg(retard)} s<input type="range" id="ret" min="0.1" max="1" step="0.1" value="${retard}" style="width:100%"></label></div></div>
  <div class="row"><button class="btn sec" id="aide">${aide?'Cacher':'Voir'} les valeurs indicatives</button></div>${aide?`<div class="exp">${rep.join(' · ')}</div>`:''}
  <div class="row"><button class="btn acc" id="go" style="min-height:56px;font-size:1.1rem">Souder (plein écran)</button></div><div id="bilan" role="status"></div>`;
  m.querySelectorAll('[data-p]').forEach(x=>x.onclick=()=>{proc=x.dataset.p;simu(m)});
@@ -110,6 +127,10 @@ function simu(m){css();
  const gon=m.querySelector('#gon'),gst=m.querySelector('#gst');const mg=v=>{guide=v;localStorage.setItem('soudure-guide',v);simu(m)};
  gon.onchange=()=>mg(gon.checked?'droit':'non');if(gst){gst.value=guide;gst.onchange=()=>mg(gst.value)}
  m.querySelector('#aide').onclick=()=>{aide=!aide;simu(m)};
+ m.querySelectorAll('[data-t]').forEach(x=>{if(x.tagName==='BUTTON'&&x.closest('.row'))x.onclick=()=>{piece=x.dataset.t;simu(m)}});
+ const lier=(id,v,set)=>{const e=m.querySelector('#'+id);if(!e)return;e.value=v;e.onchange=()=>{set(e.value);simu(m)}};
+ lier('pos',posit,v=>posit=v);lier('mat',mat,v=>mat=v);lier('prep',prep,v=>prep=v);lier('gap',gap,v=>gap=+v);lier('tal',talon,v=>talon=+v);lier('tei',teinte,v=>teinte=+v);lier('sen',sensi,v=>sensi=+v);lier('ret',retard,v=>retard=+v);
+ const env=m.querySelector('#env');if(env)env.onchange=()=>envers=env.checked;
  const montrer=()=>curseurs().forEach(c=>{m.querySelector('#o-'+c[0]).textContent=vg((c[0]==='u'&&V.u>0?'+':'')+V[c[0]])+' '+c[6];m.querySelector('#r-'+c[0]).setAttribute('transform','rotate('+(-135+270*(V[c[0]]-c[2])/(c[3]-c[2]))+')')});
  const regler=(k,n)=>{const c=curseurs().find(c=>c[0]===k);V[k]=Math.round(Math.max(c[2],Math.min(c[3],V[k]+n*c[4]))*10)/10;montrer()};
  m.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>regler(x.dataset.k,+x.dataset.s));
@@ -123,13 +144,17 @@ function atelier(m){const L=100,dir=((main==='d')!==(proc==='arc'))?-1:1;
  const A=document.createElement('div');A.id='atelier';
  const sl=c=>`<label><b>${c[1]}</b> : <output id="g-${c[0]}"></output><input type="range" data-c="${c[0]}" min="${c[2]}" max="${c[3]}" step="${c[4]}" value="${V[c[0]]}"></label>`;
  const libre=main==='g'?'droite':'gauche';
- A.innerHTML=`<div class="haut"><span id="vit"></span><button type="button" id="raz">Refaire</button><button type="button" id="fin" style="background:#c2410c">Noter</button><button type="button" id="quit">Fermer</button></div><canvas aria-label="Pièce à souder"></canvas>
+ A.innerHTML=`<div class="haut"><span id="vit"></span><button type="button" id="mq">Baisser le masque</button><button type="button" id="ps" hidden>Passe suivante</button><button type="button" id="raz">Refaire</button><button type="button" id="fin" style="background:#c2410c">Noter</button><button type="button" id="quit">Fermer</button></div><canvas aria-label="Pièce à souder"></canvas>
  <div class="bas">${GESTE.map(sl).join('')}</div>${apport(proc)?`<div class="bas" style="justify-content:${main==='g'?'flex-end':'flex-start'}"><button id="bag" type="button">BAGUETTE<br><small>main ${libre}</small></button></div>`:''}`;
  document.body.appendChild(A);
  const q=s=>A.querySelector(s),cv=q('canvas'),g=cv.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1),dit=t=>{q('#vit').textContent=t};
  const montrer=()=>GESTE.forEach(c=>{q('#g-'+c[0]).textContent=c[0]==='dist'?DIST[V.dist]:V[c[0]]+' '+c[6]});
  A.querySelectorAll('[data-c]').forEach(x=>x.oninput=()=>{V[x.dataset.c]=+x.value;montrer()});montrer();
- let W,H,S,gain,marge=44,cam=0,pts=[],trous=[],down=null,porte=null,uMax=0,res=0,touches=[],appuye=null,colleB=0,pollu=0,T0=0,hist=[],ancre=null,instab=false;
+ let W,H,S,gain,marge=44,cam=0,pts=[],trous=[],down=null,porte=null,uMax=0,res=0,touches=[],appuye=null,colleB=0,pollu=0,T0=0,hist=[],ancre=null,instab=false,masque=false,passe=0,finArc=0;
+ const reprises=[],NP=passes(),NOMS=NP===1?['passe unique']:NP===2?['racine','finition']:['racine','remplissage','finition'];
+ const montante=posit==='PH'||posit==='H-L045';
+ /* angle autour du tube : 0 = 12 h, 180 = 6 h */
+ const theta=u=>{if(piece!=='tube'||posit==='PA')return 0;if(posit==='PC')return 90;const k=Math.min(1,Math.max(0,u/L));return montante?180-180*k:180*k};
  const G=guide==='non'?null:chemin(L);
  const taille=()=>{W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;S=Math.max(6,Math.min(W,900)/60);gain=Math.max(1,L*S/(.8*W))};
  const sx=u=>dir>0?marge+u*S-cam:W-(marge+u*S-cam),sy=y=>H/2+y*S;
@@ -138,19 +163,19 @@ function atelier(m){const L=100,dir=((main==='d')!==(proc==='arc'))?-1:1;
  const ecartGuide=(u,y)=>{if(!G)return 0;let d=1e9;for(const [a,b] of G)if(Math.abs(a-u)<7)d=Math.min(d,Math.hypot(a-u,b-y));return d>1e8?0:d};
  const rapport=()=>{const I=ideal();return proc==='mag'?V.vf/I.vf:proc==='mig'?(50+V.pui)/100:V.a/I.a};
  const percage=()=>(.9+.55*ep)/Math.pow(Math.max(.4,rapport()),1.5); /* secondes sur place avant le trou */
- const larg=E=>S*Math.max(2,Math.min(10,4.5*Math.pow(E,.9)));
+ const larg=(E,n=passe)=>S*Math.max(2,Math.min(12,(NP>1?3.2+1.8*n:4.5)*Math.pow(E,.9)));
  const rond=(x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
  const trait=(a,b,w,c)=>{g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';g.beginPath();g.moveTo(sx(a[0]),sy(a[1]));g.lineTo(sx(b[0]),sy(b[1]));g.stroke()};
- function piece(){const h=H*.38/S,x=Math.min(sx(0),sx(L))-marge*.6,w=L*S+marge*1.2;
+ function plaque(){const h=H*.38/S,x=Math.min(sx(0),sx(L))-marge*.6,w=L*S+marge*1.2;
   g.fillStyle='#8d99a8';g.fillRect(x,sy(-h),w,2*h*S);
   if(joint==='angle'){g.fillStyle='#6f7b8a';g.fillRect(x,sy(-h),w,h*S);g.fillStyle='#55606e';g.fillRect(x,sy(-.6),w,1.2*S)}else{g.fillStyle='#3a4450';g.fillRect(x,sy(-.3),w,.6*S)}
   g.fillStyle='rgba(0,0,0,.25)';g.font='12px system-ui';for(let u=0;u<=L;u+=10){g.fillRect(sx(u),sy(h)-10,1,10);if(u%20===0)g.fillText(u+' mm',sx(u)-12,sy(h)-14)}}
- function dessin(){g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#1f2a36';g.fillRect(0,0,W,H);piece();
-  for(const p of pts)trait(p.a,p.b,larg(p.E)+S*Math.min(14,3+4*p.E),'rgba(120,70,160,.16)');
+ function dessin(){g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#1f2a36';g.fillRect(0,0,W,H);plaque();
+  for(const p of pts)trait(p.a,p.b,larg(p.E,p.passe)+S*Math.min(14,3+4*p.E),'rgba(120,70,160,.16)');
   for(const p of pts)if(p.chauffe>.3)rond(sx(p.b[0]),sy(p.b[1]),larg(p.E)/2+S*(2+6*p.chauffe),'rgba(120,70,160,.14)');
-  pts.forEach((p,k)=>{const w=larg(p.E),d=p.def;if(d.includes('cani'))trait(p.a,p.b,w+S*1.4,'#2b313a');
-   trait(p.a,p.b,w,d.includes('pene')?'#b98a5a':d.includes('chaud')||d.includes('perc')?'#c4621a':d.includes('oxyde')||d.includes('courant')?'#8a8378':'#e0a15a')});
-  let dist=0;pts.forEach((p,k)=>{const w=larg(p.E),d=p.def,x=sx(p.b[0]),y=sy(p.b[1]);dist+=Math.hypot(p.b[0]-p.a[0],p.b[1]-p.a[1]);
+  pts.forEach((p,k)=>{const w=larg(p.E,p.passe),d=p.def;if(d.includes('cani'))trait(p.a,p.b,w+S*1.4,'#2b313a');
+   trait(p.a,p.b,w,d.includes('pene')?'#b98a5a':d.includes('chaud')||d.includes('perc')?'#c4621a':d.includes('oxyde')||d.includes('courant')?'#8a8378':d.includes('envers')?'#7a5a44':p.passe%2?'#d28f4c':'#e0a15a')});
+  let dist=0;pts.forEach((p,k)=>{const w=larg(p.E,p.passe),d=p.def,x=sx(p.b[0]),y=sy(p.b[1]);dist+=Math.hypot(p.b[0]-p.a[0],p.b[1]-p.a[1]);
    if(dist>1){dist=0;g.strokeStyle='rgba(255,235,200,.55)';g.lineWidth=2;g.beginPath();const an=Math.atan2(sy(p.b[1])-sy(p.a[1]),sx(p.b[0])-sx(p.a[0]));g.arc(x,y,w*.42,an+2,an+4.3);g.stroke()}
    const dans=(i,j)=>[x+(alea(k,i)-.5)*w,y+(alea(k,j)-.5)*w];
    if(d.includes('poro')&&alea(k,2)<.45)rond(...dans(3,4),S*(.2+alea(k,5)*.4),'#10141a');
@@ -162,7 +187,7 @@ function atelier(m){const L=100,dir=((main==='d')!==(proc==='arc'))?-1:1;
    for(const p of pts)trait(p.a,p.b,3,ecartGuide(...p.b)>2?'#ff3b30':'#0bd17a');
    if(T0){const u=Math.min(L,(performance.now()-T0)/1000*(VIT[proc][0]+VIT[proc][1])/2);g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.arc(sx(u),sy(0),S*1.6,0,7);g.stroke()}}
   for(const t of trous){rond(sx(t.u),sy(t.y),t.r*S*1.35,'#c4621a');rond(sx(t.u),sy(t.y),t.r*S,'#05070a')}
-  if(!pts.length){rond(sx(0),sy(0),14,'#2fbf7f');g.fillStyle='#fff';g.font='15px system-ui';g.fillText('départ',sx(0)-22,sy(0)-22)}
+  if(!pts.some(p=>p.passe===passe)){rond(sx(0),sy(0),14,'#2fbf7f');g.fillStyle='#fff';g.font='15px system-ui';g.fillText('départ',sx(0)-22,sy(0)-22)}
   /* pince de masse */
   const px=masse.pose?sx(masse.u):40,py=masse.pose?sy(masse.y):36;
   g.strokeStyle='#111';g.lineWidth=7;g.beginPath();g.moveTo(px,py);g.quadraticCurveTo(px-30,py+60,dir>0?0:W,H);g.stroke();
@@ -170,12 +195,28 @@ function atelier(m){const L=100,dir=((main==='d')!==(proc==='arc'))?-1:1;
   g.fillStyle='#fff';g.font='13px system-ui';g.fillText(masse.pose?(masse.serre?'masse serrée':'toucher pour serrer'):'MASSE : glisser sur la pièce',Math.max(4,Math.min(W-170,px-26)),py+32);
   if(down){const x=down.x,y=down.y,c=down.chauffe,r=26+40*Math.min(1,c);const R=g.createRadialGradient(x,y,1,x,y,r);R.addColorStop(0,'#fff');R.addColorStop(.3,'#ffd27a');R.addColorStop(1,'rgba(255,150,40,0)');rond(x,y,r,R);
    if(c>.75){rond(x,y,S*2.2*c,'rgba(90,30,0,.75)')}
-   g.strokeStyle='#d7dde5';g.lineCap='round';g.lineWidth=14;g.beginPath();g.moveTo(x-dir*14,y+10);g.lineTo(x-dir*90,y+80);g.stroke();
-   if(apport(proc)&&(appuye!=null||performance.now()-(touches[touches.length-1]||-1e9)<220)){g.lineWidth=5;g.strokeStyle='#f4e3b0';g.beginPath();g.moveTo(x+dir*8,y+6);g.lineTo(x+dir*110,y+70);g.stroke()}}}
+   g.save();if(piece==='tube'){g.translate(x,y);g.rotate((theta(down.u)-90)*Math.PI/300*dir);g.translate(-x,-y)}
+   g.strokeStyle='#d7dde5';g.lineCap='round';g.lineWidth=14;g.beginPath();g.moveTo(x-dir*14,y+10);g.lineTo(x-dir*90,y+80);g.stroke();g.restore();
+   if(apport(proc)&&(appuye!=null||performance.now()-(touches[touches.length-1]||-1e9)<220)){g.lineWidth=5;g.strokeStyle='#f4e3b0';g.beginPath();g.moveTo(x+dir*8,y+6);g.lineTo(x+dir*110,y+70);g.stroke()}}
+  /* vu à travers la visière : sombre quand l'arc est allumé */
+  if(down&&masque){const d=teinte-teinteIdeale(),x=down.x,y=down.y;
+   if(d<-1||(amperes()<60&&sensi<3)){const R=g.createRadialGradient(x,y,10,x,y,Math.max(W,H)*.8);R.addColorStop(0,'rgba(255,255,255,1)');R.addColorStop(.35,'rgba(255,255,255,.85)');R.addColorStop(1,'rgba(255,255,255,.35)');g.fillStyle=R;g.fillRect(0,0,W,H);g.fillStyle='#b00';g.font='bold 18px system-ui';g.fillText('COUP D\'ARC !',16,30)}
+   else{const a=d>1?.93:.42+.08*d,R=g.createRadialGradient(x,y,d>1?12:60,x,y,d>1?60:220);R.addColorStop(0,'rgba(5,15,8,0)');R.addColorStop(1,'rgba(5,15,8,'+a+')');g.fillStyle=R;g.fillRect(0,0,W,H)}}
+  else if(finArc&&performance.now()-finArc<600&&retard<.3&&amperes()>=100){g.fillStyle='rgba(255,255,255,.6)';g.fillRect(0,0,W,H)}
+  /* vue en bout du tube : où l'on est */
+  if(piece==='tube'){const cx=W-52,cy=52,th=theta(down?down.u:uMax)*Math.PI/180;g.strokeStyle='#cfd6e0';g.lineWidth=7;g.beginPath();g.arc(cx,cy,30,0,7);g.stroke();rond(cx+30*Math.sin(th)*dir,cy-30*Math.cos(th),8,'#f08c2e');
+   g.fillStyle='#fff';g.font='12px system-ui';g.fillText('12 h',cx-12,cy-36);g.fillText(posit+(NP>1?' · '+NOMS[passe]:''),Math.min(cx-30,W-110),cy+52)}}
  function etat(u,y,v){const r=evalue(v);instab=!masse.serre||Math.abs(masse.y)>H*.38/S;
   if(instab){r.E*=.75+.5*Math.random();r.def.push('masse')}
   if(tig(proc)&&V.courant!==(proc==='alu'?'AC':'DC'))r.def.push('courant');
-  if(Math.abs(y)>4.5)r.def.push('ecart');return r}
+  if(Math.abs(y)>4.5)r.def.push('ecart');
+  if(joint==='bout'&&passe===0){if(prep==='droit'){if(ep>=5)r.def.push('prepa_pene');else if(gap>3)r.def.push('prepa_perc');else if(ep>2&&gap<.5)r.def.push('prepa_colle')}
+   else if(gap>3.5||talon<.5){r.E*=1.25;r.def.push('prepa_perc')}else if(gap<1||talon>2.5)r.def.push('prepa_colle')}
+  if(piece==='tube'){const th=theta(u),pl=posit==='PC'||posit==='H-L045'||th>130;
+   if(pl&&r.E>1.12)r.def.push('gravite');if(posit==='PJ'&&v<(VIT[proc][0]+VIT[proc][1])/2)r.def.push('descente');
+   if(mat==='inox'&&!envers&&passe===0)r.def.push('envers')}
+  if(teinte<teinteIdeale()-1||(amperes()<60&&sensi<3))r.def.push('coup');
+  return r}
  function bouge(x,y){const t=performance.now();
   const s=dir>0?x:W-x;if(s>down.haut){cam=Math.min(Math.max(0,L*S+2*marge-W),cam+(gain-1)*(s-down.haut));down.haut=s}
   down.x=x;down.y=y;const u=U(x),w=Y(y),d=Math.hypot(u-down.u,w-down.w);if(d<.4||t-down.t<30)return;
@@ -184,7 +225,7 @@ function atelier(m){const L=100,dir=((main==='d')!==(proc==='arc'))?-1:1;
   const r=etat(u,w,v);
   if(apport(proc)){res=Math.max(-2,res-Math.max(0,u-uMax)/6);if(res< -1)r.def.push('creux');else if(res>1.5)r.def.push('trop')}
   uMax=Math.max(uMax,u);
-  pts.push({a:[down.u,down.w],b:[u,w],E:r.E,v,def:r.def,chauffe:0});down.u=u;down.w=w;down.t=t;
+  pts.push({a:[down.u,down.w],b:[u,w],E:r.E,v,def:r.def,chauffe:0,passe});down.u=u;down.w=w;down.t=t;
   const [v1,v2]=VIT[proc];dit(instab?'Arc instable : regarde la masse.':'Avance : '+vg(v.toFixed(1))+' mm/s — '+(v<v1*.8?'trop lent':v>v2*1.2?'trop vite':'bien'))}
  /* la chaleur s'accumule tant que la torche reste dans 3 mm */
  function tic(){if(!A.isConnected)return clearInterval(T);
@@ -206,14 +247,18 @@ function atelier(m){const L=100,dir=((main==='d')!==(proc==='arc'))?-1:1;
   const [x,y]=pos(e),px=masse.pose?sx(masse.u):40,py=masse.pose?sy(masse.y):36;
   if(Math.hypot(x-px,y-py)<46){porte={id:e.pointerId,x,y,bouge:false};try{cv.setPointerCapture(e.pointerId)}catch(_){}return}
   if(!masse.pose){dit('Pas d\'arc : pose d\'abord la pince de masse sur la pièce.');return}
-  const p=pts.length?pts[pts.length-1].b:[0,0];if(Math.hypot(x-sx(p[0]),y-sy(p[1]))>70){dit(pts.length?'Repars de la fin du cordon.':'Pars du point vert.');return}
+  if(!masque){dit('DANGER : pas de soudage sans masque ! Baisse la visière.');return}
+  const faits=pts.filter(p=>p.passe===passe),p=faits.length?faits[faits.length-1].b:[0,0];if(Math.hypot(x-sx(p[0]),y-sy(p[1]))>70){dit(faits.length?'Repars de la fin du cordon.':'Pars du point vert.');return}
+  if(faits.length&&Math.hypot(U(x)-p[0],Y(y)-p[1])>1.5)reprises.push([p[0],p[1]]);
   try{cv.setPointerCapture(e.pointerId)}catch(_){}
   down={id:e.pointerId,x,y,u:U(x),w:Y(y),t:performance.now(),haut:dir>0?x:W-x,chauffe:0};hist=[[down.t,down.u]];ancre=null;if(!T0)T0=down.t;dit('Avance…');dessin()};
  cv.onpointermove=e=>{const [x,y]=pos(e);if(porte&&e.pointerId===porte.id){if(Math.hypot(x-porte.x,y-porte.y)>8){porte.bouge=true;masse.pose=true;masse.u=U(x);masse.y=Y(y);masse.serre=false;dessin()}return}
   if(!down||e.pointerId!==down.id)return;e.preventDefault();bouge(x,y);dessin()};
  cv.onpointerup=cv.onpointercancel=e=>{if(porte&&e.pointerId===porte.id){if(!porte.bouge&&masse.pose){masse.serre=!masse.serre}else if(masse.pose&&Math.hypot(sx(masse.u)-40,sy(masse.y)-36)<40)masse.pose=false;porte=null;
     dit(!masse.pose?'Pose la pince de masse.':masse.serre?(Math.abs(masse.y)>H*.38/S?'La pince est sur la table, loin : pose-la sur la pièce.':'Masse serrée. Pars du point vert.'):'Touche la pince pour la serrer.');dessin();return}
-  if(down&&e.pointerId===down.id){down=null;dessin()}};
+  if(down&&e.pointerId===down.id){down=null;finArc=performance.now();q('#ps').hidden=!(passe<NP-1&&uMax>=L*.9);dessin()}};
+ q('#mq').onclick=()=>{masque=!masque;q('#mq').textContent=masque?'Masque baissé ✓':'Baisser le masque';dit(masque?'Masque baissé, teinte DIN '+teinte+'.':'Masque relevé.')};
+ q('#ps').onclick=()=>{passe++;uMax=0;res=0;cam=0;T0=0;q('#ps').hidden=true;dit('Passe de '+NOMS[passe]+' : nettoie, puis repars du point de départ.');dessin()};
  const fermer=()=>{clearInterval(T);A.remove();obs.disconnect()};
  const obs=new ResizeObserver(()=>{if(!A.isConnected)return obs.disconnect();if(cv.clientWidth!==W||cv.clientHeight!==H){taille();dessin()}});
  q('#quit').onclick=()=>{fermer();simu(m)};
@@ -223,7 +268,9 @@ function atelier(m){const L=100,dir=((main==='d')!==(proc==='arc'))?-1:1;
    for(let u=Math.min(p.a[0],p.b[0]);u<=Math.max(p.a[0],p.b[0]);u+=1)if(u>=0&&u<=L)vu.add(Math.floor(u/5))}
   if(!tot||(vu.size/20<.7&&!trous.length)){dit('Soude tout le joint, jusqu\'au bout (100 mm), puis termine.');return}
   const vs=pts.map(p=>p.v),vm=vs.reduce((a,b)=>a+b,0)/vs.length,cv_=Math.sqrt(vs.reduce((a,b)=>a+(b-vm)**2,0)/vs.length)/vm;
+  if(passe<NP-1){dit('Il manque des passes : touche « Passe suivante » au bout du cordon.');return}
   const L2=Object.entries(n).map(([k,d])=>[k,d/tot]).filter(x=>x[1]>.08);
+  if(!trous.length){const ch=pts.filter(p=>p.def.includes('perc')).length/pts.length;if(ch>.08&&!L2.some(x=>x[0]==='chaud'))L2.push(['chaud',ch])}
   if(trous.length)L2.push(['perc',1]);
   if(cv_>.5)L2.push(['irreg',1]);
   if(tig(proc)){if(V.ev<1)L2.push(['crat',1]);if(V.pg<ideal().pg*.5)L2.push(['gazfin',1]);if(V.pgz<.5)L2.push(['pregaz',1])}
@@ -231,20 +278,29 @@ function atelier(m){const L=100,dir=((main==='d')!==(proc==='arc'))?-1:1;
    const iv=touches.slice(1).map((t,i)=>t-touches[i]);if(iv.length>3){const mo=iv.reduce((a,b)=>a+b,0)/iv.length;if(Math.sqrt(iv.reduce((a,b)=>a+(b-mo)**2,0)/iv.length)/mo>.6)L2.push(['rythme',1])}}
   L2.sort((a,b)=>D[b[0]][5]*b[1]-D[a[0]][5]*a[1]);
   const note=Math.max(0,Math.round(100-L2.reduce((a,[k,f])=>a+D[k][5]*Math.min(1,.4+f),0))),E=sE/tot;
+  /* les endroits qui fuient */
+  const F=[],ajoute=(t,u,y)=>{if(!F.some(f=>f.t===t&&Math.abs(f.u-u)<14))F.push({t,u:Math.max(0,Math.min(L,u)),y})};
+  trous.forEach(t=>F.push({t:'trou',u:t.u,y:t.y}));
+  for(const p of pts){const d=p.def,[u,y]=p.b;if(d.includes('poro'))ajoute('poro',u,y);if(['pene','prepa_pene','prepa_colle','collebag','descente'].some(k=>d.includes(k))||(d.includes('creux')&&ep<=2))ajoute('fusion',u,y);if(d.includes('envers'))ajoute('racine',u,y)}
+  reprises.forEach(([u,y])=>ajoute('reprise',u,y));
+  if(tig(proc)&&V.ev<1){const p=pts[pts.length-1].b;ajoute('crat',p[0],p[1])}
+  const bout=Math.max(...pts.map(p=>p.b[0]));if(bout<L-3)ajoute('manque',(bout+L)/2,0);
   /* photo de la pièce entière */
-  down=null;cam=0;const w0=W,h0=H,s0=S;W=900;H=260;S=(W-2*marge)/L;cv.width=W;cv.height=H;dessinSans();const photo=cv.toDataURL('image/png');W=w0;H=h0;S=s0;
+  down=null;masque=false;cam=0;const w0=W,h0=H,s0=S;W=900;H=260;S=(W-2*marge)/L;cv.width=W;cv.height=H;dessinSans();const photo=cv.toDataURL('image/png');W=w0;H=h0;S=s0;
+  const fuites=F.map(f=>({t:f.t,x:dir>0?marge+f.u*(900-2*marge)/L:900-marge-f.u*(900-2*marge)/L,y:130+f.y*(900-2*marge)/L}));
   fermer();simu(m);
   const B=m.querySelector('#bilan'),princ=L2[0],Gc=window.GESTES,coupe=Gc?(joint==='bout'?Gc.bout(princ?D[princ[0]][3]:'bon'):Gc.angle(princ?D[princ[0]][4]:'bon')):'';
-  B.innerHTML=`<div class="card" style="margin-top:14px"><h3 style="margin-top:0">${note} / 100 — ${note>=80?'beau cordon !':note>=50?'à améliorer':'à refaire'}</h3><img src="${photo}" alt="Ta pièce soudée" style="width:100%;border-radius:8px"><div style="max-width:320px">${coupe}</div>
+  B.innerHTML=`<div class="card" style="margin-top:14px"><h3 style="margin-top:0">${note} / 100 — ${note>=80?'beau cordon !':note>=50?'à améliorer':'à refaire'}</h3><img src="${photo}" alt="Ta pièce soudée" style="width:100%;border-radius:8px"><div class="row"><button class="btn sec" data-ctl="eau">Test étanche</button><button class="btn sec" data-ctl="res">Ressuage</button></div><div style="max-width:320px">${coupe}</div>
    ${G?`<p><b>Geste :</b> écart moyen au tracé ${vg((ec/tot).toFixed(1))} mm.</p>`:''}
    <p><b>ZAT ${E<.85?'étroite':E<1.2&&!trous.length?'moyenne':'large'}</b> (bande violette) : ${E<.85?'peu d\'énergie, attention à la pénétration.':E<1.2&&!trous.length?'énergie raisonnable.':'trop de chaleur, baisser les ampères ou avancer plus vite.'}</p>
-   ${L2.length?L2.map(([k,f])=>`<p><b>${D[k][0]}</b>${['irreg','crat','gazfin','pregaz','collebag','poll','rythme','perc'].includes(k)?'':' ('+Math.round(f*100)+' % du cordon)'}<br>Cause : ${D[k][1]}<br>À corriger : ${D[k][2]}</p>`).join(''):'<p>Aucun défaut : réglages et geste réguliers. Essaie une autre épaisseur ou un autre procédé.</p>'}</div>`;
+   ${L2.length?L2.map(([k,f])=>`<p><b>${D[k][0]}</b>${['irreg','crat','gazfin','pregaz','collebag','poll','rythme','perc','chaud'].includes(k)?'':' ('+Math.round(f*100)+' % du cordon)'}<br>Cause : ${D[k][1]}<br>À corriger : ${D[k][2]}</p>`).join(''):'<p>Aucun défaut : réglages et geste réguliers. Essaie une autre épaisseur ou un autre procédé.</p>'}</div>`;
+  B.querySelectorAll('[data-ctl]').forEach(x=>x.onclick=()=>window.controle&&window.controle({photo,fuites},x.dataset.ctl));
   if(window.RP&&note>=60&&RP.juste)RP.juste();
   B.scrollIntoView({block:'start',behavior:'smooth'})};
  /* la photo : même dessin, pièce entière vue d'un coup */
- function dessinSans(){g.fillStyle='#1f2a36';g.fillRect(0,0,W,H);piece();
-  for(const p of pts)trait(p.a,p.b,larg(p.E)+S*Math.min(14,3+4*p.E),'rgba(120,70,160,.16)');
-  pts.forEach((p,k)=>{const w=larg(p.E);if(p.def.includes('cani'))trait(p.a,p.b,w+S*1.4,'#2b313a');trait(p.a,p.b,w,p.def.includes('pene')?'#b98a5a':p.def.includes('chaud')||p.def.includes('perc')?'#c4621a':p.def.includes('oxyde')||p.def.includes('courant')?'#8a8378':'#e0a15a');
+ function dessinSans(){g.fillStyle='#1f2a36';g.fillRect(0,0,W,H);plaque();
+  for(const p of pts)trait(p.a,p.b,larg(p.E,p.passe)+S*Math.min(14,3+4*p.E),'rgba(120,70,160,.16)');
+  pts.forEach((p,k)=>{const w=larg(p.E,p.passe);if(p.def.includes('cani'))trait(p.a,p.b,w+S*1.4,'#2b313a');trait(p.a,p.b,w,p.def.includes('pene')?'#b98a5a':p.def.includes('chaud')||p.def.includes('perc')?'#c4621a':p.def.includes('oxyde')||p.def.includes('courant')?'#8a8378':'#e0a15a');
    if(p.def.includes('poro')&&alea(k,2)<.45)rond(sx(p.b[0])+(alea(k,3)-.5)*w,sy(p.b[1])+(alea(k,4)-.5)*w,S*.4,'#10141a');
    if((p.def.includes('proj')||p.def.includes('masse'))&&alea(k,6)<.4)rond(sx(p.b[0])+(alea(k,7)-.5)*S*14,sy(p.b[1])+(alea(k,8)-.5)*S*16,S*.3,'#d9b27c')});
   for(const t of trous){rond(sx(t.u),sy(t.y),t.r*S*1.35,'#c4621a');rond(sx(t.u),sy(t.y),t.r*S,'#05070a')}}

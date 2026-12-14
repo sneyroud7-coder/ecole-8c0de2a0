@@ -81,12 +81,15 @@ nav{flex-wrap:wrap}
 <button role="tab" data-v="sim" aria-selected="false">Simulateur</button>
 <button role="tab" data-v="zat" aria-selected="false">ZAT et détente</button>
 <button role="tab" data-v="detd" aria-selected="false">Détendeur</button>
+<button role="tab" data-v="fic" aria-selected="false">Fiches d'atelier</button>
 <button role="tab" data-v="src" aria-selected="false">Sources</button>
 </nav>
 </div></header>
 <main id="m"></main>
 <script src="gestes.js"></script>
 <script src="zat.js"></script>
+<script src="controle.js"></script>
+<script src="fiches.js"></script>
 <script src="sim.js"></script>
 
 <script>
@@ -333,6 +336,18 @@ const QS=[
 ['de1','gaz',1,'À quoi sert le détendeur d\'une bouteille de gaz de soudage ?',['Abaisser la haute pression de la bouteille à une pression de travail','Chauffer le gaz','Mélanger le gaz avec de l\'air','Mesurer l\'intensité de soudage'],'La bouteille est à haute pression ; le détendeur donne une pression utilisable et le débitmètre montre le débit.','S8b'],
 ['de2','gaz',1,'Comment chercher une fuite sur un raccord de gaz ?',['Avec de l\'eau savonneuse','Avec une flamme','À la main, en serrant au hasard','En ouvrant la bouteille à fond'],'Les bulles montrent la fuite. Jamais de flamme.','S8b'],
 ['de3','gaz',2,'Que risque-t-on avec un débit de gaz beaucoup trop fort ?',['Des turbulences qui aspirent l\'air et donnent des porosités','Une pénétration plus forte','Un cordon mieux protégé quel que soit le débit','Moins de projections à coup sûr'],'Trop de gaz protège mal : l\'air est entraîné dans le jet.','S8b'],
+['mq1','securite',1,'Avant de souder avec une cagoule à cristaux, on règle :',['La teinte, la sensibilité et le retard','La vitesse du fil','Le débit du gaz','La pince de masse'],'La teinte protège, la sensibilité déclenche, le retard évite l\'éblouissement à la coupure.','S19'],
+['mq2','securite',2,'Quand l\'intensité de soudage augmente, la teinte doit être :',['Plus foncée','Plus claire','Toujours à 9','Sans importance'],'Plus l\'arc est puissant, plus il rayonne.','S19'],
+['mq3','securite',2,'En TIG à très faible intensité, la cagoule ne s\'assombrit pas toujours. On doit :',['Augmenter la sensibilité','Souder sans masque','Mettre le retard au minimum','Augmenter l\'intensité au hasard'],'Un arc faible peut ne pas déclencher la cellule.','S19'],
+['cf1','prepa',1,'Pourquoi chanfreiner une tôle épaisse soudée bout à bout ?',['Pour obtenir la pénétration jusqu\'à la racine','Pour souder sans métal d\'apport','Pour éviter de nettoyer','Pour que la ZAT disparaisse'],'Sans chanfrein, l\'arc ne fond pas toute l\'épaisseur.','S20'],
+['cf2','prepa',2,'Le talon d\'un chanfrein est :',['La partie droite laissée au bas du chanfrein','L\'espace entre les deux pièces','L\'angle du V','La dernière passe'],'Le talon aide à ne pas percer ; l\'écartement est le jeu entre les pièces.','S20'],
+['cf3','prepa',2,'Un écartement nul avec un talon haut donne surtout :',['Un manque de fusion à la racine','Un percement','Des projections','Une cagoule trop sombre'],'L\'arc n\'atteint pas le fond du joint.','S20'],
+['tu1','positions',2,'Tube horizontal fixe soudé en montant : c\'est la position ISO',['PH','PA','PC','PJ'],'PH montante, PJ descendante (5G).','S21'],
+['tu2','positions',2,'La position 2G (tube vertical, cordon horizontal) correspond à :',['PC','PA','PH','H-L045'],'PC : cordon horizontal.','S21'],
+['tu3','positions',3,'Sur un tube inox en TIG, à quoi sert le gaz envers ?',['Protéger la racine, à l\'intérieur du tube, contre l\'oxydation','Refroidir la torche','Augmenter la pénétration','Souder sans baguette'],'Sans argon à l\'intérieur, la racine brûle.','S21'],
+['ess1','controles',1,'Dans un ressuage, après le pénétrant et avant le révélateur, on doit :',['Attendre puis essuyer l\'excès','Rincer fort au solvant pulvérisé','Meuler le cordon','Chauffer au chalumeau'],'Le pénétrant doit entrer, puis seul l\'excès est retiré.','S22'],
+['ess2','controles',2,'Le ressuage détecte :',['Les défauts débouchants en surface','Les défauts internes non débouchants','La dureté de la ZAT','La composition du métal'],'Le pénétrant n\'entre que dans ce qui est ouvert.','S22'],
+['ess3','controles',2,'Pour trouver une fuite sur un cordon de réservoir, on peut :',['Mettre sous faible pression et passer de l\'eau savonneuse','Passer une flamme sur le cordon','Frapper le cordon','Peindre par-dessus'],'Les bulles montrent la fuite ; jamais de flamme.','S22'],
 /* ---- ZAT et detente ---- */
 ['z1','metal',1,'La ZAT (zone affectée thermiquement) est :',['La zone qui n\'a pas fondu mais dont la chaleur a changé les propriétés','Le métal apporté par la baguette ou le fil','La zone couverte par le gaz','La croûte de laitier'],'La ZAT borde la zone de liaison : elle n\'a pas fondu, mais sa structure a changé.','S17'],
 ['z2','metal',2,'Qu\'est-ce qui élargit la ZAT ?',['Une énergie de soudage élevée (beaucoup d\'ampères et de tension, avance lente)','Une avance plus rapide','Une intensité plus faible','Une pièce plus massive'],'Plus l\'énergie par millimètre est forte, plus le refroidissement est lent et la ZAT large.','S17'],
@@ -370,6 +385,10 @@ S16:['NF P01-012 – hauteur des garde-corps (règle de base 1 m, cas particulie
 };
 SOURCES.S17=['TWI – la zone affectée thermiquement','https://www.twi-global.com/technical-knowledge/faqs/what-is-the-heat-affected-zone'];
 SOURCES.S18=['TWI – traitements thermiques des joints soudés (détente)','https://www.twi-global.com/technical-knowledge/job-knowledge/heat-treatment-of-welded-joints-part-2-115'];
+SOURCES.S19=['TWI – protection des yeux du soudeur à l\'arc','https://www.twi-global.com/technical-knowledge/faqs/faq-what-eye-protection-is-needed-by-arc-welders'];
+SOURCES.S20=['ISO 9692-1 – préparation des joints (présentation ; valeurs de repère à vérifier)','https://www.iso.org/standard/62520.html'];
+SOURCES.S21=['Fronius – positions de soudage ISO 6947','https://fronius.com/~/downloads/Perfect%20Welding/Posters/PW_POS_welding-positions-poster_EN.pdf'];
+SOURCES.S22=['TWI – le ressuage','https://www.twi-global.com/technical-knowledge/faqs/liquid-penetrant-testing'];
 const NON_INCLUS=['Les plages chiffrées de validité de l\'ISO 9606-1 (épaisseurs, diamètres qualifiés) : non vérifiées sur le texte de la norme.','La composition exacte du gaz M21 et des autres sous-groupes M1 à M3 : non vérifiée.','Les couleurs exactes des ogives gaz par gaz (oxygène, acétylène, azote, CO2, hélium) : non vérifiées.','Le champ « position / courant » des électrodes ISO 2560 (ex. le « 32 » de E 42 3 B 32 H5) : non vérifié.','Les températures de préchauffage chiffrées par nuance d\'acier : dépendent de l\'EN 1011-2 et du mode opératoire.','Les valeurs limites d\'exposition (VLEP) chiffrées des fumées : à lire directement sur le site de l\'INRS.'];
 const NIVEAUX_ET=['1 : bases du métier','2 : atelier et réglages','3 : qualification et normes'];
 
@@ -394,7 +413,7 @@ function maitrise(p,ids){const n=ids.filter(id=>p.q[id]&&p.q[id].b>=3).length;re
 const m=document.getElementById('m');let vue='acc';
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{vue=b.dataset.v;document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));rendre()});
 
-function rendre(){if(vue==='acc')accueil();else if(vue==='th')parTheme();else if(vue==='ex')examenAccueil();else if(vue==='gest'&&window.gestes)window.gestes(m);else if(vue==='sim'&&window.simu)window.simu(m);else if(vue==='zat'&&window.zat)window.zat(m);else if(vue==='detd'&&window.detendeur)window.detendeur(m);else sources();window.scrollTo(0,0)}
+function rendre(){if(vue==='acc')accueil();else if(vue==='th')parTheme();else if(vue==='ex')examenAccueil();else if(vue==='gest'&&window.gestes)window.gestes(m);else if(vue==='sim'&&window.simu)window.simu(m);else if(vue==='zat'&&window.zat)window.zat(m);else if(vue==='detd'&&window.detendeur)window.detendeur(m);else if(vue==='fic'&&window.fiches)window.fiches(m);else sources();window.scrollTo(0,0)}
 
 function accueil(){const p=P(),d=dues(p),nv=nouvelles(p),vus=Object.keys(p.q).length,mt=QS.filter(q=>p.q[q[0]]&&p.q[q[0]].b>=3).length;
  m.innerHTML=`<h2>Séance du jour</h2>
