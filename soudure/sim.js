@@ -6,7 +6,7 @@ const VIT={mag:[4,8],mig:[5,10],tiga:[1.5,3.5],tig:[2,4],alu:[2,4],arc:[2,4.5]};
 const EP=[1,1.5,2,3,4,5,6,8,10,12];
 const vg=t=>String(t).replace('.',',');
 const tig=p=>p==='tig'||p==='tiga'||p==='alu';
-let proc='mag',joint='bout',ep=3,V={},aide=false,L=100,main=localStorage.getItem('soudure-main')==='d'?'d':'g',guide=localStorage.getItem('soudure-guide')||'non',masse={pose:false,u:0,y:0,serre:false};
+let proc='mag',joint='bout',ep=3,V={},aide=false,L=100,main=localStorage.getItem('soudure-main')==='d'?'d':'g',guide=localStorage.getItem('soudure-guide')||'non',masse={pose:true,u:0,y:0,serre:true};
 let piece='tole',posit='PA',mat='acier',envers=false,prep='droit',gap=1.5,talon=1.5,teinte=9,sensi=3,retard=.5;
 const POS={PA:'PA (1G) tube tourné',PC:'PC (2G) cordon horizontal',PH:'PH (5G) montante',PJ:'PJ (5G) descendante','H-L045':'H-L045 (6G) incliné'};
 const apport=p=>p==='tiga'||p==='alu';
@@ -22,7 +22,8 @@ function curseurs(){const c=[];
  if(proc==='mag')c.push(['vf','Vitesse de fil',2,14,.5,4,'m/min'],['u','Tension (écart au tableau du poste)',-5,5,1,0,''],['gaz','Gaz (débit au détendeur)',0,25,1,0,'L/min']);
  else if(proc==='mig')c.push(['pui','Puissance (50 = tableau du poste)',0,100,5,30,''],['u','Tension (écart au tableau)',-5,5,1,0,''],['gaz','Gaz (débit au détendeur)',0,25,1,0,'L/min']);
  else if(proc==='arc')c.push(['a','Intensité',30,200,5,50,'A']);
- else{c.push(['a','Intensité',10,260,5,50,'A'],['gaz','Gaz (débit au détendeur)',0,20,1,0,'L/min'],['pgz','Pré-gaz',0,2,.5,0,'s'],['mon','Montée',0,5,.5,0,'s'],['ev','Descente',0,10,1,0,'s'],['pg','Post-gaz',0,25,1,2,'s']);
+ else{c.push(['a',V.imp?'Courant de crête':'Intensité',10,260,5,50,'A'],['gaz','Gaz (débit au détendeur)',0,20,1,0,'L/min'],['pgz','Pré-gaz',0,2,.5,.5,'s'],['mon','Montée',0,5,.5,1,'s'],['ev','Descente',0,10,1,3,'s'],['pg','Post-gaz',0,25,1,2,'s']);
+  if(V.imp)c.push(['ib','Courant de base',10,90,5,50,'%'],['fp','Fréquence des impulsions',.5,20,.5,2,'Hz']);
   if(proc==='alu')c.push(['bal','Balance AC (% négatif)',50,90,1,60,'%'],['freq','Fréquence AC',20,200,10,60,'Hz'])}
  return c}
 const GESTE=[['ang','Inclinaison de la torche',0,45,1,0,'°'],['dist','Longueur d\'arc / distance',1,5,1,3,'']];
@@ -60,8 +61,9 @@ D.gravite=['Bain qui s\'affaisse (position)','Trop d\'énergie au plafond ou en 
 D.descente=['Collage en descendante','Trop lent en descendant : le bain passe devant l\'arc.','Avancer plus vite en descendante.','colle','racine',25];
 D.envers=['Racine brûlée : pas de gaz envers','Inox soudé sans argon à l\'intérieur du tube.','Remplir le tube d\'argon avant la racine.','poro','racine',35];
 /* état d'un point du cordon selon réglages et geste */
+const aeff=()=>V.a*(V.imp?.5+.5*V.ib/100:1);
 function evalue(v){const I=ideal(),def=[];let r;
- if(proc==='mag')r=V.vf/I.vf;else if(proc==='mig')r=(50+V.pui)/100;else r=V.a/I.a;
+ if(proc==='mag')r=V.vf/I.vf;else if(proc==='mig')r=(50+V.pui)/100;else r=aeff()/I.a;
  const [v1,v2]=VIT[proc],vm=(v1+v2)/2,u=V.u||0;
  const E=r*Math.pow(vm/Math.max(.5,v),.6)*(1+u*.03)*(proc==='alu'&&V.bal<65?1.1:1);
  if(E<.75)def.push('pene');
@@ -93,30 +95,42 @@ function css(){if(document.getElementById('sim-css'))return;const s=document.cre
 #atelier #vit{flex:0 0 100%;height:2.7em;line-height:1.35;overflow:hidden;font-weight:700}#atelier button{min-height:44px;border-radius:10px;border:1px solid #8793a3;background:#2a333f;color:#fff;padding:0 12px;font:600 .95rem system-ui}
 #atelier canvas{flex:1 1 0;min-height:0;width:100%;display:block;touch-action:none}
 #atelier #bag{width:min(44vw,260px);height:104px;border:3px dashed #f4e3b0;touch-action:none}
-#atelier label{font-size:.85rem;flex:1;min-width:130px}#atelier input[type=range]{width:100%;height:30px}`;document.head.appendChild(s)}
+#atelier label{font-size:.85rem;flex:1;min-width:130px}#atelier input[type=range]{width:100%;height:30px}
+.facade{background:linear-gradient(#4a5058,#2a2e35 40%,#23272e);color:#fff;border-radius:16px;padding:12px;margin-top:12px;border:3px solid #0d0f12;box-shadow:inset 0 2px 0 rgba(255,255,255,.12),0 6px 14px rgba(0,0,0,.35)}
+.f-top{display:flex;align-items:center;gap:10px;padding-bottom:8px;border-bottom:2px solid #15181d;margin-bottom:10px}.f-logo{font:800 1rem system-ui;letter-spacing:.14em;color:#f0a44e}.f-mod{flex:1;text-align:right;color:#cfd6e0;font-weight:600;font-size:.9rem}
+.led{display:inline-block;width:10px;height:10px;border-radius:50%;background:#3a2020;border:1px solid #111;margin-right:6px;vertical-align:middle}.led.on{background:#3ddc6a;box-shadow:0 0 8px #3ddc6a}
+.f-mid{display:flex;gap:12px;flex-wrap:wrap;align-items:stretch}
+.f-aff{flex:1 1 200px;min-width:190px;background:#1a0705;border:3px solid #0a0a0a;border-radius:10px;padding:10px 12px;box-shadow:inset 0 0 18px #000;display:flex;flex-direction:column;justify-content:center}
+.f-l1{font:700 2.1rem ui-monospace,Consolas,monospace;color:#ff5a3c;text-shadow:0 0 10px #ff3b1c;letter-spacing:.06em;min-height:1.3em}.f-l2{font:600 .85rem ui-monospace,Consolas,monospace;color:#ff9a7a;margin-top:4px}
+.f-sel{flex:1 1 150px;display:grid;grid-template-columns:1fr 1fr;gap:4px}.f-sel small{grid-column:1/3;color:#9aa5b3;letter-spacing:.12em;font-size:.7rem}
+.f-sel button{min-height:40px;font-size:.8rem;text-align:left;border-radius:8px;border:1px solid #1a1d22;background:#3a4049;color:#e6ebf2;padding:0 10px;font:600 .88rem system-ui}.f-sel button.on{background:#555d68;color:#fff}
+.facade .boutons{margin-top:12px}.f-courbe{margin-top:12px}
+.f-courbe{margin-top:12px}.f-courbe small{display:block;color:#9aa5b3;font-size:.72rem;letter-spacing:.06em;margin-bottom:4px}.f-courbe svg{width:100%;height:auto;max-height:210px;display:block;touch-action:none;border:2px solid #0a0a0a;border-radius:10px}
+`;document.head.appendChild(s)}
 const amperes=()=>{const I=ideal();return proc==='mig'?Math.min(250,ep*40):(V.a||I.a||100)};
 const teinteIdeale=()=>{const a=amperes();return a<50?10:a<150?11:12};
 const passes=()=>joint==='bout'&&prep!=='droit'?(ep<=4?1:ep<=8?2:3):1;
 function simu(m){css();
  const b=(a,k,n,on)=>`<button class="btn${on?' acc':' sec'}" data-${a}="${k}" aria-pressed="${on}">${n}</button>`;
- const cle=proc+'|'+ep;if(V.cle!==cle){V={cle,courant:'DC'};[...curseurs(),...GESTE].forEach(c=>V[c[0]]=c[5])}
+ const cle=proc+'|'+ep;if(V.cle!==cle){V={cle,courant:'DC',imp:0};[...curseurs(),...GESTE].forEach(c=>V[c[0]]=c[5])}
  const I=ideal(),rep=[];
  if(I.vf)rep.push('fil environ '+vg(I.vf)+' m/min ('+I.a+' A), tension du tableau');else if(I.pui)rep.push('puissance et tension du tableau du poste');else rep.push('environ '+I.a+' A');
  if(I.gaz!=null)rep.push('gaz environ '+I.gaz+' L/min');if(tig(proc))rep.push((proc==='alu'?'courant AC':'courant DC')+', pré-gaz 0,5 s, post-gaz environ '+I.pg+' s, descente quelques secondes');if(proc==='alu')rep.push('balance 75 %, fréquence 100 à 180 Hz');
- rep.push('teinte de visière DIN '+teinteIdeale());if(joint==='bout')rep.push(ep<=4?'bords droits, écartement environ '+vg(Math.min(2,ep/2))+' mm':ep<10?'V, écartement 2 à 3 mm, talon 1 à 2 mm':'X ou U, écartement 2 à 3 mm, talon 1 à 2 mm');
+if(joint==='bout')rep.push(ep<=4?'bords droits, écartement environ '+vg(Math.min(2,ep/2))+' mm':ep<10?'V, écartement 2 à 3 mm, talon 1 à 2 mm':'X ou U, écartement 2 à 3 mm, talon 1 à 2 mm');
  rep.push('torche inclinée d\'environ '+PR[proc][1]+'°, arc « bon »','avance '+vg(VIT[proc][0])+' à '+vg(VIT[proc][1])+' mm/s (repère du jeu)');
  const molette=c=>`<div class="bouton"><small>${c[1]}</small><div class="lcd" id="o-${c[0]}"></div><svg viewBox="-36 -36 72 72" data-m="${c[0]}" role="slider" aria-label="${c[1]}" tabindex="0"><circle r="31" fill="#15181d" stroke="#777f8b" stroke-width="3"/><circle r="22" fill="#3b424c"/><path id="r-${c[0]}" d="M0 -8V-29" stroke="#f08c2e" stroke-width="5" stroke-linecap="round"/></svg><div class="pm"><button type="button" data-k="${c[0]}" data-s="-1" aria-label="moins">−</button><button type="button" data-k="${c[0]}" data-s="1" aria-label="plus">+</button></div></div>`;
- m.innerHTML=`<h2>Simulateur</h2><p class="mut">Choisis, règle le poste, puis soude en plein écran : pose la pince de masse, serre-la, et conduis la torche au doigt. C'est un jeu : sur le vrai poste, on fait toujours un essai sur une chute.</p>
- <div class="row">${Object.entries(PR).map(([k,p])=>b('p',k,p[0],k===proc)).join('')}</div>
+ m.innerHTML=`<h2>Simulateur</h2><p class="mut">Choisis, règle le poste comme sur sa façade (en TIG, la courbe de courant se règle au doigt), puis soude en plein écran : conduis la torche au doigt, une loupe suit l'arc. C'est un jeu : sur le vrai poste, on fait toujours un essai sur une chute.</p>
  <div class="row">${b('j','bout','Bout à bout',joint==='bout')}${b('j','angle','Angle',joint==='angle')}<label for="sep"><b>Épaisseur</b></label><select id="sep">${EP.map(e=>`<option value="${e}"${e===ep?' selected':''}>${vg(e)} mm</option>`).join('')}</select></div>
  <div class="row">${b('t','tole','Tôle',piece==='tole')}${b('t','tube','Tube (mode tuyauteur)',piece==='tube')}</div>
  ${piece==='tube'?`<div class="row"><label for="pos"><b>Position</b></label><select id="pos">${Object.entries(POS).map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select><label for="mat"><b>Métal</b></label><select id="mat"><option value="acier">Acier</option><option value="inox">Inox</option></select><label><input type="checkbox" id="env"${envers?' checked':''} style="width:22px;height:22px;vertical-align:middle"> Gaz envers (argon dans le tube)</label></div>`:''}
  ${joint==='bout'?`<div class="row"><label for="prep"><b>Préparation</b></label><select id="prep"><option value="droit">Bords droits</option><option value="V">Chanfrein en V</option><option value="X">Chanfrein en X</option><option value="U">Chanfrein en U</option><option value="demi">Demi-V</option></select><label for="gap">Écartement</label><select id="gap">${[0,1,1.5,2,2.5,3,4,5].map(x=>`<option value="${x}">${vg(x)} mm</option>`).join('')}</select>${prep!=='droit'?`<label for="tal">Talon</label><select id="tal">${[0,1,1.5,2,3,4].map(x=>`<option value="${x}">${vg(x)} mm</option>`).join('')}</select>`:''}</div>`:''}
  <div class="row">${b('h','g','Gaucher',main==='g')}${b('h','d','Droitier',main==='d')}<span class="mut">torche main ${main==='g'?'gauche':'droite'}${apport(proc)?', baguette main '+(main==='g'?'droite':'gauche'):''}</span></div>
  <div class="row"><label><input type="checkbox" id="gon"${guide!=='non'?' checked':''} style="width:22px;height:22px;vertical-align:middle"> <b>Tracé des gestes</b></label>${guide!=='non'?`<select id="gst" aria-label="Geste"><option value="droit">Avance droite</option><option value="zig">Zigzag</option><option value="cro">Croissant</option></select>`:''}</div>
- <div class="poste"><h3>POSTE ${PR[proc][0]}</h3><div class="boutons">${curseurs().map(molette).join('')}${tig(proc)?`<div class="bouton"><small>Courant</small><div class="lcd">${V.courant}</div>${['DC','AC'].map(x=>`<button type="button" data-ac="${x}" class="btn${V.courant===x?' acc':' sec'}">${x}</button>`).join(' ')}</div>`:''}</div>
- <div class="prises"><span><i style="border-color:#f08c2e"></i>Torche : branchée</span><span><i style="border-color:${masse.pose?'#59f08a':'#888'}"></i>Masse : ${masse.pose?(masse.serre?'pince serrée':'pince posée, pas serrée'):'pince à poser sur la pièce'}</span></div></div>
- <div class="poste"><h3>VISIÈRE UV</h3><div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center"><label>Teinte DIN <select id="tei">${[9,10,11,12,13].map(x=>`<option value="${x}">${x}</option>`).join('')}</select></label><label style="flex:1;min-width:150px">Sensibilité : ${sensi}<input type="range" id="sen" min="1" max="5" step="1" value="${sensi}" style="width:100%"></label><label style="flex:1;min-width:150px">Retard : ${vg(retard)} s<input type="range" id="ret" min="0.1" max="1" step="0.1" value="${retard}" style="width:100%"></label></div></div>
+ <div class="facade" data-proc="${proc}"><div class="f-top"><span class="f-logo">NSP·WELD</span><span class="f-mod">${PR[proc][0]}</span><i class="led on"></i></div>
+ <div class="f-mid"><div class="f-aff"><div class="f-l1" id="af1"></div><div class="f-l2" id="af2"></div></div>
+ <div class="f-sel"><small>PROCÉDÉ</small>${Object.entries(PR).map(([k,p])=>`<button type="button" data-p="${k}" class="${k===proc?'on':''}" aria-pressed="${k===proc}"><i class="led${k===proc?' on':''}"></i>${p[0]}</button>`).join('')}</div></div>
+ ${tig(proc)?`<div class="f-courbe"><small>COURBE DE COURANT · touche un point et glisse-le</small><svg id="crb" viewBox="0 0 320 136" role="img" aria-label="Courbe de courant du poste TIG"></svg></div>`:''}
+ <div class="boutons">${curseurs().map(molette).join('')}${tig(proc)?`<div class="bouton"><small>Courant</small><div class="lcd">${V.courant}</div>${['DC','AC'].map(x=>`<button type="button" data-ac="${x}" class="btn${V.courant===x?' acc':' sec'}">${x}</button>`).join(' ')}</div><div class="bouton"><small>Mode</small><div class="lcd">${V.imp?'PULSÉ':'CONTINU'}</div><button type="button" data-imp="1" class="btn${V.imp?' acc':' sec'}">Pulsé</button></div>`:''}</div></div>
  <div class="row"><button class="btn sec" id="aide">${aide?'Cacher':'Voir'} les valeurs indicatives</button></div>${aide?`<div class="exp">${rep.join(' · ')}</div>`:''}
  <div class="row"><button class="btn acc" id="go" style="min-height:56px;font-size:1.1rem">Souder (plein écran)</button></div><div id="bilan" role="status"></div>`;
  m.querySelectorAll('[data-p]').forEach(x=>x.onclick=()=>{proc=x.dataset.p;simu(m)});
@@ -131,7 +145,35 @@ function simu(m){css();
  const lier=(id,v,set)=>{const e=m.querySelector('#'+id);if(!e)return;e.value=v;e.onchange=()=>{set(e.value);simu(m)}};
  lier('pos',posit,v=>posit=v);lier('mat',mat,v=>mat=v);lier('prep',prep,v=>prep=v);lier('gap',gap,v=>gap=+v);lier('tal',talon,v=>talon=+v);lier('tei',teinte,v=>teinte=+v);lier('sen',sensi,v=>sensi=+v);lier('ret',retard,v=>retard=+v);
  const env=m.querySelector('#env');if(env)env.onchange=()=>envers=env.checked;
- const montrer=()=>curseurs().forEach(c=>{m.querySelector('#o-'+c[0]).textContent=vg((c[0]==='u'&&V.u>0?'+':'')+V[c[0]])+' '+c[6];m.querySelector('#r-'+c[0]).setAttribute('transform','rotate('+(-135+270*(V[c[0]]-c[2])/(c[3]-c[2]))+')')});
+ let echelle=0;
+ const affiche=()=>{const a1=m.querySelector('#af1'),a2=m.querySelector('#af2');if(!a1)return;
+  if(proc==='mag'){a1.textContent=vg(V.vf.toFixed(1))+' m/min';a2.textContent='U '+(V.u>0?'+':'')+V.u+' · gaz '+V.gaz+' L/min'}
+  else if(proc==='mig'){a1.textContent=V.pui+' %';a2.textContent='U '+(V.u>0?'+':'')+V.u+' · gaz '+V.gaz+' L/min'}
+  else if(proc==='arc'){a1.textContent=V.a+' A';a2.textContent='électrode enrobée'}
+  else{a1.textContent=V.a+' A'+(V.imp?' ⎍':'');a2.textContent=V.courant+(V.imp?' pulsé '+vg(V.fp)+' Hz, base '+V.ib+' %':' continu')+' · gaz '+V.gaz+' L/min'}};
+ const courbe=()=>{const s=m.querySelector('#crb');if(!s)return;
+  const a=V.a,pal=4,t1=V.pgz,t2=t1+V.mon,t3=t2+pal,t4=t3+V.ev,t5=t4+V.pg,tot=echelle||Math.max(10,t5*1.1);
+  const X0=40,X1=312,Y0=112,Y1=12,x=t=>Math.min(316,X0+(X1-X0)*t/tot),y=i=>Y0-(Y0-Y1)*i/260;
+  let h='<rect width="320" height="136" rx="8" fill="#06130b"/>';
+  for(const i of [0,100,200])h+=`<line x1="${X0}" x2="${X1}" y1="${y(i)}" y2="${y(i)}" stroke="#1d3a27"/><text x="${X0-6}" y="${y(i)+4}" fill="#59f08a" font-size="10" text-anchor="end">${i} A</text>`;
+  h+=`<rect x="${x(0)}" y="${Y1}" width="${Math.max(0,x(t1)-x(0))}" height="${Y0-Y1}" fill="rgba(90,170,255,.22)"/><rect x="${x(t4)}" y="${Y1}" width="${Math.max(0,x(t5)-x(t4))}" height="${Y0-Y1}" fill="rgba(90,170,255,.22)"/>`;
+  let d=`M${x(0)} ${y(0)}L${x(t1)} ${y(0)}L${x(t2)} ${y(a)}`,lv=a;
+  if(V.imp){const per=1/Math.max(.5,V.fp),b=a*V.ib/100;let t=t2,hi=true,n=0;while(t<t3-1e-6&&n<80){const e=Math.min(t3,t+per/2);lv=hi?a:b;d+=`L${x(t)} ${y(lv)}L${x(e)} ${y(lv)}`;t=e;hi=!hi;n++}}else d+=`L${x(t3)} ${y(a)}`;
+  d+=`L${x(t4)} ${y(0)}L${x(t5)} ${y(0)}`;
+  h+=`<path d="${d}" fill="none" stroke="#ffb454" stroke-width="2.5" stroke-linejoin="round"/>`;
+  const nom=(ta,tb,t)=>x(tb)-x(ta)>34?`<text x="${(x(ta)+x(tb))/2}" y="128" fill="#9fe8b4" font-size="9" text-anchor="middle">${t}</text>`:'';
+  h+=nom(0,t1,'pré-gaz')+nom(t1,t2,'montée')+nom(t2,t3,'soudage')+nom(t3,t4,'descente')+nom(t4,t5,'post-gaz');
+  for(const [k,t,i] of [['pgz',t1,0],['mon',t2,a],['ev',t4,0],['pg',t5,0]])h+=`<circle cx="${x(t)}" cy="${y(i)}" r="7" fill="#ffb454" stroke="#fff" stroke-width="2"/><circle data-hd="${k}" cx="${x(t)}" cy="${y(i)}" r="20" fill="transparent" style="cursor:grab"/>`;
+  s.innerHTML=h};
+ const crb=m.querySelector('#crb');
+ if(crb){let hd=null;crb.style.touchAction='none';
+  crb.onpointerdown=e=>{const k=e.target.dataset&&e.target.dataset.hd;if(!k)return;e.preventDefault();hd=k;echelle=Math.max(10,(V.pgz+V.mon+4+V.ev+V.pg)*1.1);try{crb.setPointerCapture(e.pointerId)}catch(_){}};
+  crb.onpointermove=e=>{if(!hd)return;const r=crb.getBoundingClientRect(),px=(e.clientX-r.left)*320/r.width,py=(e.clientY-r.top)*136/r.height,t=(px-40)/272*echelle,sn=(v,st,lo,hi)=>Math.max(lo,Math.min(hi,Math.round(v/st)*st));
+   if(hd==='pgz')V.pgz=sn(t,.5,0,2);else if(hd==='mon'){V.mon=sn(t-V.pgz,.5,0,5);V.a=sn(260*(112-py)/100,5,10,260)}
+   else if(hd==='ev')V.ev=sn(t-V.pgz-V.mon-4,1,0,10);else V.pg=sn(t-V.pgz-V.mon-4-V.ev,1,0,25);montrer()};
+  crb.onpointerup=crb.onpointercancel=()=>{hd=null;echelle=0;courbe()}}
+ m.querySelectorAll('[data-imp]').forEach(x=>x.onclick=()=>{V.imp=V.imp?0:1;if(V.imp){V.ib=V.ib||50;V.fp=V.fp||2}simu(m)});
+ const montrer=()=>{curseurs().forEach(c=>{m.querySelector('#o-'+c[0]).textContent=vg((c[0]==='u'&&V.u>0?'+':'')+V[c[0]])+' '+c[6];m.querySelector('#r-'+c[0]).setAttribute('transform','rotate('+(-135+270*(V[c[0]]-c[2])/(c[3]-c[2]))+')')});affiche();courbe()};
  const regler=(k,n)=>{const c=curseurs().find(c=>c[0]===k);V[k]=Math.round(Math.max(c[2],Math.min(c[3],V[k]+n*c[4]))*10)/10;montrer()};
  m.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>regler(x.dataset.k,+x.dataset.s));
  m.querySelectorAll('[data-m]').forEach(x=>{let a=null;x.onpointerdown=e=>{e.preventDefault();try{x.setPointerCapture(e.pointerId)}catch(_){}a=e.clientX-e.clientY};x.onpointermove=e=>{if(a==null)return;const d=e.clientX-e.clientY,n=Math.trunc((d-a)/9);if(n){a+=n*9;regler(x.dataset.m,n)}};x.onpointerup=x.onpointercancel=()=>a=null;
@@ -144,13 +186,13 @@ function atelier(m){const L=100,dir=((main==='d')!==(proc==='arc'))?-1:1;
  const A=document.createElement('div');A.id='atelier';
  const sl=c=>`<label><b>${c[1]}</b> : <output id="g-${c[0]}"></output><input type="range" data-c="${c[0]}" min="${c[2]}" max="${c[3]}" step="${c[4]}" value="${V[c[0]]}"></label>`;
  const libre=main==='g'?'droite':'gauche';
- A.innerHTML=`<div class="haut"><span id="vit"></span><span id="chk" style="flex:0 0 100%;font-size:.9rem"></span><button type="button" id="mq">Baisser le masque</button><button type="button" id="ps" hidden>Passe suivante</button><button type="button" id="raz">Refaire</button><button type="button" id="fin" style="background:#c2410c">Noter</button><button type="button" id="quit">Fermer</button></div><canvas aria-label="Pièce à souder"></canvas>
+ A.innerHTML=`<div class="haut"><span id="vit"></span><button type="button" id="ps" hidden>Passe suivante</button><button type="button" id="raz">Refaire</button><button type="button" id="fin" style="background:#c2410c">Noter</button><button type="button" id="quit">Fermer</button></div><canvas aria-label="Pièce à souder"></canvas>
  <div class="bas">${GESTE.map(sl).join('')}</div>${apport(proc)?`<div class="bas" style="justify-content:${main==='g'?'flex-end':'flex-start'}"><button id="bag" type="button">BAGUETTE<br><small>main ${libre}</small></button></div>`:''}`;
  document.body.appendChild(A);
- const q=s=>A.querySelector(s),cv=q('canvas'),g=cv.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1),dit=t=>{q('#vit').textContent=t;etape()};function etape(){const a=masse.pose&&masse.serre,b=masque;q('#chk').innerHTML=`<b style="color:${a?'#59f08a':'#ffb454'}">① Pince ${a?'serrée ✓':'à poser et serrer'}</b> · <b style="color:${b?'#59f08a':'#ffb454'}">② Masque ${b?'baissé ✓':'à baisser'}</b> · <b style="color:${a&&b?'#59f08a':'#9aa5b3'}">③ Soude</b>`;const mq=q('#mq');mq.style.outline=(!b&&a)?'3px solid #ffb454':'';mq.style.background=b?'#14532d':''};
+ const q=s=>A.querySelector(s),cv=q('canvas'),g=cv.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1),dit=t=>{q('#vit').textContent=t};
  const montrer=()=>GESTE.forEach(c=>{q('#g-'+c[0]).textContent=c[0]==='dist'?DIST[V.dist]:V[c[0]]+' '+c[6]});
  A.querySelectorAll('[data-c]').forEach(x=>x.oninput=()=>{V[x.dataset.c]=+x.value;montrer()});montrer();
- let W,H,S,gain,marge=44,cam=0,pts=[],trous=[],down=null,porte=null,uMax=0,res=0,touches=[],appuye=null,colleB=0,pollu=0,T0=0,hist=[],ancre=null,instab=false,masque=false,passe=0,finArc=0;
+ let W,H,S,gain,marge=44,cam=0,pts=[],trous=[],down=null,porte=null,uMax=0,res=0,touches=[],appuye=null,colleB=0,pollu=0,T0=0,hist=[],ancre=null,instab=false,masque=true,passe=0,finArc=0;
  const reprises=[],NP=passes(),NOMS=NP===1?['passe unique']:NP===2?['racine','finition']:['racine','remplissage','finition'];
  const montante=posit==='PH'||posit==='H-L045';
  /* angle autour du tube : 0 = 12 h, 180 = 6 h */
@@ -161,7 +203,7 @@ function atelier(m){const L=100,dir=((main==='d')!==(proc==='arc'))?-1:1;
  const U=x=>((dir>0?x:W-x)+cam-marge)/S,Y=y=>(y-H/2)/S;
  const alea=(k,s)=>{const n=Math.sin(k*91.7+s*13.1)*43758.5;return n-Math.floor(n)};
  const ecartGuide=(u,y)=>{if(!G)return 0;let d=1e9;for(const [a,b] of G)if(Math.abs(a-u)<7)d=Math.min(d,Math.hypot(a-u,b-y));return d>1e8?0:d};
- const rapport=()=>{const I=ideal();return proc==='mag'?V.vf/I.vf:proc==='mig'?(50+V.pui)/100:V.a/I.a};
+ const rapport=()=>{const I=ideal();return proc==='mag'?V.vf/I.vf:proc==='mig'?(50+V.pui)/100:aeff()/I.a};
  const percage=()=>(.9+.55*ep)/Math.pow(Math.max(.4,rapport()),1.5); /* secondes sur place avant le trou */
  const larg=(E,n=passe)=>S*Math.max(2,Math.min(12,(NP>1?3.2+1.8*n:4.5)*Math.pow(E,.9)));
  const rond=(x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
@@ -188,26 +230,23 @@ function atelier(m){const L=100,dir=((main==='d')!==(proc==='arc'))?-1:1;
    if(T0){const u=Math.min(L,(performance.now()-T0)/1000*(VIT[proc][0]+VIT[proc][1])/2);g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.arc(sx(u),sy(0),S*1.6,0,7);g.stroke()}}
   for(const t of trous){rond(sx(t.u),sy(t.y),t.r*S*1.35,'#c4621a');rond(sx(t.u),sy(t.y),t.r*S,'#05070a')}
   if(!pts.some(p=>p.passe===passe)){rond(sx(0),sy(0),14,'#2fbf7f');g.fillStyle='#fff';g.font='15px system-ui';g.fillText('départ',sx(0)-22,sy(0)-22)}
-  /* pince de masse */
-  const px=masse.pose?sx(masse.u):40,py=masse.pose?sy(masse.y):36;
-  g.strokeStyle='#111';g.lineWidth=7;g.beginPath();g.moveTo(px,py);g.quadraticCurveTo(px-30,py+60,dir>0?0:W,H);g.stroke();
-  g.fillStyle=masse.pose?(masse.serre?'#2fbf7f':'#e8b23a'):'#b9c2cf';g.save();g.translate(px,py);g.rotate(masse.serre?0:-.35);g.fillRect(-26,-12,52,10);g.fillRect(-26,4,52,10);g.restore();rond(px,py+1,5,'#333');
-  g.fillStyle='#fff';g.font='13px system-ui';g.fillText(masse.pose?(masse.serre?'masse serrée':'toucher pour serrer'):'MASSE : glisser sur la pièce',Math.max(4,Math.min(W-170,px-26)),py+32);
   if(down){const x=down.x,y=down.y,c=down.chauffe,r=26+40*Math.min(1,c);const R=g.createRadialGradient(x,y,1,x,y,r);R.addColorStop(0,'#fff');R.addColorStop(.3,'#ffd27a');R.addColorStop(1,'rgba(255,150,40,0)');rond(x,y,r,R);
    if(c>.75){rond(x,y,S*2.2*c,'rgba(90,30,0,.75)')}
    g.save();if(piece==='tube'){g.translate(x,y);g.rotate((theta(down.u)-90)*Math.PI/300*dir);g.translate(-x,-y)}
    g.strokeStyle='#d7dde5';g.lineCap='round';g.lineWidth=14;g.beginPath();g.moveTo(x-dir*14,y+10);g.lineTo(x-dir*90,y+80);g.stroke();g.restore();
    if(apport(proc)&&(appuye!=null||performance.now()-(touches[touches.length-1]||-1e9)<220)){g.lineWidth=5;g.strokeStyle='#f4e3b0';g.beginPath();g.moveTo(x+dir*8,y+6);g.lineTo(x+dir*110,y+70);g.stroke()}}
-  /* vu à travers la visière : sombre quand l'arc est allumé */
-  if(down&&masque){const d=teinte-teinteIdeale(),x=down.x,y=down.y;
-   if(d<-1||(amperes()<60&&sensi<3)){const R=g.createRadialGradient(x,y,10,x,y,Math.max(W,H)*.8);R.addColorStop(0,'rgba(255,255,255,1)');R.addColorStop(.35,'rgba(255,255,255,.85)');R.addColorStop(1,'rgba(255,255,255,.35)');g.fillStyle=R;g.fillRect(0,0,W,H);g.fillStyle='#b00';g.font='bold 18px system-ui';g.fillText('COUP D\'ARC !',16,30)}
-   else{const a=d>1?.93:.42+.08*d,R=g.createRadialGradient(x,y,d>1?12:60,x,y,d>1?60:220);R.addColorStop(0,'rgba(5,15,8,0)');R.addColorStop(1,'rgba(5,15,8,'+a+')');g.fillStyle=R;g.fillRect(0,0,W,H)}}
-  else if(finArc&&performance.now()-finArc<600&&retard<.3&&amperes()>=100){g.fillStyle='rgba(255,255,255,.6)';g.fillRect(0,0,W,H)}
   /* vue en bout du tube : où l'on est */
   if(piece==='tube'){const cx=W-52,cy=52,th=theta(down?down.u:uMax)*Math.PI/180;g.strokeStyle='#cfd6e0';g.lineWidth=7;g.beginPath();g.arc(cx,cy,30,0,7);g.stroke();rond(cx+30*Math.sin(th)*dir,cy-30*Math.cos(th),8,'#f08c2e');
-   g.fillStyle='#fff';g.font='12px system-ui';g.fillText('12 h',cx-12,cy-36);g.fillText(posit+(NP>1?' · '+NOMS[passe]:''),Math.min(cx-30,W-110),cy+52)}}
- function etat(u,y,v){const r=evalue(v);instab=!masse.serre||Math.abs(masse.y)>H*.38/S;
-  if(instab){r.E*=.75+.5*Math.random();r.def.push('masse')}
+   g.fillStyle='#fff';g.font='12px system-ui';g.fillText('12 h',cx-12,cy-36);g.fillText(posit+(NP>1?' · '+NOMS[passe]:''),Math.min(cx-30,W-110),cy+52)}loupe()}
+
+ function loupe(){if(!down)return;const R=Math.max(46,Math.min(76,W*.2)),z=3,k=dpr,x=down.x,y=down.y,sw=2*R*k/z;
+  let lx=Math.max(R+6,Math.min(W-R-6,x)),ly=y-R-70;if(ly<R+6)ly=y+R+100;ly=Math.min(H-R-6,Math.max(R+6,ly));
+  g.save();g.setTransform(1,0,0,1,0,0);g.beginPath();g.arc(lx*k,ly*k,R*k,0,7);g.clip();
+  g.fillStyle='#1f2a36';g.fillRect((lx-R)*k,(ly-R)*k,2*R*k,2*R*k);
+  g.drawImage(cv,Math.max(0,Math.min(cv.width-sw,x*k-sw/2)),Math.max(0,Math.min(cv.height-sw,y*k-sw/2)),sw,sw,(lx-R)*k,(ly-R)*k,2*R*k,2*R*k);g.restore();
+  g.save();g.setTransform(dpr,0,0,dpr,0,0);g.strokeStyle='#fff';g.lineWidth=4;g.beginPath();g.arc(lx,ly,R,0,7);g.stroke();g.strokeStyle='#ffb454';g.lineWidth=2;g.beginPath();g.arc(lx,ly,R+3,0,7);g.stroke();
+  g.fillStyle='#fff';g.font='bold 12px system-ui';g.fillText('loupe ×3',lx-R*.55,ly+R+16);g.restore()}
+ function etat(u,y,v){const r=evalue(v);instab=false;
   if(tig(proc)&&V.courant!==(proc==='alu'?'AC':'DC'))r.def.push('courant');
   if(Math.abs(y)>4.5)r.def.push('ecart');
   if(joint==='bout'&&passe===0){if(prep==='droit'){if(ep>=5)r.def.push('prepa_pene');else if(gap>3)r.def.push('prepa_perc');else if(ep>2&&gap<.5)r.def.push('prepa_colle')}
@@ -215,7 +254,6 @@ function atelier(m){const L=100,dir=((main==='d')!==(proc==='arc'))?-1:1;
   if(piece==='tube'){const th=theta(u),pl=posit==='PC'||posit==='H-L045'||th>130;
    if(pl&&r.E>1.12)r.def.push('gravite');if(posit==='PJ'&&v<(VIT[proc][0]+VIT[proc][1])/2)r.def.push('descente');
    if(mat==='inox'&&!envers&&passe===0)r.def.push('envers')}
-  if(teinte<teinteIdeale()-1||(amperes()<60&&sensi<3))r.def.push('coup');
   return r}
  function bouge(x,y){const t=performance.now();
   const s=dir>0?x:W-x;if(s>down.haut){cam=Math.min(Math.max(0,L*S+2*marge-W),cam+(gain-1)*(s-down.haut));down.haut=s}
@@ -244,10 +282,7 @@ function atelier(m){const L=100,dir=((main==='d')!==(proc==='arc'))?-1:1;
  const pos=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
  cv.onpointerdown=e=>{e.preventDefault();if(down||porte)return;
   if(e.pointerType==='touch'&&(e.width>160||e.height>160))return; /* paume */
-  const [x,y]=pos(e),px=masse.pose?sx(masse.u):40,py=masse.pose?sy(masse.y):36;
-  if(Math.hypot(x-px,y-py)<46){porte={id:e.pointerId,x,y,bouge:false};try{cv.setPointerCapture(e.pointerId)}catch(_){}return}
-  if(!masse.pose){dit('Pas d\'arc : pose d\'abord la pince de masse sur la pièce.');return}
-  if(!masque){dit('DANGER : pas de soudage sans masque ! Baisse la visière.');return}
+  const [x,y]=pos(e);
   const faits=pts.filter(p=>p.passe===passe),p=faits.length?faits[faits.length-1].b:[0,0];if(Math.hypot(x-sx(p[0]),y-sy(p[1]))>70){dit(faits.length?'Repars de la fin du cordon.':'Pars du point vert.');return}
   if(faits.length&&Math.hypot(U(x)-p[0],Y(y)-p[1])>1.5)reprises.push([p[0],p[1]]);
   try{cv.setPointerCapture(e.pointerId)}catch(_){}
@@ -257,7 +292,6 @@ function atelier(m){const L=100,dir=((main==='d')!==(proc==='arc'))?-1:1;
  cv.onpointerup=cv.onpointercancel=e=>{if(porte&&e.pointerId===porte.id){if(!porte.bouge&&masse.pose){masse.serre=!masse.serre}else if(masse.pose&&Math.hypot(sx(masse.u)-40,sy(masse.y)-36)<40)masse.pose=false;porte=null;
     dit(!masse.pose?'Pose la pince de masse.':masse.serre?(Math.abs(masse.y)>H*.38/S?'La pince est sur la table, loin : pose-la sur la pièce.':'Masse serrée. Pars du point vert.'):'Touche la pince pour la serrer.');dessin();return}
   if(down&&e.pointerId===down.id){down=null;finArc=performance.now();q('#ps').hidden=!(passe<NP-1&&uMax>=L*.9);dessin()}};
- q('#mq').onclick=()=>{masque=!masque;q('#mq').textContent=masque?'Masque baissé ✓':'Baisser le masque';dit(masque?'Masque baissé, teinte DIN '+teinte+'.':'Masque relevé.')};
  q('#ps').onclick=()=>{passe++;uMax=0;res=0;cam=0;T0=0;q('#ps').hidden=true;dit('Passe de '+NOMS[passe]+' : nettoie, puis repars du point de départ.');dessin()};
  const fermer=()=>{clearInterval(T);A.remove();obs.disconnect()};
  const obs=new ResizeObserver(()=>{if(!A.isConnected)return obs.disconnect();if(cv.clientWidth!==W||cv.clientHeight!==H){taille();dessin()}});
@@ -305,6 +339,6 @@ function atelier(m){const L=100,dir=((main==='d')!==(proc==='arc'))?-1:1;
    if((p.def.includes('proj')||p.def.includes('masse'))&&alea(k,6)<.4)rond(sx(p.b[0])+(alea(k,7)-.5)*S*14,sy(p.b[1])+(alea(k,8)-.5)*S*16,S*.3,'#d9b27c')});
   for(const t of trous){rond(sx(t.u),sy(t.y),t.r*S*1.35,'#c4621a');rond(sx(t.u),sy(t.y),t.r*S,'#05070a')}}
  taille();obs.observe(cv);const T=setInterval(tic,100);
- dit(masse.pose&&masse.serre?'Pars du point vert.':'Glisse la pince de masse sur la pièce, puis touche-la pour la serrer.');dessin()}
+ dit('Pars du point vert.');dessin()}
 window.simu=simu;
 })();
