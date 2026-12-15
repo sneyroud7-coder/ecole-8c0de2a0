@@ -144,10 +144,10 @@ function atelier(m){const L=100,dir=((main==='d')!==(proc==='arc'))?-1:1;
  const A=document.createElement('div');A.id='atelier';
  const sl=c=>`<label><b>${c[1]}</b> : <output id="g-${c[0]}"></output><input type="range" data-c="${c[0]}" min="${c[2]}" max="${c[3]}" step="${c[4]}" value="${V[c[0]]}"></label>`;
  const libre=main==='g'?'droite':'gauche';
- A.innerHTML=`<div class="haut"><span id="vit"></span><button type="button" id="mq">Baisser le masque</button><button type="button" id="ps" hidden>Passe suivante</button><button type="button" id="raz">Refaire</button><button type="button" id="fin" style="background:#c2410c">Noter</button><button type="button" id="quit">Fermer</button></div><canvas aria-label="Pièce à souder"></canvas>
+ A.innerHTML=`<div class="haut"><span id="vit"></span><span id="chk" style="flex:0 0 100%;font-size:.9rem"></span><button type="button" id="mq">Baisser le masque</button><button type="button" id="ps" hidden>Passe suivante</button><button type="button" id="raz">Refaire</button><button type="button" id="fin" style="background:#c2410c">Noter</button><button type="button" id="quit">Fermer</button></div><canvas aria-label="Pièce à souder"></canvas>
  <div class="bas">${GESTE.map(sl).join('')}</div>${apport(proc)?`<div class="bas" style="justify-content:${main==='g'?'flex-end':'flex-start'}"><button id="bag" type="button">BAGUETTE<br><small>main ${libre}</small></button></div>`:''}`;
  document.body.appendChild(A);
- const q=s=>A.querySelector(s),cv=q('canvas'),g=cv.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1),dit=t=>{q('#vit').textContent=t};
+ const q=s=>A.querySelector(s),cv=q('canvas'),g=cv.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1),dit=t=>{q('#vit').textContent=t;etape()};function etape(){const a=masse.pose&&masse.serre,b=masque;q('#chk').innerHTML=`<b style="color:${a?'#59f08a':'#ffb454'}">① Pince ${a?'serrée ✓':'à poser et serrer'}</b> · <b style="color:${b?'#59f08a':'#ffb454'}">② Masque ${b?'baissé ✓':'à baisser'}</b> · <b style="color:${a&&b?'#59f08a':'#9aa5b3'}">③ Soude</b>`;const mq=q('#mq');mq.style.outline=(!b&&a)?'3px solid #ffb454':'';mq.style.background=b?'#14532d':''};
  const montrer=()=>GESTE.forEach(c=>{q('#g-'+c[0]).textContent=c[0]==='dist'?DIST[V.dist]:V[c[0]]+' '+c[6]});
  A.querySelectorAll('[data-c]').forEach(x=>x.oninput=()=>{V[x.dataset.c]=+x.value;montrer()});montrer();
  let W,H,S,gain,marge=44,cam=0,pts=[],trous=[],down=null,porte=null,uMax=0,res=0,touches=[],appuye=null,colleB=0,pollu=0,T0=0,hist=[],ancre=null,instab=false,masque=false,passe=0,finArc=0;
@@ -243,7 +243,7 @@ function atelier(m){const L=100,dir=((main==='d')!==(proc==='arc'))?-1:1;
   bag.onpointerup=bag.onpointercancel=e=>{if(e.pointerId!==appuye)return;appuye=null;bag.style.background=''};bag.oncontextmenu=e=>e.preventDefault()}
  const pos=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
  cv.onpointerdown=e=>{e.preventDefault();if(down||porte)return;
-  if(e.pointerType==='touch'&&(e.width>70||e.height>70))return; /* paume */
+  if(e.pointerType==='touch'&&(e.width>160||e.height>160))return; /* paume */
   const [x,y]=pos(e),px=masse.pose?sx(masse.u):40,py=masse.pose?sy(masse.y):36;
   if(Math.hypot(x-px,y-py)<46){porte={id:e.pointerId,x,y,bouge:false};try{cv.setPointerCapture(e.pointerId)}catch(_){}return}
   if(!masse.pose){dit('Pas d\'arc : pose d\'abord la pince de masse sur la pièce.');return}
