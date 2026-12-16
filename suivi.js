@@ -32,6 +32,7 @@ addEventListener('visibilitychange',()=>{if(!document.hidden)maj()});
 const lire=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},ecrire=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
 const C=window.RECOMP,TOUS=lire('suivi-membres')||[];
 /* mode essai (active dans l'espace adultes) : pas de connexion demandee, rien n'est compte */
+if(sessionStorage.getItem('essai'))return;
 if(localStorage.getItem('suivi-essai')){const t=()=>{const e=document.createElement('a');e.textContent='Essai';e.title='Mode essai : rien n\'est compté';e.href=(location.pathname.includes('/allemand-')?'../ecole-8c0de2a0/':C?'../':'')+'adultes/';e.style.cssText='position:fixed;top:6px;right:6px;z-index:9000;font:11px system-ui,sans-serif;padding:3px 8px;opacity:.85;border-radius:20px;background:#ffe08a;color:#1c2233;text-decoration:none;border:1px solid #c9a227';document.body.append(e)};document.body?t():addEventListener('DOMContentLoaded',t);return}
 if(!TOUS.length)return;
 if(location.pathname.includes('/login/'))return;
