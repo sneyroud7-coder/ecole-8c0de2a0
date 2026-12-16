@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head><script src="../minijeux.js"></script>
-<meta charset="utf-8"><script src="../essai.js"></script>
+<meta charset="utf-8"><script src="../essai.js"></script><script src="../profils.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TS Multiples, diviseurs et divisions</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -609,7 +609,8 @@ function choisirProfil(){let coul=COULS[(D.p.length*3)%COULS.length],uni='neutre
   <input class="rc-in" id="rc-n" maxlength="12" autocomplete="off" placeholder="${esc(C.exemple)}">
   <div class="rc-cols" id="rc-cols">${COULS.map(c=>`<button class="rc-col" data-c="${c}" style="background:${c}" aria-label="Couleur" aria-pressed="${c===coul}"></button>`).join('')}</div>
   <p class="rc-note">Mon univers (modifiable plus tard) :</p>${uBoutons('neutre')}
-  <div class="rc-row"><button class="rc-btn go" id="rc-ok">C'est moi !</button>${prof()?'<button class="rc-btn" id="rc-x">Annuler</button>':''}</div>`,!prof());
+  <div class="rc-row"><button class="rc-btn go" id="rc-ok">C'est moi !</button>${prof()?'<button class="rc-btn" id="rc-x">Annuler</button>':''}${D.p.length?'<button class="rc-btn" id="rc-ger">Supprimer ou remettre à zéro</button>':''}</div>`,!prof());
+ {const g=o.querySelector('#rc-ger');if(g)g.onclick=()=>{const f=fenetre('<h2>Profils</h2><div id="rp-prof"></div><div class="rc-row"><button class="rc-btn go" id="rc-x">Retour</button></div>',true);PROFILS.monter(f.querySelector('#rp-prof'));f.querySelector('#rc-x').onclick=choisirProfil}}
  o.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{D.a=b.dataset.p;save();fermer()});
  o.querySelector('#rc-cols').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;coul=b.dataset.c;o.querySelectorAll('.rc-col').forEach(x=>x.setAttribute('aria-pressed',x===b))};
  const ok=()=>{const n=o.querySelector('#rc-n').value.trim().replace(/\s+/g,' ');if(!n){o.querySelector('#rc-n').focus();return}
@@ -1024,7 +1025,7 @@ function espaceParent(){if(!CP)return;const p=PP();p.vu=auj();saveP();majTab();
  const fiche=(t,n,e,ouvre)=>`<details class="rp-f" id="rp-fi-${t}"${ouvre||ficheOuverte===t?' open':''}><summary><b>${esc(TYP[t].nom)}</b>${n?` <span class="rp-n">${n} fois en 30 jours</span>`:''}</summary>
   ${e&&e.ex.length?`<p class="rc-note">Exemples récents : ${e.ex.map(esc).join(' · ')}</p>`:''}
   <p><b>Pourquoi cette erreur :</b> ${TYP[t].pourquoi}</p><p><b>Comment aider en 5 min :</b> ${TYP[t].aider}</p><p><b>À éviter de dire :</b> ${TYP[t].eviter}</p></details>`;
- const corps=ongletP==='idee'?'<div id="rp-idee"></div>':ongletP==='suivi'?suiviHtml(p):ongletP==='src'?(CP.sources||''):ongletP==='comp'?comprendreHtml():ongletP==='err'?`<p>${p.n?`Depuis le début : <b>${p.ok}</b> bonne${p.ok>1?'s':''} réponse${p.ok>1?'s':''} sur <b>${p.n}</b>.`:'Pas encore de réponse enregistrée pour ce profil.'} Moments ensemble cette semaine : <b>${semaine(p)}</b>.</p>
+ const corps=ongletP==='prof'?'<div id="rp-prof"></div>':ongletP==='idee'?'<div id="rp-idee"></div>':ongletP==='suivi'?suiviHtml(p):ongletP==='src'?(CP.sources||''):ongletP==='comp'?comprendreHtml():ongletP==='err'?`<p>${p.n?`Depuis le début : <b>${p.ok}</b> bonne${p.ok>1?'s':''} réponse${p.ok>1?'s':''} sur <b>${p.n}</b>.`:'Pas encore de réponse enregistrée pour ce profil.'} Moments ensemble cette semaine : <b>${semaine(p)}</b>.</p>
    ${L.length?`<h3>Ses erreurs fréquentes (30 derniers jours)</h3>${L.map(([t,n,e],i)=>fiche(t,n,e,i===0)).join('')}`:'<p>Aucune erreur enregistrée ces 30 derniers jours.</p>'}
    ${autres.length?`<h3>Autres erreurs courantes dans cette matière</h3>${autres.map(t=>fiche(t,0,null,false)).join('')}`:''}`
   :ongletP==='ens'&&CP.adulte?`<p>${CP.ensIntro||''}</p><h3>Idées de points de 2 minutes</h3><ul class="rp-ul">${CP.moments.map(m=>`<li>${m}</li>`).join('')}</ul><p class="rc-note">Le bouton « Fait » en fin de séance compte ces points.</p>`
@@ -1034,12 +1035,12 @@ function espaceParent(){if(!CP)return;const p=PP();p.vu=auj();saveP();majTab();
    <p class="rc-note">Le bouton « Fait ensemble » en fin de séance compte ces moments (aucun code, c'est une affaire de confiance).</p>`
   :`<p class="rp-avert">Fiches courtes à relire (pas encore validées). Les sources sont citées pour pouvoir vérifier.</p>${VEILLE.map(v=>`<details class="rp-f"><summary><b>${v.t}</b></summary><p>${v.idee}</p><p><b>En pratique :</b> ${v.faire}</p><p class="rc-note">Sources : ${v.src}</p></details>`).join('')}`;
  const o=fenetre(WT(`<h2>Espace parent</h2><p class="rc-note">Profil : <b>${esc((prof()||{n:'invité'}).n)}</b>. Les explications données à l'enfant après chaque erreur sont regroupées ici.</p>
-  <div class="rc-row" id="rp-tabs">${(CP.adulte?[['suivi','Suivi'],['err','Erreurs et comment aider'],['ens','Moments ensemble'],['src','Sources'],['idee','Proposer une amélioration']]:[['suivi','Suivi'],['err','Erreurs et comment aider'],['ens','Moments ensemble'],['comp','Apprendre en 1 minute'],['veille','Veille éducation'],['idee','Proposer une amélioration']]).map(([k,n])=>`<button class="rc-btn" data-o="${k}" aria-pressed="${k===ongletP}">${n}</button>`).join('')}</div>
+  <div class="rc-row" id="rp-tabs">${(CP.adulte?[['suivi','Suivi'],['err','Erreurs et comment aider'],['ens','Moments ensemble'],['src','Sources'],['prof','Profils : supprimer, remettre à zéro'],['idee','Proposer une amélioration']]:[['suivi','Suivi'],['err','Erreurs et comment aider'],['ens','Moments ensemble'],['comp','Apprendre en 1 minute'],['veille','Veille éducation'],['prof','Profils : supprimer, remettre à zéro'],['idee','Proposer une amélioration']]).map(([k,n])=>`<button class="rc-btn" data-o="${k}" aria-pressed="${k===ongletP}">${n}</button>`).join('')}</div>
   <div class="rp-corps">${corps}</div>${svHtml()}<div class="rc-row"><button class="rc-btn go" id="rp-x">Fermer</button></div>`));
  o.querySelector('.rc-box').classList.add('rp-box');
  o.querySelector('#rp-tabs').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;ongletP=b.dataset.o;espaceParent()};
  o.querySelector('#rp-x').onclick=fermer;
- svBind(o);if(ongletP==='idee'&&window.IDEES)window.IDEES.monter(o.querySelector('#rp-idee'));
+ svBind(o);if(ongletP==='prof')PROFILS.monter(o.querySelector('#rp-prof'));if(ongletP==='idee'&&window.IDEES)window.IDEES.monter(o.querySelector('#rp-idee'));
  o.querySelectorAll('[data-fiche]').forEach(b=>b.onclick=()=>{ongletP='err';ficheOuverte=b.dataset.fiche;espaceParent();const f=document.getElementById('rp-fi-'+ficheOuverte);ficheOuverte=null;if(f)try{f.scrollIntoView({block:'center'})}catch(e){}});
  if(ongletP==='err'&&ficheOuverte===null){}}
 let tabP=null;
