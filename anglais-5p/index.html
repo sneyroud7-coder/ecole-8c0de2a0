@@ -377,7 +377,9 @@ phrase:{nom:'Petite phrase à compléter',enfant:'Lis la traduction en français
 }};</script>
 <!--RECOMP-DEBUT : seance + recompense mini-jeu (1 min de jeu pour 15 min de travail, au prorata) -->
 <style>
-.rc-pill{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));z-index:9000;display:flex;align-items:center;gap:8px;padding:5px 14px 5px 5px;border-radius:999px;background:#1d2140;color:#fff;font:700 14px/1.15 system-ui,-apple-system,"Segoe UI",sans-serif;border:2px solid #fff;box-shadow:0 4px 14px rgb(0 0 0/.28);cursor:pointer;min-height:50px;text-align:left}
+/* barre du haut, dans la page : ne recouvre jamais un bouton du jeu */
+.rc-haut{display:flex;flex-wrap:wrap;align-items:center;gap:8px;box-sizing:border-box;width:100%;flex:none;padding:max(6px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 6px max(12px,env(safe-area-inset-left,0px))}
+.rc-pill{position:relative;display:flex;align-items:center;gap:8px;padding:5px 14px 5px 5px;border-radius:999px;background:#1d2140;color:#fff;font:700 14px/1.15 system-ui,-apple-system,"Segoe UI",sans-serif;border:2px solid #fff;box-shadow:0 4px 14px rgb(0 0 0/.28);cursor:pointer;min-height:50px;text-align:left}
 .rc-pill:focus-visible,.rc-btn:focus-visible,.rc-col:focus-visible,.rc-in:focus-visible{outline:3px solid #ffb000;outline-offset:2px}
 .rc-av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:900 17px system-ui,sans-serif;color:#fff;flex:none;position:relative}
 .rc-av svg{position:absolute;inset:-3px;width:44px;height:44px;transform:rotate(-90deg)}
@@ -408,7 +410,7 @@ phrase:{nom:'Petite phrase à compléter',enfant:'Lis la traduction en français
 .rc-game canvas{border-radius:16px;touch-action:none;display:block}
 .rc-game p{color:#c9cfee;margin:0;font:600 14px system-ui,sans-serif;text-align:center;max-width:420px}
 .rc-game .rc-btn{min-height:40px;padding:6px 12px;font-size:14px}
-@media print{.rc-pill,.rc-ov,.rc-game{display:none!important}}
+@media print{.rc-haut,.rc-pill,.rc-ov,.rc-game{display:none!important}}
 .rp-box{max-width:720px}
 .rp-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
 .rp-tiles div{background:#f3f6ff;border-radius:12px;padding:8px 10px}.rp-tiles b{display:block;font:900 22px/1.1 system-ui,sans-serif;color:#191919}.rp-tiles span{font-size:12px;color:#666}
@@ -430,7 +432,7 @@ phrase:{nom:'Petite phrase à compléter',enfant:'Lis la traduction en français
 .rp-ens h3{margin-top:10px}
 .rp-rap{background:#fff4d6;border-radius:12px;padding:8px 12px;margin-top:12px!important;font-size:15px}
 .rp-lien{background:none;border:0;padding:0;font:inherit;font-weight:800;text-decoration:underline;color:#1d2a55;cursor:pointer}
-.rp-tab{position:fixed;left:max(12px,env(safe-area-inset-left,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));z-index:9000;min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid #1d2140;background:#fff;color:#1d2140;font:800 14px system-ui,sans-serif;box-shadow:0 4px 14px rgb(0 0 0/.18);cursor:pointer}
+.rp-tab{position:relative;order:2;min-width:44px;min-height:44px;padding:8px 10px;border-radius:999px;border:2px solid #1d2140;background:#fff;color:#1d2140;font:800 14px system-ui,sans-serif;box-shadow:0 4px 14px rgb(0 0 0/.18);cursor:pointer}
 .rp-tab.du::after{content:"";position:absolute;top:-2px;right:-2px;width:12px;height:12px;border-radius:50%;background:#e5484d;border:2px solid #fff}
 .rp-tab:focus-visible,.rp-lien:focus-visible{outline:3px solid #ffb000;outline-offset:2px}
 .rp-f{border:1px solid #dfe3f2;border-radius:12px;padding:6px 12px;margin:8px 0}.rp-f summary{cursor:pointer;min-height:34px;padding-top:4px}
@@ -475,7 +477,7 @@ let last=Date.now(),jeu=null,ouvert=null,repos=false;
 ['pointerdown','keydown','input','wheel'].forEach(t=>addEventListener(t,()=>{last=Date.now()},{capture:true,passive:true}));
 
 const pill=document.createElement('button');pill.type='button';pill.className='rc-pill';pill.setAttribute('aria-label','Ma séance et mon mini-jeu');
-document.body.append(pill);pill.onclick=()=>panneau();
+const haut=document.createElement('div');haut.className='rc-haut';haut.append(pill);document.body.prepend(haut);pill.onclick=()=>panneau();
 function majPill(){const p=prof();
  if(!p){pill.innerHTML=T(`<span class="rc-av" style="background:#5b5bd6">?</span><span>Qui travaille ?<small>Touche ici</small></span>`);return}
  const f=Math.min(1,p.seance/(D.obj*60)),r=19,L=2*Math.PI*r;
@@ -939,7 +941,9 @@ function svBind(o){if(!window.RC_CLES||!o.querySelector('#rp-exp'))return;const 
    const u=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='progression-'+C.app+'-'+d.date.slice(0,10)+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);o.querySelector('#rp-sv').textContent='Fichier enregistré (dossier Téléchargements).'};
   o.querySelector('#rp-imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const sv=o.querySelector('#rp-sv');try{const d=JSON.parse(r.result);if(!d||d.appli!==C.app||typeof d.cles!=='object')throw 0;
     if(!confirm('Remplacer la progression de cet appareil par celle du fichier du '+String(d.date).slice(0,10)+' ?'))return;const ok=cles();Object.keys(d.cles).forEach(k=>{if(ok.includes(k)&&typeof d.cles[k]==='string')localStorage.setItem(k,d.cles[k])});location.reload()}catch(_){sv.textContent="Ce fichier n'est pas une sauvegarde de cette appli."}};r.readAsText(f)}}
-function espaceParent(){if(!CP)return;const p=PP();p.vu=auj();saveP();majTab();
+/* verrou adulte : une operation a resoudre avant l'espace parent (pas dans les applis d'adultes) */
+function verrouParent(){const o=fenetre('<h2>Espace parent</h2><div id="rp-ver"></div><div class="rc-row"><button class="rc-btn" id="rc-x">Retour</button></div>');o.querySelector('#rc-x').onclick=fermer;PROFILS.verrou(o.querySelector('#rp-ver'),()=>espaceParent(true))}
+function espaceParent(ok){if(!CP)return;if(ok!==true&&!CP.adulte)return verrouParent();const p=PP();p.vu=auj();saveP();majTab();
  const L=Object.entries(p.e).map(([t,e])=>[t,n30(e),e]).filter(x=>TYP[x[0]]&&x[1]>0).sort((a,b)=>b[1]-a[1]);
  const autres=Object.keys(TYP).filter(t=>!L.some(x=>x[0]===t));
  const fiche=(t,n,e,ouvre)=>`<details class="rp-f" id="rp-fi-${t}"${ouvre||ficheOuverte===t?' open':''}><summary><b>${esc(TYP[t].nom)}</b>${n?` <span class="rp-n">${n} fois en 30 jours</span>`:''}</summary>
@@ -958,14 +962,14 @@ function espaceParent(){if(!CP)return;const p=PP();p.vu=auj();saveP();majTab();
   <div class="rc-row" id="rp-tabs">${(CP.adulte?[['suivi','Suivi'],['err','Erreurs et comment aider'],['ens','Moments ensemble'],['src','Sources'],['prof','Profils : supprimer, remettre à zéro'],['idee','Proposer une amélioration']]:[['suivi','Suivi'],['err','Erreurs et comment aider'],['ens','Moments ensemble'],['comp','Apprendre en 1 minute'],['veille','Veille éducation'],['prof','Profils : supprimer, remettre à zéro'],['idee','Proposer une amélioration']]).map(([k,n])=>`<button class="rc-btn" data-o="${k}" aria-pressed="${k===ongletP}">${n}</button>`).join('')}</div>
   <div class="rp-corps">${corps}</div>${svHtml()}<div class="rc-row"><button class="rc-btn go" id="rp-x">Fermer</button></div>`));
  o.querySelector('.rc-box').classList.add('rp-box');
- o.querySelector('#rp-tabs').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;ongletP=b.dataset.o;espaceParent()};
+ o.querySelector('#rp-tabs').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;ongletP=b.dataset.o;espaceParent(true)};
  o.querySelector('#rp-x').onclick=fermer;
- svBind(o);if(ongletP==='prof')PROFILS.monter(o.querySelector('#rp-prof'));if(ongletP==='idee'&&window.IDEES)window.IDEES.monter(o.querySelector('#rp-idee'));
- o.querySelectorAll('[data-fiche]').forEach(b=>b.onclick=()=>{ongletP='err';ficheOuverte=b.dataset.fiche;espaceParent();const f=document.getElementById('rp-fi-'+ficheOuverte);ficheOuverte=null;if(f)try{f.scrollIntoView({block:'center'})}catch(e){}});
+ svBind(o);if(ongletP==='prof')PROFILS.monter(o.querySelector('#rp-prof'),!CP.adulte);if(ongletP==='idee'&&window.IDEES)window.IDEES.monter(o.querySelector('#rp-idee'));
+ o.querySelectorAll('[data-fiche]').forEach(b=>b.onclick=()=>{ongletP='err';ficheOuverte=b.dataset.fiche;espaceParent(true);const f=document.getElementById('rp-fi-'+ficheOuverte);ficheOuverte=null;if(f)try{f.scrollIntoView({block:'center'})}catch(e){}});
  if(ongletP==='err'&&ficheOuverte===null){}}
 let tabP=null;
 function majTab(){if(!tabP)return;tabP.classList.toggle('du',rappelDu(PP()))}
-if(CP){tabP=document.createElement('button');tabP.type='button';tabP.className='rp-tab';tabP.textContent=CP.onglet||'Parent';tabP.setAttribute('aria-label','Espace parent');tabP.onclick=()=>espaceParent();document.body.append(tabP);majTab()}
+if(CP){tabP=document.createElement('button');tabP.type='button';tabP.className='rp-tab';tabP.textContent=CP.onglet||'👪';tabP.title=CP.onglet||'Espace parent';if(!CP.onglet)tabP.style.cssText='font-size:22px;line-height:1;padding:6px 10px';tabP.setAttribute('aria-label','Espace parent');tabP.onclick=()=>espaceParent();haut.append(tabP);majTab()}
 
 majPill();
 if(!verif()&&C.profils)setTimeout(choisirProfil,600);

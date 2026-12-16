@@ -7,6 +7,12 @@
    c|jeu|id|date               affichage seulement : compter depuis cette date (passee)
    « |s » a la fin (appareil seulement) : effacer aussi les exercices communs aux profils */
 (()=>{
+/* memoire pleine : toute ecriture refusee affiche un message (une fois, puis au plus toutes les 10 minutes) */
+let PLEIN=0;function plein(){if(Date.now()-PLEIN<6e5)return;PLEIN=Date.now();const v=()=>{if(document.getElementById('memoire-pleine'))return;const d=document.createElement('div');d.id='memoire-pleine';d.setAttribute('role','alert');
+ d.style.cssText='position:fixed;left:12px;right:12px;top:12px;z-index:2147483601;max-width:520px;margin:auto;background:#b3261e;color:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;font:16px/1.4 system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.3)';
+ d.innerHTML='<span style="flex:1"><b>Mémoire de l\'appareil pleine.</b> Ce qui est fait maintenant n\'est pas enregistré. Préviens un adulte.</span><button type="button" style="font:700 15px system-ui,sans-serif;min-height:44px;padding:8px 14px;border:0;border-radius:10px;background:#fff;color:#1c2233;width:auto;margin:0">OK</button>';
+ d.querySelector('button').onclick=()=>d.remove();document.body.append(d)};document.body?v():addEventListener('DOMContentLoaded',v)}
+try{const ecrit=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){try{return ecrit.call(this,k,v)}catch(e){plein();throw e}}}catch(e){}
 const APPS={ts:['TS maths','ts-multiples-diviseurs-v1'],ecriture:['Écriture','ecriture-attachee-v1'],logo:['Logo'],'course-calculs':['Calculs','course-calculs-v1'],cantons:['Cantons'],anglais:['Anglais 5P','anglais-unit3-v1'],
  'anglais-adultes':['Anglais adultes','anglais-adultes-v1',1],soudure:['Soudure','soudure-v1',1]};
 const lire=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},ecr=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
@@ -40,20 +46,27 @@ function restaurer(k){const C=lire('profils-corbeille',[]),o=C.find(x=>x.k===k);
  if(o.b){if(neuf&&neuf.h)for(const d in neuf.h)if(!(o.b.h||{})[d])(o.b.h=o.b.h||{})[d]=neuf.h[d];B[o.id]=o.b;ecr(BK(o.a),B)}
  const S=APPS[o.a][1];if(S&&o.s!=null){if(APPS[o.a][2]){const t=lire(S,{});t[o.id]=o.s;ecr(S,t)}else if(o.quoi==='z'||localStorage.getItem(S)===null)localStorage.setItem(S,o.s)}
  if(o.c)localStorage.setItem('clins-v1-'+o.id,o.c);ecr('profils-corbeille',C.filter(x=>x.k!==k))}
-function appliquer(){const auj=jour(),srv=lire('suivi-bloques',null),L=srv||[],faits=[];
- for(const o of lire('profils-ops',[])){if(o.t==='r')restaurer(o.k);else if(o.t==='x'){const k=supprimer(o.a,o.id);if(k)faits.push(k)}
-  else{const k=zero(o.a,o.id,{d:auj,m:o.s?'|s':'',base:'1'},'');if(k)faits.push(k)}}
- localStorage.removeItem('profils-ops');
- if(srv)for(const o of lire('profils-corbeille',[]))if(o.src&&!srv.includes(o.src))restaurer(o.k);
+/* une sauvegarde n'est remise d'office que pour une SUPPRESSION annulee, et seulement si le profil n'est plus la.
+   Remise a zero annulee ou remplacee : on ne touche a rien ; la sauvegarde passe dans la liste « Remettre comme avant » du jeu. */
+function annulees(srv){let C=lire('profils-corbeille',[]);const orph=C.filter(o=>o.src&&!srv.includes(o.src));if(!orph.length)return;
+ for(const o of orph)if(o.src.startsWith('x|')&&!lire(DK(o.a),{p:[]}).p.some(p=>p.id===o.id))restaurer(o.k);
+ C=lire('profils-corbeille',[]);let ch=false;for(const o of C)if(o.src&&!srv.includes(o.src)){o.src='';ch=true}if(ch)ecr('profils-corbeille',C)}
+/* marques deja appliquees sur cet appareil : les 6 dernieres, pour ne jamais en rejouer une ancienne */
+const deja=(F,c,k)=>[].concat(F[c]||[]).includes(k);
+function appliquer(){const auj=jour(),srv=lire('suivi-bloques',null),L=srv||[],faits=[],essai=f=>{try{f()}catch(e){console.error('profils',e)}};
+ const ops=lire('profils-ops',[]);localStorage.removeItem('profils-ops');
+ for(const o of ops)essai(()=>{if(o.t==='r')restaurer(o.k);else if(o.t==='x'){const k=supprimer(o.a,o.id);if(k)faits.push(k)}
+  else{const k=zero(o.a,o.id,{d:auj,m:o.s?'|s':'',base:'1'},'');if(k)faits.push(k)}});
+ if(srv)essai(()=>annulees(srv));
  const F=lire('profils-faits',{}),P=lire('profils-plan',[]);
- for(const a in APPS){const D=lire(DK(a),null);if(!D||!D.p)continue;for(const p of D.p.slice()){const c=a+'|'+p.id,x=L.find(m=>m==='x|'+c||m==='x|m|'+p.id);if(x){supprimer(a,p.id,x);continue}
-  for(const [src,liste] of [['srv',L],['app',P]]){const e=effet(liste,c,auj),f=F[src+c];if(!e||f===e.k)continue;F[src+c]=e.k;const v=lire(BK(a),{})[p.id];if(v&&v.debut>e.d)continue;zero(a,p.id,e,src==='srv'?e.m:'')}}}
- ecr('profils-faits',F);
+ for(const a in APPS){const D=lire(DK(a),null);if(!D||!D.p)continue;for(const p of D.p.slice())essai(()=>{const c=a+'|'+p.id,x=L.find(m=>m==='x|'+c||m==='x|m|'+p.id);if(x){supprimer(a,p.id,x);return}
+  for(const [src,liste] of [['srv',L],['app',P]]){const e=effet(liste,c,auj),n=src+c;if(!e||deja(F,n,e.k))continue;const v=lire(BK(a),{})[p.id],avant=F[n];
+   F[n]=[e.k,...[].concat(avant||[])].slice(0,6);try{ecr('profils-faits',F);if(!(v&&(v.debut>e.d||v.debut===e.d&&e.m[0]==='r')))zero(a,p.id,e,src==='srv'?e.m:'')}catch(x){F[n]=avant;try{ecr('profils-faits',F)}catch(y){}throw x}}})}
  const M=lire('suivi-membres',null);if(M&&M.some(m=>L.includes('x|m|'+m.id)))ecr('suivi-membres',M.filter(m=>!L.includes('x|m|'+m.id)));
  const moi=lire('suivi-membre',null);if(moi&&L.includes('x|m|'+moi.id))localStorage.removeItem('suivi-membre');return faits}
 let FAITS=[];try{FAITS=appliquer()}catch(e){console.error('profils',e)}
 /* une marque vient d'arriver et n'est pas encore appliquee sur cet appareil */
-const enAttente=()=>{const L=lire('suivi-bloques',[]),F=lire('profils-faits',{});return Object.keys(APPS).some(a=>(lire(DK(a),{p:[]}).p||[]).some(p=>{const c=a+'|'+p.id,e=effet(L,c,jour());return L.includes('x|'+c)||L.includes('x|m|'+p.id)||!!e&&F['srv'+c]!==e.k}))};
+const enAttente=()=>{const L=lire('suivi-bloques',[]),F=lire('profils-faits',{});return Object.keys(APPS).some(a=>(lire(DK(a),{p:[]}).p||[]).some(p=>{const c=a+'|'+p.id,e=effet(L,c,jour());return L.includes('x|'+c)||L.includes('x|m|'+p.id)||!!e&&!deja(F,'srv'+c,e.k)}))};
 
 /* ---- barre « Annuler » ---- */
 const BT='font:600 15px system-ui,sans-serif;min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid #2f6fd6;background:#fff;color:#1d4fa8;margin:6px 6px 0 0;cursor:pointer;width:auto',ROUGE=BT+';background:#b3261e;border-color:#b3261e;color:#fff',CH='display:block;width:100%;box-sizing:border-box;padding:10px;font:16px system-ui,sans-serif;border:1px solid #c5cbda;border-radius:10px;background:#fff;color:#1c2233;margin:4px 0';
@@ -62,7 +75,15 @@ function barre(texte,sec,annule,fin){let v=document.getElementById('profils-barr
  const t=document.createElement('span');t.style.flex='1';t.textContent=texte;const b=document.createElement('button');b.type='button';b.style.cssText='font:700 15px system-ui,sans-serif;min-height:44px;padding:8px 14px;border:0;border-radius:10px;background:#ffd23f;color:#1c2233;width:auto;margin:0;white-space:nowrap';
  v.append(t,b);document.body.append(v);let n=sec;const maj=()=>{b.textContent=`Annuler (${n})`};maj();const h=setInterval(()=>{if(--n<=0){clearInterval(h);v.remove();if(fin)fin()}else maj()},1000);b.onclick=()=>{clearInterval(h);v.remove();annule()}}
 const recharger=(ops,mess)=>{ecr('profils-ops',ops);if(mess)sessionStorage.setItem('profils-mess',mess);location.reload()};
-addEventListener('DOMContentLoaded',()=>{const m=sessionStorage.getItem('profils-mess');sessionStorage.removeItem('profils-mess');if(m&&FAITS.length)barre(m,12,()=>recharger(FAITS.map(k=>({t:'r',k}))))});
+addEventListener('DOMContentLoaded',()=>{const m=sessionStorage.getItem('profils-mess');sessionStorage.removeItem('profils-mess');if(m&&!FAITS.length)plein();if(m&&FAITS.length)barre(m,12,()=>recharger(FAITS.map(k=>({t:'r',k}))))});
+
+/* ---- verrou adulte : une operation a resoudre ; 3 erreurs = 30 secondes d'attente ---- */
+let FAUX=0,ATT=0;const h_=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function verrou(el,ok){const a=h_(13,19),b=h_(6,9),c=h_(12,39);el.innerHTML=`<form style="border:1px solid #dfe3f2;border-radius:12px;padding:10px 12px;margin:8px 0"><b>Réservé aux adultes</b><p style="margin:4px 0">Pour continuer, calculez :</p><label style="font:700 20px system-ui,sans-serif">${a} × ${b} + ${c} =<input name="v" inputmode="numeric" autocomplete="off" maxlength="4" style="${CH}"></label><p role="alert" style="margin:4px 0;font-size:15px;min-height:22px"></p><button style="${BT}">Continuer</button></form>`;
+ const f=el.querySelector('form'),al=f.querySelector('[role=alert]');f.onkeydown=e=>e.stopPropagation();try{f.v.focus({preventScroll:true})}catch(e){}
+ f.onsubmit=e=>{e.preventDefault();const r=Math.ceil((ATT-Date.now())/1e3);if(r>0){al.textContent=`Trop d'erreurs. Réessayez dans ${r} secondes.`;return}
+  if(+f.v.value.trim()===a*b+c&&f.v.value.trim()){FAUX=0;el.innerHTML='';ok();return}
+  if(!f.v.value.trim())return;if(++FAUX>=3){FAUX=0;ATT=Date.now()+3e4}verrou(el,ok);el.querySelector('[role=alert]').textContent=ATT>Date.now()?'Trop d\'erreurs. Attendez 30 secondes.':'Ce n\'est pas ça. Voici un autre calcul.'}}
 
 /* ---- formulaire commun : quand remettre a zero ---- */
 const formZero=(nom,plus,passe)=>`<form class="pf-z" style="border:1px solid #dfe3f2;border-radius:12px;padding:10px 12px;margin:8px 0"><b>Remettre à zéro ${esc(nom)} ?</b><p style="margin:4px 0;font-size:14px">Minutes, réponses, points et records repartent de zéro.</p>
@@ -74,7 +95,7 @@ function lier(zone,html,fait){zone.innerHTML=html;const f=zone.querySelector('fo
  if(f.q)f.q.onchange=()=>{zone.querySelectorAll('.pf-d').forEach(x=>x.style.display=f.q.value==='date'?'block':'none');f.d.required=f.q.value==='date'};f.onkeydown=e=>e.stopPropagation();f.onsubmit=e=>{e.preventDefault();zone.innerHTML='';fait(f)};f.scrollIntoView({block:'nearest'})}
 
 /* ---- liste des profils dans un jeu ---- */
-function monter(el){const A=(window.RECOMP||{}).app;if(!APPS[A])return;const rendre=()=>{const D=lire(DK(A),{p:[]}),P=lire('profils-plan',[]),C=lire('profils-corbeille',[]).filter(o=>o.a===A&&!o.src&&Date.now()-o.t<30*864e5);
+function monter(el,ouvert){const A=(window.RECOMP||{}).app;if(!APPS[A])return;if(ouvert!==true)return verrou(el,()=>monter(el,true));const rendre=()=>{const D=lire(DK(A),{p:[]}),P=lire('profils-plan',[]),C=lire('profils-corbeille',[]).filter(o=>o.a===A&&!o.src&&Date.now()-o.t<30*864e5);
  el.innerHTML=`<p style="font-size:14px">Les profils de ce jeu sur cet appareil. Une sauvegarde est gardée 30 jours ici.</p>${D.p.map(p=>`<div data-i="${esc(p.id)}" style="border:1px solid #dfe3f2;border-radius:12px;padding:10px 12px;margin:8px 0"><b>${esc(p.n)}</b>${P.filter(m=>m.includes('|'+A+'|'+p.id+'|')&&(m[0]==='r'||m.split('|')[3]>jour())).map(m=>`<p style="margin:4px 0;font-size:14px">${dire(m)} <button type="button" data-m="${esc(m)}" style="${BT};min-height:36px;padding:4px 10px">Annuler</button></p>`).join('')}<br><button type="button" class="pf-bz" style="${BT}">Remettre à zéro</button><button type="button" class="pf-bx" style="${BT};color:#b3261e;border-color:#b3261e">Supprimer</button><div class="pf-zone"></div></div>`).join('')||'<p>Aucun profil.</p>'}
  ${C.length?`<h3>Sauvegardes</h3>${C.map(o=>`<p style="margin:6px 0;font-size:14px">${esc(o.p.n)} : ${o.quoi==='x'?'supprimé':'remis à zéro'} le ${fr(jour(new Date(o.t)))} <button type="button" data-k="${o.k}" style="${BT};min-height:36px;padding:4px 10px">Remettre comme avant</button></p>`).join('')}`:''}
  <p style="font-size:13px;color:#5a6278">Les chiffres déjà envoyés se gèrent dans l'espace adultes (avec le code), pour tous les appareils à la fois.</p>`;
@@ -87,5 +108,5 @@ function monter(el){const A=(window.RECOMP||{}).app;if(!APPS[A])return;const ren
   c.querySelector('.pf-bx').onclick=()=>lier(z,formSuppr(p.n,tous),f=>recharger(cibles(f).map(([a,id])=>({t:'x',a,id})),p.n+' est supprimé.'));
   c.querySelector('.pf-bz').onclick=()=>lier(z,formZero(p.n,tous+commun,false),f=>{const q=f.q.value,s=f.s&&f.s.checked?'|s':'',T=cibles(f);if(q==='now'||q==='date'&&f.d.value<=jour())return recharger(T.map(([a,id])=>({t:'z',a,id,s:!!s})),p.n+' est remis à zéro.');
    let N=lire('profils-plan',[]);for(const [a,id] of T){const deb=(q==='date'?'z':'r')+'|'+a+'|'+id+'|';N=N.filter(m=>!m.startsWith(deb));N.push(deb+(q==='date'?f.d.value+'|P|'+minute():q+'|'+jour())+s)}ecr('profils-plan',N);rendre()})})};rendre()}
-window.PROFILS={APPS,effet,ligneVue,dire,jour,minute,barre,lier,formZero,formSuppr,monter,enAttente};
+window.PROFILS={verrou,APPS,effet,ligneVue,dire,jour,minute,barre,lier,formZero,formSuppr,monter,enAttente};
 })();

@@ -33,9 +33,11 @@ addEventListener('visibilitychange',()=>{if(!document.hidden)maj()});
 (()=>{const URL_S='https://script.google.com/macros/s/AKfycbyvE3CjyngqNrMF-1g8c-ayHWJ7tHIFXqViT8qhHcvfmFrL1Lkq1H5BMLIOmdrCXZUnNg/exec';
 const lire=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},ecrire=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
 const C=window.RECOMP,TOUS=(lire('suivi-membres')||[]).filter(m=>!(lire('suivi-bloques')||[]).includes('x|m|'+m.id));
+/* dans un jeu, le bouton va dans la barre du haut au lieu de flotter */
+const enHaut=e=>{const h=document.querySelector('.rc-haut');if(h){e.style.position='static';e.style.marginLeft='auto';e.style.order=3;h.append(e)}else document.body.append(e)};
 /* mode essai (active dans l'espace adultes) : pas de connexion demandee, rien n'est compte */
 if(sessionStorage.getItem('essai'))return;
-if(localStorage.getItem('suivi-essai')){const t=()=>{const e=document.createElement('a');e.textContent='Essai';e.title='Mode essai : rien n\'est compté';e.href=(location.pathname.includes('/allemand-')?'../ecole-8c0de2a0/':C?'../':'')+'adultes/';e.style.cssText='position:fixed;top:6px;right:6px;z-index:9000;font:11px system-ui,sans-serif;padding:3px 8px;opacity:.85;border-radius:20px;background:#ffe08a;color:#1c2233;text-decoration:none;border:1px solid #c9a227';document.body.append(e)};document.body?t():addEventListener('DOMContentLoaded',t);return}
+if(localStorage.getItem('suivi-essai')){const t=()=>{const e=document.createElement('a');e.textContent='Essai';e.title='Mode essai : rien n\'est compté';e.href=(location.pathname.includes('/allemand-')?'../ecole-8c0de2a0/':C?'../':'')+'adultes/';e.style.cssText='position:fixed;top:6px;right:6px;z-index:9000;font:11px system-ui,sans-serif;padding:3px 8px;opacity:.85;border-radius:20px;background:#ffe08a;color:#1c2233;text-decoration:none;border:1px solid #c9a227';enHaut(e)};document.body?t():addEventListener('DOMContentLoaded',t);return}
 if(!TOUS.length)return;
 if(location.pathname.includes('/login/'))return;
 /* espace de chaque appli ; un parent voit tout */
@@ -55,7 +57,7 @@ const boite=()=>{let v=document.getElementById('qui');if(!v){v=document.createEl
 const B='font:inherit;display:block;width:100%;max-width:320px;margin:10px auto;padding:14px;border-radius:12px;border:1px solid #c5cbda;';
 function entrer(m,v){if(v)v.remove();if(profil(m))return;if(!app)accueil(m);
  const c=document.createElement('button');c.textContent=m.nom+' · changer';c.style.cssText='position:fixed;top:6px;right:6px;z-index:9000;font:13px system-ui,sans-serif;padding:8px 10px;border-radius:20px;border:1px solid #c5cbda;background:#fff;color:#1c2233';
- c.onclick=()=>{localStorage.removeItem('suivi-membre');location.href=(app==='allemand'?'../ecole-8c0de2a0/':C?'../':'')+'login/'};document.body.append(c)}
+ c.onclick=()=>{localStorage.removeItem('suivi-membre');location.href=(app==='allemand'?'../ecole-8c0de2a0/':C?'../':'')+'login/'};enHaut(c)}
 function choisir(){const v=boite();v.innerHTML='<h2>Qui es-tu ?</h2>'+L.map(m=>`<button style="${B}background:#fff" data-i="${m.id}">${esc(m.nom)}</button>`).join('');
  v.querySelectorAll('button').forEach(b=>b.onclick=()=>mdp(L.find(m=>m.id===b.dataset.i)))}
 function mdp(m){const v=boite();v.innerHTML=`<form><h2>${esc(m.nom)}</h2><p>${m.neuf?'Première fois : choisis ton mot de passe (4 caractères au moins).':''}</p><input type="password" autocapitalize="none" autocorrect="off" spellcheck="false" minlength="4" placeholder="Mot de passe" autocomplete="${m.neuf?'off':'current-password'}" required style="${B}"><button style="${B}background:#2f6fd6;color:#fff">Entrer</button><p role="alert"></p><p><small>Mot de passe oublié ? Demande à un adulte.</small></p><button type="button" style="${B}background:none">Retour</button></form>`;

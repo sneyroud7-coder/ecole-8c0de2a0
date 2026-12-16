@@ -18,4 +18,4 @@ addEventListener('DOMContentLoaded',()=>{
  if(dossier){b.style.cssText+=';position:fixed;top:4px;left:50%;transform:translateX(-50%);z-index:9000;font-size:11px;white-space:nowrap;padding:3px 10px';b.innerHTML=b.innerHTML.replace('Mode essai : enfant fictif, 10 minutes, rien n\'est enregistré.','Essai');b.querySelector('a').onclick=e=>{e.preventDefault();location.href='../'};b.querySelector('a').textContent='Autres jeux'}
  else{document.querySelectorAll('a.c').forEach(a=>{if(!Object.keys(APPS).some(d=>a.getAttribute('href')===d+'/'))a.style.display='none'});
   document.querySelectorAll('h2').forEach(t=>{let e=t.nextElementSibling,vu=false;while(e&&e.tagName==='A'){vu=vu||e.style.display!=='none';e=e.nextElementSibling}if(!vu)t.style.display='none'})}
- document.body.prepend(b)})})();
+ const h=document.querySelector('.rc-haut');if(dossier&&h){b.style.position='static';b.style.transform='none';b.style.margin='0 0 0 auto';b.style.order=3;h.append(b)}else document.body.prepend(b)})})();
