@@ -1,0 +1,9 @@
+[
+ {"id":"choix","etat":"faite","titre":"L'enfant choisit son mini-jeu au lieu d'un tirage au hasard"},
+ {"id":"sens","etat":"faite","titre":"Vélo, cheval, tracteur et fusée roulent dans le bon sens"},
+ {"id":"adultes","etat":"faite","titre":"Trois mini-jeux pour adultes, avec des mots anglais"},
+ {"id":"tour","etat":"faite","titre":"Nouveaux mini-jeux : la tour de briques et le jeu de rythme"},
+ {"id":"profil","etat":"proposee","titre":"Une progression par enfant","detail":"Dans TS maths, Écriture, Calculs et Anglais 5P, la progression est commune à tous les profils d'un même appareil. Chaque enfant aurait la sienne."},
+ {"id":"erreurs","etat":"proposee","titre":"Revoir ses erreurs le lendemain","detail":"Chaque séance commencerait par 3 questions ratées la veille, toujours dans les 15 minutes."},
+ {"id":"majuscules","etat":"proposee","titre":"Les majuscules attachées","detail":"Dans Écriture, les majuscules sont en traits simples. On ajouterait une étape avec les vraies majuscules attachées."}
+]

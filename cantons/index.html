@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><script src="../essai.js"></script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><meta name="robots" content="noindex,nofollow"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#d23b3b">
+<!doctype html><html><head><script src="../minijeux.js"></script><meta charset=utf8><script src="../essai.js"></script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><meta name="robots" content="noindex,nofollow"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#d23b3b">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{}));</script>
 </head><body>
 <title>Quiz cantons suisses</title>
@@ -349,7 +349,7 @@ function panneau(){const p=verif();
   ${C.jeuOptionnel?`<h3>Mini-jeu de récompense</h3><div class="rc-row"><button class="rc-btn" id="rc-off" aria-pressed="${!p.off}">${p.off?'Désactivé : l\'activer':'Activé : le désactiver'}</button></div>`:''}
   ${CP?`<h3>Parent</h3><div class="rc-row"><button class="rc-btn" id="rc-par">Espace parent</button></div>`:''}
   ${C.profils?`<h3>Profil</h3><div class="rc-row"><button class="rc-btn" id="rc-chg">Changer de profil</button></div>`:''}${CP?'':svHtml()}`);
- const bj=o.querySelector('#rc-jouer');if(bj)bj.onclick=jouer;
+ const bj=o.querySelector('#rc-jouer');if(bj)bj.onclick=choisirJeu;
  const bo=o.querySelector('#rc-off');if(bo)bo.onclick=()=>{p.off=!p.off;save();panneau()};
  o.querySelector('#rc-x').onclick=fermer;
  o.querySelector('#rc-fin').onclick=()=>{p.fini=1;save();finSeance(true)};
@@ -387,7 +387,7 @@ function finSeance(avant){const p=prof();if(!p)return;
   ${window.RC_FIN_EXTRA?window.RC_FIN_EXTRA():''}
   ${bilanP()}
   <div class="rc-row">${sansJeu(p)?'':`<button class="rc-btn go" id="rc-jouer" ${p.banque<10?'disabled':''}>Jouer à mon mini-jeu</button>`}<button class="rc-btn${sansJeu(p)?' go':''}" id="rc-stop">J'ai fini pour aujourd'hui</button><button class="rc-btn" id="rc-encore">Encore une séance</button></div>`,true);
- {const b=o.querySelector('#rc-jouer');if(b)b.onclick=jouer}
+ {const b=o.querySelector('#rc-jouer');if(b)b.onclick=choisirJeu}
  o.querySelector('#rc-encore').onclick=()=>{p.seance=0;p.fini=0;save();fermer()};
  o.querySelector('#rc-stop').onclick=finJour;
  bilanBind(o);
@@ -430,7 +430,7 @@ window.RC_UNIV=uCur;
 window.RC_BRAVO=(liste)=>{const U=UNIV[uCur()];const l=U.enc.length?U.enc:(liste&&liste.length?liste:['Bravo !']);return l[Math.floor(Math.random()*l.length)]};
 window.RC_UEMO=()=>UNIV[uCur()].e;
 const uJeu=()=>UNIV[uCur()].jeu||null;
-function em(g,c,x,y,s){g.save();g.font=s+'px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(c,x,y);g.restore()}
+function em(g,c,x,y,s){g.save();g.fillStyle='#000';g.font=s+'px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(c,x,y);g.restore()}
 const uBoutons=(cur)=>`<div class="rc-row" id="rc-univ">${uListe().map(k=>`<button class="rc-btn" data-u="${k}" aria-pressed="${k===cur}">${UNIV[k].e} ${UNIV[k].n}</button>`).join('')}</div>`;
 function uEpisode(p){const u=uCur(),U=UNIV[u];if(!U.ep.length)return '';p.ep=p.ep||{};const i=p.ep[u]||0;p.ep[u]=i+1;save();
  return `<div class="rc-fun" style="text-align:left"><b>${U.e} ${U.n}</b><br>${U.ep[i%U.ep.length]}</div>`}
@@ -455,7 +455,7 @@ const JEUX=[
     else if(o.k===1){g.fillStyle='#8d8f99';g.beginPath();g.ellipse(x,o.y,26,20,0,0,7);g.fill();g.fillStyle='#a9abb4';g.beginPath();g.ellipse(x-6,o.y-6,10,7,0,0,7);g.fill()}
     else{g.fillStyle='#5d3b1e';rr(g,x-30,o.y-12,60,24,6);g.fill();g.fillStyle='#ffd23f';g.fillRect(x-24,o.y-4,10,8);g.fillRect(x+14,o.y-4,10,8)}}
    if(s.inv>0&&Math.floor(s.inv*10)%2)return;
-   if(UJ){em(g,UJ.hero,s.x,470,62);return}
+   if(UJ){if(UJ.haut)UJ.haut(g,s.x,470);else em(g,UJ.hero,s.x,470,62);return}
    const x=s.x,y=470;g.fillStyle='#111';[[-24,-24],[16,-24],[-24,14],[16,14]].forEach(([a,b])=>{rr(g,x+a,y+b,8,16,3);g.fill()});
    g.fillStyle='#e5484d';rr(g,x-20,y-34,40,66,12);g.fill();g.fillStyle='#bfe3ff';rr(g,x-14,y-22,28,14,4);g.fill();rr(g,x-14,y+12,28,10,4);g.fill();g.fillStyle='#ffd23f';g.fillRect(x-14,y-34,8,4);g.fillRect(x+6,y-34,8,4)}},
  {id:'monstre',nom:'Le petit monstre sauteur',aide:'Saute par-dessus les obstacles : espace ou flèche du haut, ou touche l\'écran.',
@@ -475,7 +475,7 @@ const JEUX=[
    const UJ=uJeu();for(const o of s.obs){if(UJ){em(g,UJ.obs[o.k?0:1],o.x+o.w/2,430-o.h/2,Math.max(o.w,o.h)+8)}else if(o.k){g.fillStyle='#2e8b57';rr(g,o.x,430-o.h,o.w,o.h,8);g.fill();g.fillStyle='#246b44';g.fillRect(o.x+o.w/2-2,430-o.h+6,4,o.h-10)}
     else{g.fillStyle='#8d8f99';g.beginPath();g.moveTo(o.x,430);g.lineTo(o.x+o.w*.3,430-o.h);g.lineTo(o.x+o.w*.75,430-o.h*.8);g.lineTo(o.x+o.w,430);g.fill()}}
    if(s.inv>0&&Math.floor(s.inv*10)%2)return;
-   if(UJ){em(g,UJ.hero,70,404+s.y,58);return}
+   if(UJ){(UJ.cote||((g,x,y,t)=>em(g,UJ.hero,x,y,t)))(g,70,404+s.y,58);return}
    const x=70,y=410+s.y;g.fillStyle='#8e4ec6';g.beginPath();g.ellipse(x,y,24,22,0,0,7);g.fill();
    g.fillStyle='#6d34a3';g.beginPath();g.moveTo(x-16,y-16);g.lineTo(x-10,y-34);g.lineTo(x-4,y-20);g.moveTo(x+4,y-20);g.lineTo(x+12,y-34);g.lineTo(x+16,y-14);g.fill();
    g.fillRect(x-16,y+16,10,10);g.fillRect(x+6,y+16,10,10);
@@ -593,11 +593,15 @@ const JEUX=[
    g.fillStyle='#111';g.font='bold 15px system-ui';g.textAlign='left';if(s.combo>1)g.fillText('Série ×'+s.combo,12,24);
    if(s.ban>0){g.globalAlpha=Math.min(1,s.ban);g.fillStyle='#111';g.fillRect(0,170,W,64);g.fillStyle='#ffd23f';g.font='italic 900 30px system-ui';g.textAlign='center';g.fillText(s.m?'ROUND : LES BAMBOUS':'ROUND : LES CIBLES',W/2,212);g.globalAlpha=1}}}
 ];
+if(window.MINIJEUX)window.MINIJEUX(JEUX,UNIV,{W,H,R,rr,em});
 
-function jouer(){const p=prof();if(!p||p.banque<10)return;fermer();try{document.activeElement&&document.activeElement.blur()}catch(e){}
- /* change de jeu à chaque fois ; celui de l'univers revient le plus souvent */
- const dern=p.dernier,uk=uCur(),pool=JEUX.filter(j=>!j.u||j.u===uk||uk==='neutre'),fav=uk!=='neutre'&&pool.find(j=>j.u===uk),autres=pool.filter(j=>j.id!==dern&&j!==fav);
- const J=fav&&dern!==fav.id&&Math.random()<.65?fav:autres[Math.floor(Math.random()*autres.length)];p.dernier=J.id;save();
+/* choix du mini-jeu : ceux de l'univers d'abord, puis deux autres qui changent a chaque fois */
+function choisirJeu(){const p=prof();if(!p||p.banque<10)return;const uk=uCur(),pool=JEUX.filter(j=>j.u===uk||!UNIV[uk].seul&&(!j.u||uk==='neutre'&&(!j.adulte||C.adulte)));
+ const mel=a=>a.map(j=>[j.id===p.dernier?2:Math.random(),j]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]),fav=uk==='neutre'?[]:mel(pool.filter(j=>j.u===uk)),L=fav.concat(mel(pool.filter(j=>!fav.includes(j)))).slice(0,3);
+ const o=fenetre(`<h2>${C.adulte?'Quel mini-jeu ?':'À quoi veux-tu jouer ?'}</h2><p>${mmss(p.banque)} de jeu gagné${p.banque>=120?'es':''}.</p><div class="rc-row" style="flex-direction:column;align-items:stretch">${L.map(j=>`<button class="rc-btn" data-j="${j.id}" style="text-align:left;font-size:17px"><span style="font-size:26px;margin-right:10px" aria-hidden="true">${j.ic||'🎲'}</span>${JN(j)}${p.best[j.id]?` <small style="font-weight:400">(record ${p.best[j.id]})</small>`:''}</button>`).join('')}</div>`,true);
+ o.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>jouer(JEUX.find(j=>j.id===b.dataset.j)))}
+function jouer(J){const p=prof();if(!p||p.banque<10)return;fermer();try{document.activeElement&&document.activeElement.blur()}catch(e){}
+ p.dernier=J.id;save();
  const o=document.createElement('div');o.className='rc-game';o.setAttribute('role','dialog');o.setAttribute('aria-label','Mini-jeu');
  o.innerHTML=`<div class="rc-hud" style="width:100%;max-width:420px"><span>${JN(J)}</span><span>Temps <b id="rc-t"></b></span><span>Score <b id="rc-s">0</b></span></div><canvas id="rc-c"></canvas><p>${J.aide}</p><button class="rc-btn" id="rc-gard">Arrêter et garder le reste</button>`;
  document.body.append(o);
@@ -778,7 +782,7 @@ function espaceParent(){if(!CP)return;const p=PP();p.vu=auj();saveP();majTab();
  const fiche=(t,n,e,ouvre)=>`<details class="rp-f" id="rp-fi-${t}"${ouvre||ficheOuverte===t?' open':''}><summary><b>${esc(TYP[t].nom)}</b>${n?` <span class="rp-n">${n} fois en 30 jours</span>`:''}</summary>
   ${e&&e.ex.length?`<p class="rc-note">Exemples récents : ${e.ex.map(esc).join(' · ')}</p>`:''}
   <p><b>Pourquoi cette erreur :</b> ${TYP[t].pourquoi}</p><p><b>Comment aider en 5 min :</b> ${TYP[t].aider}</p><p><b>À éviter de dire :</b> ${TYP[t].eviter}</p></details>`;
- const corps=ongletP==='suivi'?suiviHtml(p):ongletP==='src'?(CP.sources||''):ongletP==='comp'?comprendreHtml():ongletP==='err'?`<p>${p.n?`Depuis le début : <b>${p.ok}</b> bonne${p.ok>1?'s':''} réponse${p.ok>1?'s':''} sur <b>${p.n}</b>.`:'Pas encore de réponse enregistrée pour ce profil.'} Moments ensemble cette semaine : <b>${semaine(p)}</b>.</p>
+ const corps=ongletP==='idee'?'<div id="rp-idee"></div>':ongletP==='suivi'?suiviHtml(p):ongletP==='src'?(CP.sources||''):ongletP==='comp'?comprendreHtml():ongletP==='err'?`<p>${p.n?`Depuis le début : <b>${p.ok}</b> bonne${p.ok>1?'s':''} réponse${p.ok>1?'s':''} sur <b>${p.n}</b>.`:'Pas encore de réponse enregistrée pour ce profil.'} Moments ensemble cette semaine : <b>${semaine(p)}</b>.</p>
    ${L.length?`<h3>Ses erreurs fréquentes (30 derniers jours)</h3>${L.map(([t,n,e],i)=>fiche(t,n,e,i===0)).join('')}`:'<p>Aucune erreur enregistrée ces 30 derniers jours.</p>'}
    ${autres.length?`<h3>Autres erreurs courantes dans cette matière</h3>${autres.map(t=>fiche(t,0,null,false)).join('')}`:''}`
   :ongletP==='ens'&&CP.adulte?`<p>${CP.ensIntro||''}</p><h3>Idées de points de 2 minutes</h3><ul class="rp-ul">${CP.moments.map(m=>`<li>${m}</li>`).join('')}</ul><p class="rc-note">Le bouton « Fait » en fin de séance compte ces points.</p>`
@@ -788,12 +792,12 @@ function espaceParent(){if(!CP)return;const p=PP();p.vu=auj();saveP();majTab();
    <p class="rc-note">Le bouton « Fait ensemble » en fin de séance compte ces moments (aucun code, c'est une affaire de confiance).</p>`
   :`<p class="rp-avert">Fiches courtes à relire (pas encore validées). Les sources sont citées pour pouvoir vérifier.</p>${VEILLE.map(v=>`<details class="rp-f"><summary><b>${v.t}</b></summary><p>${v.idee}</p><p><b>En pratique :</b> ${v.faire}</p><p class="rc-note">Sources : ${v.src}</p></details>`).join('')}`;
  const o=fenetre(WT(`<h2>Espace parent</h2><p class="rc-note">Profil : <b>${esc((prof()||{n:'invité'}).n)}</b>. Les explications données à l'enfant après chaque erreur sont regroupées ici.</p>
-  <div class="rc-row" id="rp-tabs">${(CP.adulte?[['suivi','Suivi'],['err','Erreurs et comment aider'],['ens','Moments ensemble'],['src','Sources']]:[['suivi','Suivi'],['err','Erreurs et comment aider'],['ens','Moments ensemble'],['comp','Apprendre en 1 minute'],['veille','Veille éducation']]).map(([k,n])=>`<button class="rc-btn" data-o="${k}" aria-pressed="${k===ongletP}">${n}</button>`).join('')}</div>
+  <div class="rc-row" id="rp-tabs">${(CP.adulte?[['suivi','Suivi'],['err','Erreurs et comment aider'],['ens','Moments ensemble'],['src','Sources'],['idee','Proposer une amélioration']]:[['suivi','Suivi'],['err','Erreurs et comment aider'],['ens','Moments ensemble'],['comp','Apprendre en 1 minute'],['veille','Veille éducation'],['idee','Proposer une amélioration']]).map(([k,n])=>`<button class="rc-btn" data-o="${k}" aria-pressed="${k===ongletP}">${n}</button>`).join('')}</div>
   <div class="rp-corps">${corps}</div>${svHtml()}<div class="rc-row"><button class="rc-btn go" id="rp-x">Fermer</button></div>`));
  o.querySelector('.rc-box').classList.add('rp-box');
  o.querySelector('#rp-tabs').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;ongletP=b.dataset.o;espaceParent()};
  o.querySelector('#rp-x').onclick=fermer;
- svBind(o);
+ svBind(o);if(ongletP==='idee'&&window.IDEES)window.IDEES.monter(o.querySelector('#rp-idee'));
  o.querySelectorAll('[data-fiche]').forEach(b=>b.onclick=()=>{ongletP='err';ficheOuverte=b.dataset.fiche;espaceParent();const f=document.getElementById('rp-fi-'+ficheOuverte);ficheOuverte=null;if(f)try{f.scrollIntoView({block:'center'})}catch(e){}});
  if(ongletP==='err'&&ficheOuverte===null){}}
 let tabP=null;

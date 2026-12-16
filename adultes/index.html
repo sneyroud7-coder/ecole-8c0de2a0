@@ -4,7 +4,7 @@
 input,select{width:100%;background:#fff;box-sizing:border-box;font:inherit;padding:12px;border:1px solid #c5cbda;border-radius:10px}
 button{font:inherit;padding:12px 18px;border:0;border-radius:10px;background:#2f6fd6;color:#fff;margin-top:12px}button.l{background:none;color:#2f6fd6;padding:12px 0;text-decoration:underline}
 .ong{display:flex;gap:6px;position:sticky;top:0;z-index:5;background:#f4f6fb;padding:6px 0}.ong button{flex:1;margin:0;background:#fff;color:#2f6fd6;border:1px solid #c5cbda}.ong button.on{background:#2f6fd6;color:#fff}small{color:#5a6278}h2{font-size:20px;margin:0 0 6px}h3{font-size:16px;margin:14px 0 4px}svg{display:block}table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:4px;border-bottom:1px solid #e3e6ee;text-align:left}summary{padding:10px 0;color:#2f6fd6}p{margin:8px 0 2px}#m{color:#b3261e}button.bl{background:#b3261e}button.bl.on{background:#1f9a6a}</style></head><body><main>
-<p><a href="../">← Accueil</a></p><h1>Espace adultes</h1><p id="m" role="alert"></p><div id="e"></div></main><script>
+<p><a href="../">← Accueil</a></p><h1>Espace adultes</h1><p id="m" role="alert"></p><div id="e"></div></main><script src="../idee.js"></script><script>
 const URL_S='https://script.google.com/macros/s/AKfycbyvE3CjyngqNrMF-1g8c-ayHWJ7tHIFXqViT8qhHcvfmFrL1Lkq1H5BMLIOmdrCXZUnNg/exec';
 const NOMS={ts:'TS maths',ecriture:'Écriture',logo:'Logo','course-calculs':'Calculs',cantons:'Cantons',anglais:'Anglais 5P','anglais-adultes':'Anglais adultes',soudure:'Soudure',allemand:'Allemand'};
 const $=s=>document.querySelector(s),E=$('#e'),msg=t=>{$('#m').textContent=t||''};
@@ -52,10 +52,10 @@ const fr=d=>d.split('-').reverse().join('.');
 function detail(x){const g={};x.forEach(l=>{const j=g[l.date]||(g[l.date]={m:0,n:0,ok:0});j.m+=+l.minutes||0;j.n+=+l.n||0;j.ok+=+l.ok||0});
  return `<details><summary>Résultats jour par jour</summary><table><tr><th>Date</th><th>Minutes</th><th>Questions</th><th>Justes</th></tr>${Object.keys(g).sort().reverse().slice(0,30).map(d=>`<tr><td>${fr(d)}</td><td>${g[d].m}</td><td>${g[d].n}</td><td>${g[d].ok}${g[d].n?' ('+Math.round(g[d].ok/g[d].n*100)+' %)':''}</td></tr>`).join('')}</table></details>`}
 let ONG=localStorage.getItem('adultes-onglet')||'res';
-const barre=()=>`<div class="ong">${[['res','Résultats'],['log','Logins']].map(([k,n])=>`<button type="button" data-o="${k}" class="${ONG===k?'on':''}">${n}</button>`).join('')}</div>`;
+const barre=()=>`<div class="ong">${[['res','Résultats'],['log','Logins'],['ide','Idées']].map(([k,n])=>`<button type="button" data-o="${k}" class="${ONG===k?'on':''}">${n}</button>`).join('')}</div>`;
 function tableau(L){LG=L;const dep=jour(6),dep14=jour(13),N=noms(),g={};
  for(const l of L){const k=l.app==='allemand'?'allemand':l.pseudo.trim().toLowerCase(),mbr=MB.find(m=>l.cle.endsWith('|'+m.id));if(mbr)N[k]=mbr.nom;const pre=N[k],cle=pre?pre.toLowerCase():k;const p=g[cle]||(g[cle]={nom:pre||(l.app==='allemand'?'Allemand':l.pseudo),l:[],sur:{}});p.sur[k]=l.app==='allemand'?'Allemand':l.pseudo;(p.cles||(p.cles=new Set())).add(l.cle);if(mbr)p.cles.add('m|'+mbr.id);p.l.push(l)}
- E.innerHTML=barre()+(ONG==='log'?compte():(Object.values(g).sort((a,b)=>a.nom.localeCompare(b.nom)).map(p=>{const apps=[...new Set(p.l.map(l=>l.app))],jours=d=>new Set(p.l.filter(l=>l.date>=d&&(+l.minutes||+l.n)).map(l=>l.date)).size,
+ E.innerHTML=barre()+(ONG==='ide'?'<div class="c" id="ide"></div>':ONG==='log'?compte():(Object.values(g).sort((a,b)=>a.nom.localeCompare(b.nom)).map(p=>{const apps=[...new Set(p.l.map(l=>l.app))],jours=d=>new Set(p.l.filter(l=>l.date>=d&&(+l.minutes||+l.n)).map(l=>l.date)).size,
   s7=p.l.filter(l=>l.date>=dep),q=k=>s7.reduce((v,l)=>v+(+l[k]||0),0),
   tete=`<p><b>Fréquence :</b> ${jours(dep)} jours sur 7 · ${jours(dep14)} sur 14<br><b>Questions répondues (7 jours) :</b> ${q('n')}, dont ${q('ok')} justes</p>`,
   nomf=Object.entries(p.sur).map(([k,v])=>`<form class="nom" data-k="${esc(k)}"><label>Prénom pour « ${esc(v)} »</label><input value="${esc(N[k]||'')}" maxlength="30"><button>OK</button></form>`).join('');
@@ -64,15 +64,15 @@ function tableau(L){LG=L;const dep=jour(6),dep14=jour(13),N=noms(),g={};
    return `<h3>${esc(NOMS[a]||a)}</h3>7 jours : <b>${t('minutes')} min</b>, ${s.filter(l=>+l.minutes||+l.n).length} jours, ${t('n')?Math.round(t('ok')/t('n')*100)+' % de réussite':'pas de réponses'}<br><small>Dernière séance : ${esc(dern.split('-').reverse().join('.'))}${top?' · Erreur fréquente : '+esc(top):''}</small>${courbes(x)}${detail(x)}`};
   const b=[...p.cles].some(c=>BL.includes(c));
   return `<div class="c"><h2>${esc(p.nom)}${b?' · bloqué':''}</h2><button class="bl${b?' on':''}" data-b="${b?0:1}" data-c="${esc(JSON.stringify([...p.cles]))}">${b?'Débloquer':'Bloquer'}</button>${tete}${apps.map(bloc).join('')}<details><summary>Mettre le prénom</summary>${nomf}</details></div>`}).join('')||'<div class="c">Rien reçu pour l\'instant. Ouvrez un jeu sur l\'appareil de chaque personne.</div>'));
- if(ONG==='log')comptesBind();
+ if(ONG==='log')comptesBind();if(ONG==='ide')IDEES.monter($('#ide'),{adulte:true});
  E.querySelectorAll('.ong button').forEach(x=>x.onclick=()=>{ONG=x.dataset.o;localStorage.setItem('adultes-onglet',ONG);msg('');tableau(LG)});
  E.querySelectorAll('button.bl').forEach(x=>x.onclick=sur(async()=>{const j=await api({action:'bloquer',code:CODE,cles:JSON.parse(x.dataset.c),bloque:x.dataset.b==='1'});if(!j.ok)return msg('Blocage impossible.');BL=j.bloques;tableau(L)}));
  E.querySelectorAll('form.nom').forEach(f=>f.onsubmit=ev=>{ev.preventDefault();const M=noms(),v=f.querySelector('input').value.trim();if(v)M[f.dataset.k]=v;else delete M[f.dataset.k];localStorage.setItem('adultes-noms',JSON.stringify(M));tableau(L)})}
 if(location.hash==='#oubli')oubli();else login();
-</script><p id="ver" style="color:#8a90a2;font-size:12px;text-align:center">version 22 · œil : pas lancé</p><script>addEventListener('error',e=>{const v=document.getElementById('ver');if(v)v.textContent+=' · erreur : '+e.message})</script><script>(()=>{/* petit oeil pour voir le mot de passe */
+</script><p id="ver" style="color:#8a90a2;font-size:12px;text-align:center">version 23 · œil : pas lancé</p><script>addEventListener('error',e=>{const v=document.getElementById('ver');if(v)v.textContent+=' · erreur : '+e.message})</script><script>(()=>{/* petit oeil pour voir le mot de passe */
 const pose=i=>{if(i.dataset.oeil)return;i.dataset.oeil=1;const b=document.createElement('button');b.type='button';b.textContent='👁️';b.setAttribute('aria-label','Voir le mot de passe');
 b.style.cssText='width:auto;flex:0 0 auto;margin:0 0 0 6px;font-size:20px;padding:6px 10px;border-radius:10px;border:1px solid #c5cbda;background:#fff;color:#1c2233;line-height:1;cursor:pointer;vertical-align:middle';
 b.onclick=()=>{const v=i.type==='password';i.type=v?'text':'password';b.textContent=v?'🙈':'👁️';b.setAttribute('aria-label',v?'Cacher le mot de passe':'Voir le mot de passe');i.focus()};
 const w=document.createElement('span');w.style.cssText='width:100%;margin:8px auto;display:flex;align-items:center;justify-content:center;max-width:100%';i.replaceWith(w);w.append(i,b);i.style.flex='1 1 auto';i.style.minWidth='0';i.style.width='auto';i.style.margin='0'};
 const tout=()=>document.querySelectorAll('input[type=password]:not([data-oeil])').forEach(pose);
-const go=()=>{tout();const v=document.getElementById('ver');if(v)v.textContent='version 22 · œil : actif';new MutationObserver(tout).observe(document.body,{childList:true,subtree:true})};document.body?go():addEventListener('DOMContentLoaded',go)})();</script></body></html>
+const go=()=>{tout();const v=document.getElementById('ver');if(v)v.textContent='version 23 · œil : actif';new MutationObserver(tout).observe(document.body,{childList:true,subtree:true})};document.body?go():addEventListener('DOMContentLoaded',go)})();</script></body></html>
