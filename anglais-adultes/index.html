@@ -310,13 +310,13 @@ function lecon(){if(!L)return accueil();
   corps=`<p class="cons">Remettez la phrase dans l'ordre : <b>${esc(x.fr)}</b></p><div class="zone" id="zn">${q.pris.map((i,k)=>`<button class="tile" data-k="${k}">${esc(q.mots[i])}</button>`).join('')}</div><div class="tiles" id="tl">${q.mots.map((m,i)=>q.pris.includes(i)?'':`<button class="tile" data-i="${i}">${esc(m)}</button>`).join('')}</div><div class="act"><button class="btn" id="vo" ${q.pris.length<q.mots.length?'disabled':''}>Valider</button></div>`}
  ecran.innerHTML=`<div class="card">${tete}${corps}<div id="fb"></div><div class="act" id="suite" hidden><button class="btn" id="nx">Continuer</button></div></div>`;
  if(q.t==='ecoute')setTimeout(()=>dire(x.en),250);
- const fin=(ok,detail)=>{if(q.fini)return;q.fini=1;noter(x.id,ok);if(ok)L.ok++;if(ok){clinDernierEn=x.en.replace(/…/g,'').trim();if(++clinSerie%5===0&&Math.random()<.5)setTimeout(clinMontrer,700)}else{clinSerie=0;rateEn=x.en.replace(/…/g,'').trim();if(Math.random()<.3)setTimeout(rateMontrer,900)}
+ const fin=(ok,detail)=>{if(q.fini)return;q.fini=1;noter(x.id,ok);if(ok){L.ok++;if(window.RP_NOTE)RP_NOTE(true)}if(ok){clinDernierEn=x.en.replace(/…/g,'').trim();if(++clinSerie%5===0&&Math.random()<.5)setTimeout(clinMontrer,700)}else{clinSerie=0;rateEn=x.en.replace(/…/g,'').trim();if(Math.random()<.3)setTimeout(rateMontrer,900)}
   if(!ok){let t;
    if(q.t==='enfr'||q.t==='fren')t=/Faux ami/.test(x.rem)?'faux-ami':'sens';
    else if(q.t==='ecoute')t='oral';else if(q.t==='ordre')t='ordre';
    else{const v=($('#rw')||{}).value||'',r=norm(v),a=norm(x.en),sa=z=>z.replace(/'/g,'').replace(/\bim\b/g,'im');
     t=!r?'memoire':(r.replace(/'/g,'')===a.replace(/'/g,'')?'contraction':lev(r,a)<=Math.max(2,Math.floor(a.length/4))?'orthographe':'memoire')}
-   (L.err=L.err||[]).push(t);const p=P();p.errs=p.errs||{};p.errs[t]=(p.errs[t]||0)+1;save();detail=(detail||'')+causeHtml(t)}
+   (L.err=L.err||[]).push(t);if(window.RP_NOTE)RP_NOTE(false,CAUSES[t].nom);const p=P();p.errs=p.errs||{};p.errs[t]=(p.errs[t]||0)+1;save();detail=(detail||'')+causeHtml(t)}
   $('#fb').className='fb '+(ok?'ok':'ko');$('#fb').innerHTML=`<b class="t">${ok?(window.RC_BRAVO?window.RC_BRAVO(['Juste']):'Juste'):'Pas tout à fait'}</b>${detail||''}<div style="display:flex;gap:10px;align-items:center;margin-top:6px">${spk(x.en)}<span><b>${esc(x.en)}</b> : ${esc(x.fr)}</span></div>`;
   if(!ok||q.t!=='ecoute')dire(x.en);
   ecran.querySelectorAll('.opt,.tile,#rw,#vo,#nsp,#fw .btn').forEach(b=>b.disabled=true);$('#suite').hidden=false;$('#nx').focus();$('#nx').onclick=()=>{L.qi++;lecon()}};
@@ -801,7 +801,9 @@ function noteErr(t,ex,faute){const p=PP(),e=p.e[t]||(p.e[t]={j:{},ex:[]}),d=auj(
 let toastT=null,toastEl=null;
 function toastP(html){if(!toastEl){toastEl=document.createElement('div');toastEl.className='rp-toast';toastEl.setAttribute('role','status');toastEl.onclick=()=>{toastEl.hidden=true};document.body.append(toastEl)}
  toastEl.innerHTML=html;toastEl.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{toastEl.hidden=true},7000)}
-window.RP_SEC=()=>{if(!CP)return;const p=PP(),h=hj(p);h.sec++;if(h.sec%10===0)saveP()};
+/* pas d'espace parent ici, mais minutes et reponses sont notees pour le suivi des adultes */
+window.RP_SEC=()=>{const p=PP(),h=hj(p);h.sec++;if(h.sec%10===0)saveP()};
+window.RP_NOTE=(ok,t)=>{const p=PP(),h=hj(p),d=auj();p.n++;h.n++;if(ok){p.ok++;h.ok++}else if(t){const e=p.e[t]||(p.e[t]={j:{},ex:[]});e.j[d]=(e.j[d]||0)+1;for(const k in e.j)if(ecart(k,d)>30)delete e.j[k]}saveP()};
 window.RP=CP?{
  juste(){uOk++;if(uCur()!=='neutre'&&uOk%4===0)toastP(UNIV[uCur()].e+' '+window.RC_BRAVO());const p=PP();p.ok++;p.n++;p.s.ok++;p.s.n++;const h=hj(p);h.ok++;h.n++;saveP()},
  explique(t,ex){if(!TYP[t])t=CP.defaut;if(!TYP[t])return '';noteErr(t,ex,true);return `<div class="rp-pq"><b>Pourquoi ?</b> ${TYP[t].enfant}</div>`},
