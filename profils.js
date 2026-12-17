@@ -77,13 +77,40 @@ function barre(texte,sec,annule,fin){let v=document.getElementById('profils-barr
 const recharger=(ops,mess)=>{ecr('profils-ops',ops);if(mess)sessionStorage.setItem('profils-mess',mess);location.reload()};
 addEventListener('DOMContentLoaded',()=>{const m=sessionStorage.getItem('profils-mess');sessionStorage.removeItem('profils-mess');if(m&&!FAITS.length)plein();if(m&&FAITS.length)barre(m,12,()=>recharger(FAITS.map(k=>({t:'r',k}))))});
 
-/* ---- verrou adulte : une operation a resoudre ; 3 erreurs = 30 secondes d'attente ---- */
-let FAUX=0,ATT=0;const h_=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
-function verrou(el,ok){const a=h_(13,19),b=h_(6,9),c=h_(12,39);el.innerHTML=`<form style="border:1px solid #dfe3f2;border-radius:12px;padding:10px 12px;margin:8px 0"><b>Réservé aux adultes</b><p style="margin:4px 0">Pour continuer, calculez :</p><label style="font:700 20px system-ui,sans-serif">${a} × ${b} + ${c} =<input name="v" inputmode="numeric" autocomplete="off" maxlength="4" style="${CH}"></label><p role="alert" style="margin:4px 0;font-size:15px;min-height:22px"></p><button style="${BT}">Continuer</button></form>`;
- const f=el.querySelector('form'),al=f.querySelector('[role=alert]');f.onkeydown=e=>e.stopPropagation();try{f.v.focus({preventScroll:true})}catch(e){}
- f.onsubmit=e=>{e.preventDefault();const r=Math.ceil((ATT-Date.now())/1e3);if(r>0){al.textContent=`Trop d'erreurs. Réessayez dans ${r} secondes.`;return}
-  if(+f.v.value.trim()===a*b+c&&f.v.value.trim()){FAUX=0;el.innerHTML='';ok();return}
-  if(!f.v.value.trim())return;if(++FAUX>=3){FAUX=0;ATT=Date.now()+3e4}verrou(el,ok);el.querySelector('[role=alert]').textContent=ATT>Date.now()?'Trop d\'erreurs. Attendez 30 secondes.':'Ce n\'est pas ça. Voici un autre calcul.'}}
+/* ---- verrou adulte : code a 4 chiffres choisi par le parent, le meme dans tous les jeux de l'appareil.
+   Garde ici seulement (« code-parent » : sel + empreinte PBKDF2), jamais envoye. Premiere fois : un calcul, puis le choix du code.
+   Code oublie : il s'efface dans l'espace adultes, apres le code des adultes. 3 erreurs = 30 s d'attente, puis le double a chaque fois (15 min au plus). ---- */
+const KC='code-parent',KE='code-parent-essais',h_=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const hexa=u=>[...new Uint8Array(u)].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function empreinte(code,sel){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveBits']);
+ return hexa(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(sel),iterations:200000},k,256))}
+const attente=()=>{const t=(lire(KE,{}).t||0)-Date.now();return t>0?Math.ceil(Math.min(t,9e5)/1e3):0};
+const duree=s=>s>90?Math.ceil(s/60)+' minutes':s+' secondes';
+function erreur(){const n=(lire(KE,{}).n||0)+1,o={n};if(n%3===0)o.t=Date.now()+Math.min(9e5,3e4*2**(n/3-1));try{ecr(KE,o)}catch(e){}}
+const CC=()=>CH+';font-size:24px;letter-spacing:8px;-webkit-text-security:disc';
+function cadre(el,titre,corps,bouton,plus){el.innerHTML=`<form style="border:1px solid #dfe3f2;border-radius:12px;padding:10px 12px;margin:8px 0"><b>${titre}</b>${corps}<p role="alert" style="margin:4px 0;font-size:15px;min-height:22px"></p><button style="${BT}">${bouton}</button>${plus||''}</form>`;
+ const f=el.querySelector('form');f.onkeydown=e=>e.stopPropagation();try{f.v.focus({preventScroll:true})}catch(e){}return[f,t=>{f.querySelector('[role=alert]').textContent=t}]}
+const champ=(nom,texte)=>`<label style="display:block;margin:6px 0">${texte}<input name="${nom}" inputmode="numeric" autocomplete="off" maxlength="4" style="${CC()}"></label>`;
+function calcul(el,ok,mess){const a=h_(13,19),b=h_(6,9),c=h_(12,39),[f,dit]=cadre(el,'Réservé aux adultes',`<p style="margin:4px 0">Pour continuer, calculez :</p><label style="font:700 20px system-ui,sans-serif">${a} × ${b} + ${c} =<input name="v" inputmode="numeric" autocomplete="off" maxlength="4" style="${CH}"></label>`,'Continuer');dit(mess||'');
+ f.onsubmit=e=>{e.preventDefault();const r=attente(),v=f.v.value.trim();if(r)return dit(`Trop d'erreurs. Réessayez dans ${duree(r)}.`);if(!v)return;
+  if(+v===a*b+c){localStorage.removeItem(KE);ok();return}
+  erreur();calcul(el,ok,attente()?`Trop d'erreurs. Attendez ${duree(attente())}.`:'Ce n\'est pas ça. Voici un autre calcul.')}}
+function choisir(el,ok){const [f,dit]=cadre(el,'Choisissez votre code parent',`<p style="margin:4px 0;font-size:15px">4 chiffres, le même pour tous les jeux de cet appareil. Ne le dites pas aux enfants.</p>${champ('v','Code')}${champ('w','Le même code encore une fois')}`,'Enregistrer');let occupe=false;
+ f.onsubmit=async e=>{e.preventDefault();if(occupe)return;const v=f.v.value.trim();if(!/^[0-9]{4}$/.test(v))return dit('Il faut 4 chiffres.');
+  if(/^(.)\1{3}$/.test(v)||'01234567890'.includes(v)||'09876543210'.includes(v))return dit('Ce code est trop facile à deviner. Choisissez-en un autre.');
+  if(f.w.value.trim()!==v)return dit('Les deux codes sont différents.');occupe=true;
+  try{const s=hexa(crypto.getRandomValues(new Uint8Array(16)));const h=await empreinte(v,s);ecr(KC,{s,h})}catch(x){/* memoire pleine : le message rouge s'affiche, l'adulte peut quand meme entrer */}
+  el.innerHTML='';ok()}}
+function demander(el,ok,C){const [f,dit]=cadre(el,'Réservé aux adultes',champ('v','Code parent (4 chiffres)'),'Entrer',`<button type="button" class="cp-o" style="${BT};border:0;background:none">Code oublié ?</button><p class="cp-a" hidden style="margin:6px 0;font-size:15px">Sur cet appareil, ouvrez l'<a href="../adultes/">espace adultes</a> avec le code des adultes, puis « Logins » et « Effacer le code parent ». Vous en choisirez un nouveau ici.</p>`);let occupe=false;
+ f.querySelector('.cp-o').onclick=()=>{f.querySelector('.cp-a').hidden=false};
+ f.onsubmit=async e=>{e.preventDefault();if(occupe)return;const r=attente(),v=f.v.value.trim();if(r)return dit(`Trop d'erreurs. Réessayez dans ${duree(r)}.`);if(!/^[0-9]{4}$/.test(v))return dit('Il faut 4 chiffres.');
+  occupe=true;let bon=false;try{bon=await empreinte(v,C.s)===C.h}catch(x){}occupe=false;
+  if(bon){localStorage.removeItem(KE);el.innerHTML='';ok();return}
+  erreur();f.v.value='';dit(attente()?`Trop d'erreurs. Attendez ${duree(attente())}.`:'Ce n\'est pas le bon code.')}}
+/* lien d'essai (enfant fictif) ou navigateur sans chiffrement : le calcul seul */
+function verrou(el,ok){const C=lire(KC,null);let seul=!(window.crypto&&crypto.subtle);try{seul=seul||!!sessionStorage.getItem('essai')}catch(e){}
+ if(seul)return calcul(el,()=>{el.innerHTML='';ok()});if(C&&C.h&&C.s)return demander(el,ok,C);calcul(el,()=>choisir(el,ok))}
+const codeParent={existe:()=>!!lire(KC,null),effacer:()=>{localStorage.removeItem(KC);localStorage.removeItem(KE)}};
 
 /* ---- formulaire commun : quand remettre a zero ---- */
 const formZero=(nom,plus,passe)=>`<form class="pf-z" style="border:1px solid #dfe3f2;border-radius:12px;padding:10px 12px;margin:8px 0"><b>Remettre à zéro ${esc(nom)} ?</b><p style="margin:4px 0;font-size:14px">Minutes, réponses, points et records repartent de zéro.</p>
@@ -108,5 +135,5 @@ function monter(el,ouvert){const A=(window.RECOMP||{}).app;if(!APPS[A])return;if
   c.querySelector('.pf-bx').onclick=()=>lier(z,formSuppr(p.n,tous),f=>recharger(cibles(f).map(([a,id])=>({t:'x',a,id})),p.n+' est supprimé.'));
   c.querySelector('.pf-bz').onclick=()=>lier(z,formZero(p.n,tous+commun,false),f=>{const q=f.q.value,s=f.s&&f.s.checked?'|s':'',T=cibles(f);if(q==='now'||q==='date'&&f.d.value<=jour())return recharger(T.map(([a,id])=>({t:'z',a,id,s:!!s})),p.n+' est remis à zéro.');
    let N=lire('profils-plan',[]);for(const [a,id] of T){const deb=(q==='date'?'z':'r')+'|'+a+'|'+id+'|';N=N.filter(m=>!m.startsWith(deb));N.push(deb+(q==='date'?f.d.value+'|P|'+minute():q+'|'+jour())+s)}ecr('profils-plan',N);rendre()})})};rendre()}
-window.PROFILS={verrou,APPS,effet,ligneVue,dire,jour,minute,barre,lier,formZero,formSuppr,monter,enAttente};
+window.PROFILS={verrou,codeParent,APPS,effet,ligneVue,dire,jour,minute,barre,lier,formZero,formSuppr,monter,enAttente};
 })();

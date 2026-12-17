@@ -892,7 +892,7 @@ function svBind(o){if(!window.RC_CLES||!o.querySelector('#rp-exp'))return;const 
    const u=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='progression-'+C.app+'-'+d.date.slice(0,10)+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);o.querySelector('#rp-sv').textContent='Fichier enregistré (dossier Téléchargements).'};
   o.querySelector('#rp-imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const sv=o.querySelector('#rp-sv');try{const d=JSON.parse(r.result);if(!d||d.appli!==C.app||typeof d.cles!=='object')throw 0;
     if(!confirm('Remplacer la progression de cet appareil par celle du fichier du '+String(d.date).slice(0,10)+' ?'))return;const ok=cles();Object.keys(d.cles).forEach(k=>{if(ok.includes(k)&&typeof d.cles[k]==='string')localStorage.setItem(k,d.cles[k])});location.reload()}catch(_){sv.textContent="Ce fichier n'est pas une sauvegarde de cette appli."}};r.readAsText(f)}}
-/* verrou adulte : une operation a resoudre avant l'espace parent (pas dans les applis d'adultes) */
+/* verrou adulte : code parent avant l'espace parent (pas dans les applis d'adultes) */
 function verrouParent(){const o=fenetre('<h2>Espace parent</h2><div id="rp-ver"></div><div class="rc-row"><button class="rc-btn" id="rc-x">Retour</button></div>');o.querySelector('#rc-x').onclick=fermer;PROFILS.verrou(o.querySelector('#rp-ver'),()=>espaceParent(true))}
 function espaceParent(ok){if(!CP)return;if(ok!==true&&!CP.adulte)return verrouParent();const p=PP();p.vu=auj();saveP();majTab();
  const L=Object.entries(p.e).map(([t,e])=>[t,n30(e),e]).filter(x=>TYP[x[0]]&&x[1]>0).sort((a,b)=>b[1]-a[1]);
