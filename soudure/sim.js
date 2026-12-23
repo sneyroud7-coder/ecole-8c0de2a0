@@ -7,7 +7,7 @@ const EP=[1,1.5,2,3,4,5,6,8,10,12];
 const vg=t=>String(t).replace('.',',');
 const tig=p=>p==='tig'||p==='tiga'||p==='alu';
 let proc='mag',joint='bout',ep=3,V={},aide=false,L=100,main=localStorage.getItem('soudure-main')==='d'?'d':'g',guide=localStorage.getItem('soudure-guide')||'non',masse={pose:true,u:0,y:0,serre:true};
-let piece='tole',posit='PA',mat='acier',envers=false,prep='droit',gap=1.5,talon=1.5,teinte=9,sensi=3,retard=.5;
+let piece='tole',posit='PA',mat='acier',envers=false,prep='droit',gap=1.5,talon=1.5;
 const POS={PA:'PA (1G) tube tourné',PC:'PC (2G) cordon horizontal',PH:'PH (5G) montante',PJ:'PJ (5G) descendante','H-L045':'H-L045 (6G) incliné'};
 const apport=p=>p==='tiga'||p==='alu';
 const coefFil=a=>a<=80?.0889:a<=145?.0508:a<=180?.0406:.0254;
@@ -53,7 +53,6 @@ D.masse=['Arc instable : masse mal mise','Pince de masse mal serrée ou posée l
 D.courant=['Mauvais courant (AC / DC)','En TIG : alu en courant alternatif (AC), acier et inox en continu (DC).','Changer le sélecteur AC / DC sur le poste.','poro','racine',40];
 D.pregaz=['Piqûre au départ','Pas de pré-gaz : le début du cordon n\'est pas protégé.','Mettre un court pré-gaz.','poro','poro',6];
 D.rythme=['Apport irrégulier','Les touches de baguette ne sont pas espacées régulièrement.','Prendre un rythme : avancer, toucher, avancer, toucher.','froid','ineg',12];
-D.coup=['Coup d\'arc : masque trop clair','Teinte trop claire ou sensibilité trop basse : les yeux sont brûlés par les UV.','Monter la teinte (et la sensibilité) avant de souder. En cas de douleur, consulter.','bon','bon',30];
 D.prepa_pene=['Manque de pénétration : pas de chanfrein','Tôle épaisse soudée bords droits : la racine ne fond pas.','Chanfreiner en V (ou X) avec un écartement et un talon.','pene','racine',40];
 D.prepa_perc=['Percement à la racine','Écartement trop grand ou talon trop fin.','Écartement 2 à 3 mm, talon 1 à 2 mm.','chaud','cani',30];
 D.prepa_colle=['Manque de fusion à la racine','Écartement trop petit ou talon trop haut.','Ouvrir l\'écartement, réduire le talon.','colle','racine',35];
@@ -108,11 +107,12 @@ function css(){if(document.getElementById('sim-css'))return;const s=document.cre
 .f-courbe{margin-top:12px}.f-courbe small{display:block;color:#9aa5b3;font-size:.72rem;letter-spacing:.06em;margin-bottom:4px}.f-courbe svg{width:100%;height:auto;max-height:210px;display:block;touch-action:none;border:2px solid #0a0a0a;border-radius:10px}
 `;document.head.appendChild(s)}
 const amperes=()=>{const I=ideal();return proc==='mig'?Math.min(250,ep*40):(V.a||I.a||100)};
-const teinteIdeale=()=>{const a=amperes();return a<50?10:a<150?11:12};
 const passes=()=>joint==='bout'&&prep!=='droit'?(ep<=4?1:ep<=8?2:3):1;
 function simu(m){css();
  const b=(a,k,n,on)=>`<button class="btn${on?' acc':' sec'}" data-${a}="${k}" aria-pressed="${on}">${n}</button>`;
- const cle=proc+'|'+ep;if(V.cle!==cle){V={cle,courant:'DC',imp:0};[...curseurs(),...GESTE].forEach(c=>V[c[0]]=c[5])}
+ const cle=proc+'|'+ep;if(V.cle!==cle){V={cle,courant:'DC',imp:0};[...curseurs(),...GESTE].forEach(c=>V[c[0]]=c[5]);
+  /* v37 (23/12) : poste preregle aux valeurs indicatives pour le procede et l'epaisseur, le joueur n'a rien a regler */
+  const I0=ideal();if(I0.courant)V.courant=I0.courant;curseurs().forEach(c=>{const x=I0[c[0]];if(typeof x==='number')V[c[0]]=Math.round(Math.max(c[2],Math.min(c[3],Math.round(x/c[4])*c[4]))*10)/10})}
  const I=ideal(),rep=[];
  if(I.vf)rep.push('fil environ '+vg(I.vf)+' m/min ('+I.a+' A), tension du tableau');else if(I.pui)rep.push('puissance et tension du tableau du poste');else rep.push('environ '+I.a+' A');
  if(I.gaz!=null)rep.push('gaz environ '+I.gaz+' L/min');if(tig(proc))rep.push((proc==='alu'?'courant AC':'courant DC')+', pré-gaz 0,5 s, post-gaz environ '+I.pg+' s, descente quelques secondes');if(proc==='alu')rep.push('balance 75 %, fréquence 100 à 180 Hz');
@@ -143,7 +143,7 @@ if(joint==='bout')rep.push(ep<=4?'bords droits, écartement environ '+vg(Math.mi
  m.querySelector('#aide').onclick=()=>{aide=!aide;simu(m)};
  m.querySelectorAll('[data-t]').forEach(x=>{if(x.tagName==='BUTTON'&&x.closest('.row'))x.onclick=()=>{piece=x.dataset.t;simu(m)}});
  const lier=(id,v,set)=>{const e=m.querySelector('#'+id);if(!e)return;e.value=v;e.onchange=()=>{set(e.value);simu(m)}};
- lier('pos',posit,v=>posit=v);lier('mat',mat,v=>mat=v);lier('prep',prep,v=>prep=v);lier('gap',gap,v=>gap=+v);lier('tal',talon,v=>talon=+v);lier('tei',teinte,v=>teinte=+v);lier('sen',sensi,v=>sensi=+v);lier('ret',retard,v=>retard=+v);
+ lier('pos',posit,v=>posit=v);lier('mat',mat,v=>mat=v);lier('prep',prep,v=>prep=v);lier('gap',gap,v=>gap=+v);lier('tal',talon,v=>talon=+v);
  const env=m.querySelector('#env');if(env)env.onchange=()=>envers=env.checked;
  let echelle=0;
  const affiche=()=>{const a1=m.querySelector('#af1'),a2=m.querySelector('#af2');if(!a1)return;
