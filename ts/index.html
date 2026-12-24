@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head><script src="../minijeux.js"></script>
-<meta charset="utf-8"><script src="../essai.js"></script><script src="../profils.js"></script>
+<meta charset="utf-8"><script src="../essai.js"></script><script src="etapes.js"></script><script src="../profils.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TS Multiples, diviseurs et divisions</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -312,6 +312,7 @@ const MODES=[
  {id:'colonne',name:'Division en colonne',goal:'Effectuer des divisions en colonne, pas à pas.',gen:()=>gCol(S.lvl)},
  {id:'preuve',name:'Preuve',goal:'Prouver une division par la multiplication : quotient × diviseur + reste = dividende.',gen:gPreuve},
  {id:'problemes-division',name:'Problèmes de division',goal:'Résoudre des problèmes de division et choisir quoi faire avec le reste.',gen:gP8},
+ {id:'problemes-etapes',name:'Problèmes à étapes',goal:'Résoudre un problème en plusieurs calculs : multiples, diviseurs, divisions.',gen:()=>ETAPES.tirer()},
  {id:'entrainement',name:'Entraînement TS',goal:'Tous les objectifs mélangés, comme le jour du TS.',ts:1}
 ];
 const BRAVO=['Bravo !','Super !','Exact !','Génial !','Bien joué !','Parfait !'];
@@ -365,17 +366,18 @@ function next(){
 function note(t){const f=$('#fb');f.className='fb';f.innerHTML=t;f.hidden=false}
 function fbShow(ok,html,title){const f=$('#fb');f.className='fb '+(ok?'ok':'ko');f.innerHTML=`<b>${title||(ok?(window.RC_BRAVO?window.RC_BRAVO(BRAVO):pick(BRAVO)):'Pas tout à fait…')}</b>${html}`;f.hidden=false}
 function record(id,ok){const o=S.m[id]||(S.m[id]={ok:0,tot:0,last:[],run:0,best:0});o.tot++;if(ok){o.ok++;o.run++;o.best=Math.max(o.best,o.run)}else o.run=0;o.last.push(ok?1:0);if(o.last.length>10)o.last.shift();save();stats()}
-const RP_TYPE={livrets:'livret',multiples:'diviseurs-oubli',criteres:'critere','problemes-md':'probleme-md',vocabulaire:'vocab-div',colonne:'col-calcul',preuve:'reste','problemes-division':'probleme-reste'};
-function finish(ok,html){Q.done=1;record(Q.mode,ok);
+const RP_TYPE={livrets:'livret',multiples:'diviseurs-oubli',criteres:'critere','problemes-md':'probleme-md',vocabulaire:'vocab-div',colonne:'col-calcul',preuve:'reste','problemes-division':'probleme-reste','problemes-etapes':'probleme-md'};
+function finish(ok,html){Q.done=1;const second=ok&&Q.essai;if(second)ok=false;record(Q.mode,ok);
  if(window.RP){if(ok)RP.juste();else html+=RP.explique(Q.rp||RP_TYPE[Q.gid],Q.text.replace(/<br>[\s\S]*$/,'').replace(/<[^>]+>/g,''))}
  document.querySelectorAll('#q input,#q button').forEach(x=>x.disabled=true);$('#ok').hidden=true;
  if(chrono){if(ok){chrono.n++;tick();next();note('<b class="okc">Juste !</b>')}else{fbShow(false,html);const id=chrono.id;setTimeout(()=>{if(chrono&&chrono.id==id)next()},1800)}return}
- fbShow(ok,html);$('#nx').hidden=false;try{$('#nx').focus({preventScroll:true})}catch(e){}
+ fbShow(ok||second,html,second?'Oui, au deuxième essai !':'');$('#nx').hidden=false;try{$('#nx').focus({preventScroll:true})}catch(e){}
 }
 const val=()=>{const i=$('#in');if(!i)return null;const s=i.value.replace(/[\s'’. ]/g,'');return /^\d{1,7}$/.test(s)?+s:null};
 
 function check(){if(!Q||Q.done)return;const q=Q;
  if(q.kind=='num'){const v=val();if(v==null){note('Écris un nombre, puis valide.');focusIn();return}
+  if(v!==q.ans&&!q.essai&&!chrono){q.essai=1;note('<b>Pas encore.</b> Essaie une deuxième fois : relis la question et refais ton calcul.');const i=$('#in');i.value='';focusIn();return}
   if(q.gid==='problemes-division')q.rp=(v!==q.pq&&v!==q.pq+1&&v!==q.pr&&Math.abs(v-q.ans)<=2)?'col-calcul':'probleme-reste';
   finish(v===q.ans,(v===q.ans?'':`Tu as écrit ${F(v)}. La réponse est <b>${F(q.ans)}</b>.<br>`)+q.why)}
  else if(q.kind=='multi'){const A=new Set(q.ans),miss=q.ans.filter(x=>!q.pick.has(x)),extra=[...q.pick].filter(x=>!A.has(x));

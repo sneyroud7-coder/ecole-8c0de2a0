@@ -23,7 +23,7 @@ function voir(){const C=window.RECOMP;let cle='allemand';if(C){const D=lire('rec
  const B=lire('suivi-bloques')||[],m=lire('suivi-membre');const b=B.includes(cle)||!!(C&&m&&B.includes('m|'+m.id));let v=document.getElementById('bloque');
  if(b&&!v){v=document.createElement('div');v.id='bloque';v.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#1c2233;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font:20px/1.5 system-ui,sans-serif';
   v.innerHTML='<div><b>Accès en pause.</b><br>Vois avec un adulte.</div>';document.body.append(v)}else if(!b&&v)v.remove()}
-async function maj(){try{const j=await(await fetch(URL_S,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:'{"action":"bloques"}'})).json();if(j.ok){localStorage.setItem('suivi-bloques',JSON.stringify(j.bloques));/* suppression ou remise a zero decidee par un adulte : appliquee tout de suite si la page vient de s'ouvrir, sinon a la prochaine ouverture */
+async function maj(){try{const j=await(await fetch(URL_S,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:'{"action":"bloques"}'})).json();if(j.ok){localStorage.setItem('suivi-bloques',JSON.stringify(j.bloques));document.dispatchEvent(new Event('reglages'));/* suppression ou remise a zero decidee par un adulte : appliquee tout de suite si la page vient de s'ouvrir, sinon a la prochaine ouverture */
  if(C0&&window.PROFILS&&performance.now()<12000&&PROFILS.enAttente()&&!sessionStorage.getItem('profils-relance')){sessionStorage.setItem('profils-relance','1');location.reload();return}}}catch(e){}voir()}
 const C0=!!window.RECOMP;
 maj();setInterval(maj,120000);setInterval(voir,3000);
@@ -41,13 +41,14 @@ if(localStorage.getItem('suivi-essai')){const t=()=>{const e=document.createElem
 if(!TOUS.length)return;
 if(location.pathname.includes('/login/'))return;
 /* espace de chaque appli ; un parent voit tout */
-const ESP={ts:'7P',ecriture:'7P',logo:'7P','course-calculs':'5P',cantons:'5P',anglais:'5P','anglais-adultes':'parent',soudure:'soudure',allemand:'allemand'},
- DOS={'ts/':'7P','ecriture/':'7P','logo/':'7P','calculs/':'5P','cantons/':'5P','anglais-5p/':'5P','anglais-adultes/':'parent','soudure/':'soudure','allemand':'allemand'};
+const ESP={ts:'7P',ecriture:'7P',logo:'7P','course-calculs':'5P',cantons:'5P',anglais:'5P','anglais-adultes':'parent',soudure:'soudure',allemand:'allemand',conj5:'5P',conj7:'7P',maths2de:'allemand',anglaistech:'soudure',matieres5:'5P',matieres7:'7P',matieres2:'allemand'},
+ DOS={'ts/':'7P','ecriture/':'7P','logo/':'7P','calculs/':'5P','cantons/':'5P','anglais-5p/':'5P','anglais-adultes/':'parent','soudure/':'soudure','allemand':'allemand','exos/?m=c5':'5P','exos/?m=c7':'7P','exos/?m=m2':'allemand','exos/?m=st':'soudure','exos/?m=d5':'5P','exos/?m=d7':'7P','exos/?m=d2':'allemand'};
 const app=C?C.app:(location.pathname.includes('/allemand-')?'allemand':null),esp=m=>m.esp||'parent';
 const L=app?TOUS.filter(m=>esp(m)==='parent'||esp(m)===ESP[app]):TOUS;if(!L.length)return;
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* accueil : ne montrer que les applis de la personne */
-function accueil(m){if(esp(m)==='parent')return;document.querySelectorAll('a.c').forEach(a=>{const h=a.getAttribute('href'),k=Object.keys(DOS).find(k=>h.includes(k));a.hidden=!(k&&DOS[k]===esp(m));a.style.display=a.hidden?'none':''});
+/* et, si un adulte a coché des matières pour elle, seulement les jeux de ces matières */
+function accueil(m){const par=esp(m)==='parent',J=window.MATIERES&&MATIERES.jeux(lire('suivi-bloques')||[],m);document.querySelectorAll('a.c').forEach(a=>{const h=a.getAttribute('href'),k=Object.keys(DOS).find(k=>h.includes(k));a.hidden=!((par||k&&DOS[k]===esp(m))&&(!J||J.some(j=>h.includes(j))));a.style.display=a.hidden?'none':''});
  document.querySelectorAll('h2').forEach(t=>{let e=t.nextElementSibling,vu=false;while(e&&e.tagName==='A'){vu=vu||!e.hidden;e=e.nextElementSibling}t.style.display=vu?'':'none'})}
 /* le profil de l'appli devient celui de la personne connectee */
 function profil(m){if(!C)return false;const k='recomp-v1-'+C.app,D=lire(k)||{p:[],a:null,obj:C.minutes||15};if(D.a===m.id)return false;
@@ -67,6 +68,7 @@ function mdp(m){const v=boite();v.innerHTML=`<form><h2>${esc(m.nom)}</h2><p>${m.
   m.neuf=false;ecrire('suivi-membres',TOUS);ecrire('suivi-membre',{id:m.id,nom:j.nom});entrer(m,v)}catch(e){al.textContent='Pas de connexion.'}}}
 const moi=L.find(m=>m.id===(lire('suivi-membre')||{}).id);
 if(moi)entrer(moi);else choisir();
+if(!app)document.addEventListener('reglages',()=>{if(moi)accueil(moi)});
 })();
 (()=>{/* petit oeil pour voir le mot de passe */
 const pose=i=>{if(i.dataset.oeil)return;i.dataset.oeil=1;const b=document.createElement('button');b.type='button';b.textContent='👁️';b.setAttribute('aria-label','Voir le mot de passe');

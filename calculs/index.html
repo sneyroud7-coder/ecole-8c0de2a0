@@ -74,6 +74,7 @@ main{max-width:1000px;margin:auto;padding:14px max(4vw,16px) 90px}
   <section class="card"><div class="pad" id="pad"></div><div class="cmp" id="cmp" hidden></div></section>
  </div>
 </main>
+<script src="problemes.js"></script>
 <script>
 {
 const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -81,7 +82,7 @@ const pick=a=>a[R(0,a.length-1)];
 const F=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
 const MONDES=[{n:'Forêt',c:'#2f8f4e',sol:'#8bd17c',case:'#fff6d6'},{n:'Montagne',c:'#4a6fa5',sol:'#e8f1ff',case:'#ffffff'},{n:'Lac',c:'#1386b5',sol:'#9fdcf2',case:'#fff6d6'},{n:'Désert',c:'#d98a1f',sol:'#ffe0a3',case:'#fff9ec'},{n:'Espace',c:'#2b2160',sol:'#6c5bd4',case:'#fff6d6'}];
 const THEMES=[
- {id:'mix',n:'Mélange'},{id:'add',n:'Additions'},{id:'sub',n:'Soustractions'},{id:'dbl',n:'Doubles et moitiés'},{id:'liv',n:'Livrets'},{id:'cmp',n:'Plus grand, plus petit'},{id:'pb',n:'Petits problèmes'}];
+ {id:'mix',n:'Mélange'},{id:'add',n:'Additions'},{id:'sub',n:'Soustractions'},{id:'dbl',n:'Doubles et moitiés'},{id:'liv',n:'Livrets'},{id:'cmp',n:'Plus grand, plus petit'},{id:'pb',n:'Petits problèmes'},{id:'pbe',n:'Problèmes à étapes'},{id:'mes',n:'Argent, heures, mesures'}];
 const NIV=[20,100,1000];
 const KEY='course-calculs-v1';
 const $=s=>document.querySelector(s);
@@ -128,7 +129,8 @@ const PBU={
   M=>{const p=pick([2,3,4]),n=R(2,10);return {t:`Chaque mesure a ${p} temps. Combien de temps font ${n} mesures ?`,ans:p*n,why:`${n} × ${p} = ${p*n}`}}]
 };
 function gPb(M){const U=PBU[(window.RC_UNIV?window.RC_UNIV():'neutre')];return pick(U&&Math.random()<.6?U:PB)(M)}
-const GEN={add:gAdd,sub:gSub,dbl:gDbl,liv:gLiv,cmp:gCmp,pb:gPb};
+const estPb=t=>t==='pb'||t==='pbe'||t==='mes';
+const GEN={add:gAdd,sub:gSub,dbl:gDbl,liv:gLiv,cmp:gCmp,pb:M=>R(0,1)?PROBLEMES.tirer('sens',M):gPb(M),pbe:M=>PROBLEMES.tirer('etapes',M),mes:M=>PROBLEMES.tirer('mesures',M)};
 
 function plateau(){const m=MONDES[S.monde%MONDES.length],svg=$('#plat'),pts=[];
  $('#monde').style.background=m.c;$('#bMonde').textContent=m.n;$('#bTro').textContent=S.tro;$('#bSer').textContent=S.ser;
@@ -145,15 +147,15 @@ function plateau(){const m=MONDES[S.monde%MONDES.length],svg=$('#plat'),pts=[];
 
 function menus(){$('#themes').innerHTML=THEMES.map(t=>`<button type="button" data-t="${t.id}" aria-pressed="${t.id===S.th}">${t.n}</button>`).join('');
  $('#niv').innerHTML='Nombres jusqu\'à '+NIV.map(n=>`<button type="button" data-n="${n}" aria-pressed="${n===S.max}">${F(n)}</button>`).join('')}
-function suivante(){const th=S.th==='mix'?pick(['add','sub','dbl','liv','cmp','pb','add','sub']):S.th;Q=GEN[th](S.max);Q.th=th;Q.done=0;saisie='';
- $('#from').textContent=THEMES.find(t=>t.id===th).n;const q=$('#q');q.textContent=Q.t;q.className='q'+(th==='pb'?' pb':'');
+function suivante(){const th=S.th==='mix'?pick(['add','sub','dbl','liv','cmp','pb','pbe','mes','add','sub']):S.th;Q=GEN[th](S.max);Q.th=th;Q.done=0;saisie='';
+ $('#from').textContent=THEMES.find(t=>t.id===th).n;const q=$('#q');q.textContent=Q.t;q.className='q'+(estPb(th)?' pb':'');
  $('#fb').hidden=true;$('#suiv').hidden=true;$('#pad').hidden=!!Q.cmp;$('#cmp').hidden=!Q.cmp;$('#rep').hidden=!!Q.cmp;majRep()}
 function majRep(){const r=$('#rep');r.classList.toggle('vide',!saisie);r.textContent=saisie?F(+saisie):'Ta réponse'}
 const nb=x=>+String(x).replace(/\D/g,'');
 function classer(Q,v){const th=Q.th,ans=Q.ans,t=Q.t;
  if(th==='cmp')return 'comparer';if(th==='liv')return 'livret';if(th==='dbl')return 'double-moitie';
  v=+v;
- if(th==='pb'){const n=(t.match(/\d+/g)||[]).map(Number);if(n.length>=2){const [a,b]=n;if(v!==ans&&(v===a+b||v===Math.abs(a-b)||v===a*b))return 'probleme-sens'}}
+ if(estPb(th)){const n=(t.match(/\d+/g)||[]).map(Number);if(n.length>=2){const [a,b]=n;if(v!==ans&&(v===a+b||v===Math.abs(a-b)||v===a*b))return 'probleme-sens'}}
  const m=t.match(/^(.+?)\s([+−])\s(.+?)(?:\s=\s(.+))?$/);
  if(m){const op=m[2];
   if(m[3].trim()==='?'){const a=nb(m[1]),c=nb(m[4]);if(v===a+c||(op==='+'&&v===c+a)||(op==='−'&&v===a+c))return 'terme-manquant';return Math.abs(v-ans)===1?'ecart1':'terme-manquant'}
@@ -161,11 +163,14 @@ function classer(Q,v){const th=Q.th,ans=Q.ans,t=Q.t;
   if(op==='+'&&a%10+b%10>=10&&(v===ans-10||Math.abs(v-ans)%10!==0&&Math.abs(v-ans)>1))return 'retenue';
   if(op==='−'&&a%10<b%10&&Math.abs(v-ans)!==1)return 'emprunt'}
  const d=Math.abs(v-ans);if(d===1)return 'ecart1';if(d===10||d===100)return 'dizaines';
- return th==='pb'?'probleme-sens':'calcul'}
-function valider(v){if(!Q||Q.done)return;if(v==null||v==='')return;Q.done=1;const ok=String(v)===String(Q.ans);
- const pq=window.RP?(ok?(RP.juste(),''):RP.explique(classer(Q,v),Q.t+' → '+v)):'';
+ return estPb(th)?'probleme-sens':'calcul'}
+function valider(v){if(!Q||Q.done)return;if(v==null||v==='')return;const ok=String(v)===String(Q.ans);
+ if(!ok&&!Q.essai&&!Q.cmp){Q.essai=1;Q.premier=v;saisie='';majRep();const f=$('#fb');f.hidden=false;f.className='fb ko';f.innerHTML='<b>Pas encore.</b>Essaie une deuxième fois : relis et refais ton calcul.';return}
+ Q.done=1;
+ const faux=Q.essai?Q.premier:v,pq=window.RP?(ok&&!Q.essai?(RP.juste(),''):RP.explique(classer(Q,faux),Q.t+' → '+faux)):'';
  const fb=$('#fb');fb.hidden=false;fb.className='fb '+(ok?'ok':'ko');
- if(ok){S.ser++;let pas=1;if(S.ser%3===0)pas=2;S.pos=Math.min(19,S.pos+pas);
+ if(ok&&Q.essai){S.ser=0;S.pos=Math.min(19,S.pos+1);fb.innerHTML=`<b>Oui, au deuxième essai !</b>Ton pion avance d'une case. ${Q.why}${pq}`;if(S.pos>=19){S.tro++;setTimeout(()=>{S.pos=0;S.monde++;save();plateau()},1800)}}
+ else if(ok){S.ser++;let pas=1;if(S.ser%3===0)pas=2;S.pos=Math.min(19,S.pos+pas);
   fb.innerHTML=`<b>${window.RC_BRAVO?window.RC_BRAVO(['Bravo !','Super !','Exact !','Génial !','Trop fort !']):'Bravo !'}</b>${pas>1?'Turbo ! 3 justes de suite : tu avances de 2 cases.':'Ton pion avance d\'une case.'}`;
   if(S.pos>=19){S.tro++;fb.innerHTML+=`<br><b>Arrivé ! Trophée gagné.</b>Nouveau monde au prochain tour !`;setTimeout(()=>{S.pos=0;S.monde++;save();plateau()},1800)}}
  else{S.ser=0;fb.innerHTML=`<b>Presque !</b>La réponse est <b style="display:inline;font-size:inherit">${Q.cmp?Q.ans:F(Q.ans)}</b>. ${Q.why}<br>Pas grave : ton pion attend la prochaine.${pq}`}

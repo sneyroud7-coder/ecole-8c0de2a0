@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head><script src="../minijeux.js"></script>
-<meta charset="utf-8"><script src="../essai.js"></script><script src="../profils.js"></script>
+<meta charset="utf-8"><script src="../essai.js"></script><script src="plus.js"></script><script src="../profils.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Logo : sons, mots, phrases</title>
@@ -658,6 +658,7 @@ const TROU=[['Le soleil … le matin.',['se lève','se lave','se livre']],['Je �
 const COPIE=['Le petit chat boit du lait.','Ma sœur dessine une grande maison.','Le matin, je prends mon sac.','Il y a trois pommes sur la table.','Nous avons vu un beau cheval.','Après l\'école, je joue avec mon ami.'];
 const OA=[['robe','r_be'],['sac','s_c'],['moto','m_to'],['rat','r_t'],['bol','b_l'],['salade','s_lade'],['domino','d_mino'],['cartable','c_rtable'],['orage','or_ge'],['tomate','tom_te'],['porte','p_rte'],['carte','c_rte']];
 /* ---------- moteur ---------- */
+logoAjouter({SONS,SYL,PAIRES,MOTS,ORDRE,SENS,TROU,COPIE,OA});
 const PARTIES={sons:['Sons',[['son','Entendre un son'],['syll','Les syllabes'],['confus','Sons proches']]],ortho:['Orthographe',[['dictee','Dictée de mots']]],phr:['Phrases',[['ordre','Remettre en ordre'],['sens','Qui a du sens ?'],['trou','Compléter'],['copie','Copier sans erreur']]],oa:['o et a',[['oa','o ou a ?'],['trace','Tracer o et a']]]};
 let P='sons',E='son',serie=[],i=0,bons=0;
 function menus(){$('#menu').innerHTML=Object.entries(PARTIES).map(([k,p])=>`<button class="${k===P?'on':''}" data-p="${k}">${p[0]}</button>`).join('');
@@ -673,7 +674,7 @@ function note(ok,type,exemple,explic){if(ok)bons++;let pq='';if(window.RP){if(ok
  $('#suiv').onclick=()=>{i++;question()};$('#suiv').scrollIntoView({block:'nearest'})}
 const choix=(L,bon,type,ex,explic)=>{const r=document.createElement('div');r.className='row';r.innerHTML=L.map(x=>`<button data-v="${esc(x)}">${esc(x)}</button>`).join('');jeu.append(r);
  r.onclick=e=>{const b=e.target.closest('button');if(!b||r.dataset.fait)return;r.dataset.fait=1;const ok=b.dataset.v===bon;b.className=ok?'ok':'ko';if(!ok)r.querySelectorAll('button').forEach(x=>{if(x.dataset.v===bon)x.className='ok'});note(ok,type,ex,explic)}};
-const ecoute=(t,lab)=>{const b=document.createElement('button');b.className='go';b.textContent=lab||'Écouter';b.onclick=()=>dire(t);jeu.append(b);dire(t)};
+const ecoute=(t,lab)=>{const b=document.createElement('button');b.className='go';b.textContent=lab||'Écouter';b.onclick=()=>dire(t);jeu.append(b);if(!('speechSynthesis'in window)){const p=document.createElement('p');p.setAttribute('role','status');p.style.cssText='font-size:16px;margin:8px 0';p.textContent='Cet appareil n\'a pas de voix. Demande à un adulte de te lire : « '+t+' ».';jeu.append(p)}dire(t)};
 const saisie=(valider)=>{const f=document.createElement('form');f.innerHTML=`<p><input type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Ta réponse" required></p><button class="go">Vérifier</button>`;jeu.append(f);
  f.onsubmit=e=>{e.preventDefault();if(f.dataset.fait)return;f.dataset.fait=1;f.querySelector('button').hidden=true;f.querySelector('input').readOnly=true;valider(f.querySelector('input').value)}};
 const net=t=>t.replace(/[’]/g,'\'').replace(/\s+/g,' ').trim();

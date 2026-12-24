@@ -12,9 +12,11 @@ let PLEIN=0;function plein(){if(Date.now()-PLEIN<6e5)return;PLEIN=Date.now();con
  d.style.cssText='position:fixed;left:12px;right:12px;top:12px;z-index:2147483601;max-width:520px;margin:auto;background:#b3261e;color:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;font:16px/1.4 system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.3)';
  d.innerHTML='<span style="flex:1"><b>Mémoire de l\'appareil pleine.</b> Ce qui est fait maintenant n\'est pas enregistré. Préviens un adulte.</span><button type="button" style="font:700 15px system-ui,sans-serif;min-height:44px;padding:8px 14px;border:0;border-radius:10px;background:#fff;color:#1c2233;width:auto;margin:0">OK</button>';
  d.querySelector('button').onclick=()=>d.remove();document.body.append(d)};document.body?v():addEventListener('DOMContentLoaded',v)}
-try{const ecrit=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){try{return ecrit.call(this,k,v)}catch(e){plein();throw e}}}catch(e){}
+let GEL=false;try{const ecrit=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(GEL&&this===localStorage)return;try{return ecrit.call(this,k,v)}catch(e){plein();throw e}}}catch(e){}
+/* un autre onglet vient de supprimer, remettre a zero ou restaurer un profil : cette page n'ecrit plus rien (sa copie est ancienne) et se recharge */
+addEventListener('storage',e=>{if(e.storageArea===localStorage&&e.key==='profils-corbeille'&&window.RECOMP&&!GEL){GEL=true;location.reload()}});
 const APPS={ts:['TS maths','ts-multiples-diviseurs-v1'],ecriture:['Écriture','ecriture-attachee-v1'],logo:['Logo'],'course-calculs':['Calculs','course-calculs-v1'],cantons:['Cantons'],anglais:['Anglais 5P','anglais-unit3-v1'],
- 'anglais-adultes':['Anglais adultes','anglais-adultes-v1',1],soudure:['Soudure','soudure-v1',1]};
+ 'anglais-adultes':['Anglais adultes','anglais-adultes-v1',1],soudure:['Soudure','soudure-v1',1],anglaistech:['Anglais technique'],conj5:['Français 5P'],conj7:['Français 7P'],maths2de:['Maths seconde'],matieres5:['Matières 5P'],matieres7:['Matières 7P'],matieres2:['Matières seconde']};
 const lire=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},ecr=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
 const jour=d=>{d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fr=d=>d.split('-').reverse().join('.'),esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -37,8 +39,9 @@ function progres(a,id,commun){const S=APPS[a][1];if(!S)return;if(APPS[a][2]){con
 function supprimer(a,id,src){const D=lire(DK(a),null);if(!D||!D.p.some(x=>x.id===id))return null;const k=photo(a,id,src||'',  'x');progres(a,id,false);
  D.p=D.p.filter(x=>x.id!==id);if(D.a===id)D.a=null;ecr(DK(a),D);const B=lire(BK(a),{});delete B[id];ecr(BK(a),B);if(a==='anglais-adultes')localStorage.removeItem('clins-v1-'+id);
  ecr('profils-plan',lire('profils-plan',[]).filter(m=>!m.includes('|'+a+'|'+id+'|')));if((lire('suivi-membre',{})).id===id)localStorage.removeItem('suivi-membre');return k}
-function zero(a,id,e,src){const D=lire(DK(a),null),p=D&&D.p.find(x=>x.id===id);if(!p)return null;const k=photo(a,id,src,'z');progres(a,id,e.m.endsWith('|s'));
- Object.assign(p,{banque:0,trav:0,seance:0,fini:0,best:{}});delete p.ep;delete p.dernier;ecr(DK(a),D);
+function zero(a,id,e,src){const D=lire(DK(a),null),p=D&&D.p.find(x=>x.id===id);if(!p)return null;const k=photo(a,id,src,'z'),tard=e.d<jour();
+ /* remise a zero recue en retard (appareil ferme ou sans Internet ce jour-la) : le travail fait est garde (niveaux, temps de jeu, records), seuls les compteurs d'avant la date repartent de zero */
+ if(!tard){progres(a,id,e.m.endsWith('|s'));Object.assign(p,{banque:0,trav:0,seance:0,fini:0,best:{}});delete p.ep;delete p.dernier;ecr(DK(a),D)}
  const B=lire(BK(a),{}),v=B[id];if(v){const h={};let ok=0,n=0;for(const d in v.h||{})if(d>e.d||d===e.d&&!e.base){h[d]=v.h[d];ok+=h[d].ok||0;n+=h[d].n||0}
   B[id]={e:{},s:{e:{},ok:0,n:0},ok,n,vu:jour(),ens:[],debut:e.d,h};ecr(BK(a),B)}return k}
 function restaurer(k){const C=lire('profils-corbeille',[]),o=C.find(x=>x.k===k);if(!o)return;const D=lire(DK(o.a),{p:[],a:null,obj:15}),i=D.p.findIndex(x=>x.id===o.id);
@@ -54,6 +57,7 @@ function annulees(srv){let C=lire('profils-corbeille',[]);const orph=C.filter(o=
 /* marques deja appliquees sur cet appareil : les 6 dernieres, pour ne jamais en rejouer une ancienne */
 const deja=(F,c,k)=>[].concat(F[c]||[]).includes(k);
 function appliquer(){const auj=jour(),srv=lire('suivi-bloques',null),L=srv||[],faits=[],essai=f=>{try{f()}catch(e){console.error('profils',e)}};
+ essai(()=>{const C=lire('profils-corbeille',[]),R=C.filter(x=>Date.now()-x.t<30*864e5);if(R.length<C.length)ecr('profils-corbeille',R)});
  const ops=lire('profils-ops',[]);localStorage.removeItem('profils-ops');
  for(const o of ops)essai(()=>{if(o.t==='r')restaurer(o.k);else if(o.t==='x'){const k=supprimer(o.a,o.id);if(k)faits.push(k)}
   else{const k=zero(o.a,o.id,{d:auj,m:o.s?'|s':'',base:'1'},'');if(k)faits.push(k)}});
@@ -70,10 +74,10 @@ const enAttente=()=>{const L=lire('suivi-bloques',[]),F=lire('profils-faits',{})
 
 /* ---- barre « Annuler » ---- */
 const BT='font:600 15px system-ui,sans-serif;min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid #2f6fd6;background:#fff;color:#1d4fa8;margin:6px 6px 0 0;cursor:pointer;width:auto',ROUGE=BT+';background:#b3261e;border-color:#b3261e;color:#fff',CH='display:block;width:100%;box-sizing:border-box;padding:10px;font:16px system-ui,sans-serif;border:1px solid #c5cbda;border-radius:10px;background:#fff;color:#1c2233;margin:4px 0';
-function barre(texte,sec,annule,fin){let v=document.getElementById('profils-barre');if(v)v.remove();v=document.createElement('div');v.id='profils-barre';v.setAttribute('role','status');
+let BARRE=null;function barre(texte,sec,annule,fin){let v=document.getElementById('profils-barre');if(v)v.remove();if(BARRE){clearInterval(BARRE.h);const f=BARRE.fin;BARRE=null;if(f)f()}v=document.createElement('div');v.id='profils-barre';v.setAttribute('role','status');
  v.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:2147483600;max-width:520px;margin:auto;background:#1c2233;color:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;font:15px/1.4 system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.3)';
  const t=document.createElement('span');t.style.flex='1';t.textContent=texte;const b=document.createElement('button');b.type='button';b.style.cssText='font:700 15px system-ui,sans-serif;min-height:44px;padding:8px 14px;border:0;border-radius:10px;background:#ffd23f;color:#1c2233;width:auto;margin:0;white-space:nowrap';
- v.append(t,b);document.body.append(v);let n=sec;const maj=()=>{b.textContent=`Annuler (${n})`};maj();const h=setInterval(()=>{if(--n<=0){clearInterval(h);v.remove();if(fin)fin()}else maj()},1000);b.onclick=()=>{clearInterval(h);v.remove();annule()}}
+ v.append(t,b);document.body.append(v);let n=sec;const maj=()=>{b.textContent=`Annuler (${n})`};maj();const h=setInterval(()=>{if(--n<=0){clearInterval(h);BARRE=null;v.remove();if(fin)fin()}else maj()},1000);BARRE={h,fin};b.onclick=()=>{clearInterval(h);BARRE=null;v.remove();annule()}}
 const recharger=(ops,mess)=>{ecr('profils-ops',ops);if(mess)sessionStorage.setItem('profils-mess',mess);location.reload()};
 addEventListener('DOMContentLoaded',()=>{const m=sessionStorage.getItem('profils-mess');sessionStorage.removeItem('profils-mess');if(m&&!FAITS.length)plein();if(m&&FAITS.length)barre(m,12,()=>recharger(FAITS.map(k=>({t:'r',k}))))});
 

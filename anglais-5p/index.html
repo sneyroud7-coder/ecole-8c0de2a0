@@ -110,6 +110,7 @@ h2{font-size:clamp(24px,5vw,30px);line-height:1.1;margin:0 0 10px;font-weight:60
   <button role="tab" data-m="ecrire">Écrire</button>
   <button role="tab" data-m="jours">Jours</button>
   <button role="tab" data-m="phrases">Phrases</button>
+  <button role="tab" data-m="lire">Lire &amp; parler</button>
   <button role="tab" data-m="tout">Tout réviser</button>
  </nav>
 </header>
@@ -128,6 +129,7 @@ h2{font-size:clamp(24px,5vw,30px);line-height:1.1;margin:0 0 10px;font-weight:60
  <div class="row"><button class="big nob" id="dlgYes">Oui, tout effacer</button><button class="ghost" id="dlgNo">Annuler</button></div></div>
 </div>
 <div id="toast" hidden role="status"></div>
+<script src="../phrases-en.js"></script><script src="phrases.js"></script>
 <script>
 {
 const D=[
@@ -345,6 +347,7 @@ function go(){
  else if(mode==="ecrire"){rWrite(pick(poolFor(mode)));if(filt==="phr")stage.insertAdjacentHTML("afterbegin",'<p class="hint">Les phrases se travaillent dans l\'onglet « Phrases » : voici d\'autres mots.</p>')}
  else if(mode==="jours")rDays();
  else if(mode==="phrases"){if(phrSub==="assoc")rMatch();else{rComp();stage.insertAdjacentHTML("afterbegin",seg());bindSeg()}}
+ else if(mode==="lire")PHEN.ouvrir({stage,esc,shuf,say,sayBtn,son:canSay,hit,bravo:()=>window.RC_BRAVO?window.RC_BRAVO(GOOD):rnd(GOOD)});
  else{const r=Math.random(),it=pick(D);
   if(r<.12)rComp();else if(r<.17)rDays();else if(r<.4&&it.cat!=="phr")rWrite(it);else if(r<.6)rListen(it);else rQcm(it,r<.8?"en2fr":"fr2en")}}
 
@@ -358,10 +361,10 @@ $("#reset").onclick=()=>{$("#dlg").hidden=false;$("#dlgNo").focus()};
 $("#dlgNo").onclick=()=>{$("#dlg").hidden=true};
 $("#dlgYes").onclick=()=>{S={v:1,miss:{},hist:{},tot:{},mode};save();score=0;streak=0;$("#dlg").hidden=true;renderTop();renderProg();toast("Tout est effacé. C'est reparti !");go()};
 document.addEventListener("keydown",e=>{if(e.key==="Escape")$("#dlg").hidden=true});
-renderTop();renderProg();setMode(["cartes","qcm","ecoute","ecrire","jours","phrases","tout"].includes(mode)?mode:"cartes");
+renderTop();renderProg();setMode(["cartes","qcm","ecoute","ecrire","jours","phrases","lire","tout"].includes(mode)?mode:"cartes");
 }
 </script>
-<script>window.RC_CLES=["anglais-unit3-v1"];</script>
+<script>window.RC_CLES=["anglais-unit3-v1","anglais-ph-vues"];</script>
 <script>window.RECOMP={app:"anglais",profils:true}</script>
 <script>window.RPARENT={app:'anglais',defaut:'sens',
 astuces:['Répète chaque mot à voix haute, deux fois, en imitant la voix.','Fais un geste pour chaque mot (tired : on bâille) : le corps aide la mémoire.','Écoute d\'abord, regarde le mot écrit ensuite.'],

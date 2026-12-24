@@ -77,6 +77,8 @@ svg{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
   <div class="bar"><i id="prog"></i></div>
 </section>
 <div class="mapwrap" id="wrap"><svg id="map" viewBox="0 0 1000 640" preserveAspectRatio="xMidYMid meet"></svg></div>
+<div id="quiz"></div>
+<script src="quiz.js"></script>
 
 <script>
 {
@@ -203,7 +205,7 @@ fetch("suisse.json").then(r=>r.json()).then(d=>{
 }
 </script>
 
-<script>window.RC_CLES=[];</script>
+<script>window.RC_CLES=['cantons-quiz'];</script>
 <script>window.RECOMP={app:"cantons",profils:true}</script>
 <script>window.RPARENT={app:'cantons',defaut:'repere',
 astuces:['Trouve un repère pour chaque canton : un lac, une montagne, une frontière.','Dis le nom à voix haute en touchant le canton : ça aide la mémoire.','Commence par les grands cantons et les lacs, puis les petits autour.'],
